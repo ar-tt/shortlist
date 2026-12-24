@@ -1,0 +1,108 @@
+# V6 opening and career dates
+
+Checked locally on December 23, 2026.
+
+* 21 unit tests passed. Every one of the 209 positions has a start year. The game marks 25 periods as estimated. The [date notes](content/estimates.md) explain the assumptions, including uncertain promotions at Jennison. Employer groups and totals match V5.
+* The HTTP checks covered the landing page, game, all 14 dated puzzles, the local Three.js modules and round API. The archive suite played 70 clue states at 320px and checked completed profiles at ten widths.
+* Desktop and phone playthroughs covered opening, resuming and returning to a result, as well as reduced motion and a simulated lack of WebGL. Axe reported no violations across 17 states. These are automated Chrome checks. Native phone testing and rights clearance remain outstanding.
+
+---
+
+# Work history update
+
+Local Chrome checks on December 23, 2026.
+
+* 20 unit tests passed. They check month boundaries, overlapping positions, company totals, separate stints and hidden future positions.
+* HTTP checks passed on all 14 pages. The phone suite compared titles, dates and company totals against each of the 70 clue states, then checked the final view at ten widths and verified the number of positions after solving. Images loaded on both the final clue and the result.
+* Desktop and touch playthroughs passed, including keyboard control and saved games. Axe reported zero violations in 15 states. Automated checks do not establish full accessibility.
+* The 209 positions include 28 groups of multiple roles at one employer. Some are concurrent jobs or appointments. Public sources leave gaps in individual dates and titles. This review does not establish agreement with live, signed-in LinkedIn profiles.
+
+---
+
+# Education update
+
+Checked in local Chrome on December 23, 2026.
+
+* All 16 unit tests passed. They cover school order, a three-degree example with a PhD, early and late results, saved guesses and scoring.
+* All 14 opening profiles have working links to each school. The 320px touch suite checked each school, degree, year or period, and every image across all 70 turns. It also checked the final profiles at ten widths.
+* The HTTP checks and desktop, phone and keyboard playthroughs passed. The automated accessibility scan reported zero violations in 15 tested states. This does not establish full accessibility.
+* The pilot shows 25 supported degree entries and one transfer entry. Eleven profiles have graduate or professional degrees. The editorial records document the sources and discrepancies.
+
+---
+
+# Free-text pilot
+
+Checked in local Chrome on December 23, 2026. Earlier assessments below describe earlier versions.
+
+* All 14 unit tests passed, including Unicode names, free guesses, duplicate handling, typo correction, short-name safeguards, final choices, prior slugs and score preservation.
+* HTTP checks passed across 14 dated pages. Initial responses omit the directory and aliases. The round API accepts arbitrary names, withholds choices until the fifth guess and omits source lists.
+* The phone suite played through 70 clues in 14 rounds, checked the final layout at ten widths and verified each popup's fact and LinkedIn address. The tests inspected the outgoing URLs without navigating to LinkedIn. Live content and permissions can vary.
+* Desktop and touch playthroughs covered a two-letter mistake, clipboard sharing, restoring saved results, practice replay, giving up and reopening the fact. Axe reported no violations in 15 tested states. This does not establish full accessibility.
+
+[Read the legal review](LEGAL.md) for the limitations of this local pilot.
+
+---
+
+# Shortlist profile update
+
+Local Chrome verification on December 23, 2026. The first pilot's design score below applies to the earlier layout only.
+
+| Check | Updated result |
+|---|---|
+| Game rules and disclosure | 11 passing tests. The last guess has a portrait and no answer object, identity link or named photo filename. |
+| HTTP | All 14 dated pages had unique metadata and a single first clue. Invalid moves, expired puzzles, the share preview and round completion were checked. |
+| Full archive | 14 rounds played through all 70 clues at 320px. All pictures loaded. The profile preserved every prior job and degree and hid the name until the result. |
+| Layout | All 14 final profiles checked for horizontal overflow at 320, 375, 390, 550, 640, 661, 768, 900, 1024 and 1366px. |
+| Interaction | Checked keyboard search, shortlist selection, a duplicate guess, help, profile information, archive, saved results, clipboard, practice replay, surrender and both final confirmation buttons. |
+| Accessibility | No axe violations in 13 tested states. An automated scan cannot establish full accessibility. |
+| Sources | 14 headshots, 11 public follower snapshots, nine connection counts, five profile banners and 55 distinct marks for 65 of the 70 entries. See the [source guide](README.md#profile-data). |
+
+The game uses a local reconstruction based on public records and historical examples. It has its own game navigation and controls. No signed-in LinkedIn account was accessed. Public reuse rights remain unverified. Tests used emulated phone layouts in Chrome.
+
+---
+
+
+# Earlier pilot review
+
+**7.8/10** in the third independent AI design review, up from 7.1 and 7.6 in earlier passes. These are local estimates. Shortlist has no affiliation with Awwwards. The reviews looked at desktop and phone captures, the entire round, motion frames, keyboard navigation, the expired puzzle page and browser reports.
+
+The strongest moment is the final shortlist. Even a player who started with no idea can compare three plausible names against five pieces of evidence. The main unanswered question is whether players recognize anyone from the middle clues. Test this with people who follow investment banking, private equity and venture capital before expanding the calendar.
+
+## Scorecard
+
+| Criterion | First | Second | Third | Evidence from the final review |
+|---|---:|---:|---:|---|
+| Design | 7 | 7.4 | 7.5 | The illustrated skyline and profile give a strong first impression. Multiple days use the same banner and silhouette. |
+| Usability | 7 | 7.8 | 8 | The first decision fits on a phone. The picker keeps the full clue in view. Landscape showed part of the next name. |
+| Creativity | 7 | 7.5 | 8 | The shrinking list makes the title part of the game. A stack of ID cards replaces the mystery portrait at the reveal. |
+| Content | 8 | 8 | 8 | The recap pairs each choice with a dated role, then offers an anecdote and links to sources. Help explains scores and the reset. |
+| Semantics and search | 8 | 7 | 8 | A single main heading and distinct metadata on 14 dated pages. The expired edition returns a real 404. |
+| Motion | 7 | 7 | 7 | All six sampled controls responded to hover. The navigation captures largely show the destination, limiting evaluation of the transition. |
+| Accessibility | 6 | 8 | 8 | Skip link, visible focus and reduced motion passed. The page audit left eight contrast checks for manual review. |
+| Performance | 7 | 9 | 9 | The mobile test improved from 2.70 seconds to 1.58 seconds for the largest paint. No layout shift was measured. |
+| Responsive layout | 8 | 8 | 8 | The three finalists stack on phones. The timeline remained legible at 320px. |
+| Markup and metadata | 8 | 8 | 8 | The icon and 1200 × 630 social preview loaded. The audit had no failed checks. |
+
+The weighted grade uses 40% design, 30% usability, 20% creativity and 10% content. The six technical scores are separate. The jury rubric also proposes adding 1.1 based on two comparison sites, which would give 8.9. That sample is too small to predict an award.
+
+## Changes after the third review
+
+* Short landscape screens now show two full names above the remaining count. Consecutive milestones in the same year use an icon for the earlier stop so players can tell them apart.
+* The eight inconclusive contrast checks involved dotted backgrounds, a separator and gradient buttons. Checking the CSS colors against the darkest dot and the lightest blue gave at least 4.75 to 1 for each. Darkening the input placeholder raised it from 4.49 to 4.97 to 1 on white.
+* The automated suites passed again after these changes. The grade reflects the reviewed version. The common skyline remains a deliberate visual cue. Future artwork could vary by edition without giving away the person's location.
+
+
+## Verification
+
+Everything below was checked against the local Node server on December 23, 2026. The standalone package has no build step. The test browsers used isolated sessions with synthetic decisions. These results establish functional behavior in Chrome. They do not measure how difficult the puzzles are for humans.
+
+| Check | Result |
+|---|---|
+| Unit tests | 10 passed. All point tiers, rejected moves, the shrinking candidate pool, DST, archive behavior, streaks, aliases and sharing were covered. |
+| HTTP | All 14 dated routes returned 200 with distinct titles, descriptions and dated canonicals. The initial page contained a single milestone. The preview returned a 1200 × 630 PNG. An expired link returned 404. |
+| Mobile archive | 14 complete 320px touch rounds. All 70 clues fit horizontally. Every last-round choice set included the correct executive. The expired link led back to the saved daily result. |
+| Keyboard and touch | Tested unknown text, a duplicate, option selection, skipped and wrong guesses, revisiting clues, a saved round, archive play, a three-clue solve, a final-choice win, surrender, clipboard sharing and dialog focus return. |
+| Accessibility | Axe reported zero violations across the 11 audited interactive states. Both pages passed the focus, target size, overflow and reduced motion checks. Automated results cannot establish full accessibility. |
+| Mobile performance | In the full page pass, the game reached largest contentful paint in 1.58 seconds, with no layout shift. The recovery page took 1.06 seconds. A slow 4G connection and 4× CPU slowdown were simulated. Both pages measured around 60 frames per second. |
+| Assets | The 880px skyline is approximately 79 KB. The 1540px image is approximately 217 KB. The final page audit estimated 286 KB and reported zero failures and warnings. |
+| Scope | The pilot is local. No public deployment, native phone testing or external user study took place. The art is illustrative. The 44 in-game source links are editorial references and their future availability can change. |

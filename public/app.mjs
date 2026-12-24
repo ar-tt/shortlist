@@ -1,0 +1,288 @@
+import { board, dialogBody } from './view.mjs'
+import { icon } from './icons.mjs'
+import { gameDay, nextReset, stats, shareText, STAGES } from './rules.mjs'
+
+const $ = (selector) => document.querySelector(selector)
+const { initial, dates, today, practice } = JSON.parse($('#initial').textContent)
+const { day } = initial
+const main = $('#main')
+const modal = $('dialog')
+const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+const key = 'shortlist:v2'
+const live = (message) => {
+  $('#live').textContent = message
+}
+const animate = () => !reduce.matches && window.gsap
+let records = readRecords()
+let round = initial
+let busy = false
+let saved = true
+
+function readRecords() {
+  try {
+    const data = JSON.parse(localStorage.getItem(key) || '{}')
+    return Object.fromEntries(
+      Object.entries(data).filter(
+        ([d, r]) =>
+          /^\d{4}-\d{2}-\d{2}$/.test(d) &&
+          Array.isArray(r?.moves) &&
+          r.moves.length <= STAGES &&
+          Number.isInteger(r.points) &&
+          r.points >= 0 &&
+          r.points <= 100,
+      ),
+    )
+  } catch {
+    return {}
+  }
+}
+function save() {
+  const { moves, won, done, points } = round
+  records = { ...records, ...readRecords(), [day]: { moves, won, done, points, daily: day === today } }
+  try {
+    localStorage.setItem(key, JSON.stringify(records))
+  } catch {
+    saved = false
+  }
+}
+
+function updateTimer() {
+  const now = Date.now()
+  if (!saved) {
+    $('#timer').textContent = 'Browser storage unavailable. Progress lasts until you leave.'
+  } else if (day !== gameDay(now)) {
+    if (!$('#timer a')) $('#timer').innerHTML = '<a href="/play">Play today’s puzzle</a>'
+  } else {
+    const seconds = Math.max(0, Math.ceil((nextReset(now) - now) / 1000))
+    const text = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+      .map((n) => String(n).padStart(2, '0'))
+      .join(':')
+    if (!$('#timer b')) $('#timer').innerHTML = icon('clock', 16) + ' Next puzzle in <b></b>'
+    $('#timer b').textContent = text
+  }
+}
+
+function display() {
+  main.innerHTML = board(round, today, stats(records, today).streak, practice)
+  updateTimer()
+}
+function clueText() {
+  const c = round.clues.at(-1)
+  return `Clue ${round.clues.length}. ${c.org}, ${c.title}, ${c.period || c.year}. ${c.detail || ''}`
+}
+function playReveal() {
+  if (!animate()) return
+  const item = round.done ? $('.intro') : $('.newest')
+  gsap.from(item, { y: 6, opacity: 0, duration: 0.3, clearProps: 'transform,opacity', ease: 'power2.out' })
+}
+function warning(text) {
+  if (!$('#error')) return
+  $('#error').hidden = !text
+  $('#error').textContent = text
+}
+
+async function submit(moves, restoring = false) {
+  if (busy || (round.done && !restoring)) return
+  if (!restoring && gameDay() !== today) {
+    location.assign('/?day=' + day)
+    return
+  }
+  busy = true
+  const keyboard = restoring ? false : document.activeElement?.matches(':focus-visible')
+  main.setAttribute('aria-busy', 'true')
+  try {
+    const response = await fetch('/round', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ day, moves }),
+      signal: AbortSignal.timeout(8000),
+    })
+    if (!restoring && response.status === 400) {
+      warning(await response.text())
+      $('#name')?.select()
+      return
+    }
+    if (!response.ok) throw new Error('Move rejected')
+    round = await response.json()
+    if (!restoring && !practice) save()
+    display()
+    if (restoring) return
+    playReveal()
+    if (round.done) {
+      $('h1').focus({ preventScroll: true })
+      main.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'instant' : 'smooth' })
+      showModal('fact')
+      live(`${round.won ? 'Correct!' : 'Out of guesses.'} ${round.answer.name}, ${round.points} points.`)
+    } else {
+      const guess = round.moves.at(-1)
+      const feedback = guess
+        ? round.corrected
+          ? 'Spelling corrected to ' + guess + '. Incorrect.'
+          : guess + ' is incorrect.'
+        : 'Skipped.'
+      live(feedback + ' ' + round.points + ' points left. ' + clueText())
+      if (keyboard && !matchMedia('(pointer:coarse)').matches)
+        ($('#name') || $('.finalists input')).focus({ preventScroll: true })
+      const focus = round.clues.length === STAGES ? $('.profile') : $('.newest')
+      const rect = focus.getBoundingClientRect()
+      if (rect.bottom > innerHeight || rect.top < 58 || round.clues.length === STAGES)
+        focus.scrollIntoView({
+          block: round.clues.length === STAGES ? 'start' : 'nearest',
+          behavior: reduce.matches ? 'instant' : 'smooth',
+        })
+    }
+  } catch {
+    warning(
+      restoring
+        ? 'Could not restore your round. Reload to try again.'
+        : 'Could not save your guess. Check the connection and try again.',
+    )
+    if (restoring && $('#guess')) $('#guess').inert = true
+  } finally {
+    busy = false
+    main.removeAttribute('aria-busy')
+  }
+}
+
+function guess() {
+  const input = $('#name')
+  const name = input ? input.value.trim() : new FormData($('#guess')).get('finalist')
+  if (!name) {
+    warning(input ? 'Enter a name or skip to the next clue.' : 'Choose a finalist.')
+    input?.focus()
+    return
+  }
+  if (
+    input &&
+    round.moves.some(
+      (past) =>
+        past && past.localeCompare(name, 'en-US', { sensitivity: 'base', ignorePunctuation: true }) === 0,
+    )
+  ) {
+    warning('You already guessed that person. Try another name.')
+    input.select()
+    return
+  }
+  submit([...round.moves, name])
+}
+main.addEventListener('change', (e) => {
+  if (e.target.name === 'finalist') $('.guess-text').textContent = 'Confirm guess'
+})
+main.addEventListener('input', (e) => {
+  if (e.target.id === 'name') warning('')
+})
+main.addEventListener('submit', (e) => {
+  e.preventDefault()
+  if (!busy) guess()
+})
+
+function showModal(kind) {
+  modal.dataset.kind = kind
+  modal.innerHTML = dialogBody(kind, dates, records, stats(records, today), day, round)
+  if (!modal.open) modal.showModal()
+  else modal.querySelector('[data-close]').focus()
+  if (kind === 'archive') {
+    const body = $('.dialog-body')
+    const next = $('.oldest')
+    next.hidden = body.scrollHeight <= body.clientHeight
+    const update = () => {
+      const below = Math.max(0, body.scrollHeight - body.scrollTop - body.clientHeight)
+      const count = Math.min(14, Math.ceil(Math.max(0, below - 28) / $('.dates li').offsetHeight))
+      next.textContent = count
+        ? count + (count === 1 ? ' older puzzle ↓' : ' older puzzles ↓')
+        : 'Back to newest ↑'
+    }
+    next.onclick = () => {
+      const toStart = next.textContent.includes('newest')
+      body.scrollTo({ top: toStart ? 0 : body.scrollHeight, behavior: reduce.matches ? 'instant' : 'smooth' })
+    }
+    update()
+    body.addEventListener('scroll', update)
+  }
+  if (animate())
+    gsap.fromTo(
+      modal,
+      { y: 14, opacity: 0.4 },
+      { y: 0, opacity: 1, duration: 0.21, ease: 'power3.out', overwrite: true },
+    )
+}
+async function share(btn) {
+  const text = (practice ? 'Practice · ' : '') + shareText(round, location.origin)
+  try {
+    await navigator.clipboard.writeText(text)
+    btn.querySelector('span').textContent = 'Copied!'
+    live('Spoiler-free result copied.')
+    setTimeout(() => (btn.querySelector('span').textContent = 'Copy result'), 2100)
+  } catch {
+    const field = $('#copy')
+    field.hidden = false
+    field.value = text
+    field.select()
+    live('Copy the selected result.')
+  }
+}
+document.addEventListener('click', (e) => {
+  const target = e.target
+  if (target === modal) {
+    const bounds = modal.getBoundingClientRect()
+    if (
+      e.clientX < bounds.left ||
+      e.clientX > bounds.right ||
+      e.clientY < bounds.top ||
+      e.clientY > bounds.bottom
+    )
+      modal.close()
+    return
+  }
+  if (target.closest('[data-close]')) return modal.close()
+  if (busy) return
+  const btn = target.closest('button')
+  if (!btn) return
+  if (btn.dataset.modal) return showModal(btn.dataset.modal)
+  if (btn.hasAttribute('data-search')) {
+    if ($('.finalists input:checked')) return guess()
+    const input = $('#name') || $('.finalists input')
+    input.focus({ preventScroll: true })
+    const form = $('#guess')
+    if (form.getBoundingClientRect().top < 62 || form.getBoundingClientRect().bottom > innerHeight)
+      form.scrollIntoView({ block: 'start' })
+    return
+  }
+  if (btn.id === 'pass') {
+    if (round.clues.length === STAGES) return showModal('surrender')
+    submit([...round.moves, null])
+  }
+  if (btn.id === 'reveal') {
+    modal.close()
+    submit([...round.moves, null])
+  }
+  if (btn.id === 'share') share(btn)
+})
+
+window.addEventListener('storage', (e) => {
+  if (e.key !== key || practice) return
+  records = readRecords()
+  if (records[day]?.moves.length > round.moves.length) submit(records[day].moves, true)
+})
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) location.reload()
+})
+setInterval(updateTimer, 1000)
+updateTimer()
+if (!practice && records[day]?.moves.length) submit(records[day].moves, true)
+else if (stats(records, today).streak) display()
+
+// The cover and avatar stay in place when returning from an expired link.
+if (location.hash === '#daily') {
+  history.replaceState(null, '', '/play')
+  if (!records[day] && animate()) {
+    gsap.from('.history, #guess', {
+      y: 14,
+      opacity: 0,
+      stagger: 0.05,
+      duration: 0.36,
+      ease: 'power3.out',
+      clearProps: 'all',
+    })
+  }
+}

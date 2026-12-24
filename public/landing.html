@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Shortlist | The daily finance résumé game</title>
+    <meta
+      name="description"
+      content="Name the mystery executive in five clues. A new career to uncover every day."
+    />
+    <meta property="og:title" content="Shortlist | The daily finance résumé game" />
+    <meta property="og:description" content="Five clues, one career. How soon can you name the executive?" />
+    <meta property="og:image" content="%ORIGIN%/assets/share.png" />
+    <meta property="og:url" content="%ORIGIN%/" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#f7f8fa" />
+    <link rel="canonical" href="%ORIGIN%/" />
+    <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/touch.png" />
+    <link rel="stylesheet" href="/assets/font.css" />
+    <link rel="stylesheet" href="/landing.css" />
+    <script type="module" src="/landing.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <div class="deck" aria-hidden="true">
+        <img src="/assets/deck.webp" alt="" width="1200" height="720" fetchpriority="high" />
+        <canvas></canvas>
+      </div>
+      <h1>Shortlist</h1>
+      <p>Guess the executive from five career clues.</p>
+      <a class="play" href="/play">
+        <span>Play today’s puzzle</span>
+        <svg
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.1"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M3 12h17m-7-7 7 7-7 7" />
+        </svg>
+      </a>
+      <div class="edition"><time datetime="%DAY%">%DATE%</time><span>Puzzle #%EDITION%</span></div>
+    </main>
+  </body>
+</html>

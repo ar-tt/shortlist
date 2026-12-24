@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>%TITLE%</title>
+    <meta name="description" content="%DESCRIPTION%" />
+    <meta property="og:title" content="%TITLE%" />
+    <meta property="og:description" content="Five clues, one career. How soon can you name the executive?" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="%ORIGIN%/assets/share.png" />
+    <meta property="og:url" content="%CANONICAL%" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f3f2ef" />
+    <link rel="canonical" href="%CANONICAL%" />
+    <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/touch.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Game",
+        "name": "Shortlist",
+        "url": "%CANONICAL%",
+        "description": "A daily guessing game about the career paths of finance leaders.",
+        "image": "%ORIGIN%/assets/share.png",
+        "inLanguage": "en",
+        "genre": "Trivia"
+      }
+    </script>
+    <script defer src="/gsap.min.js"></script>
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to puzzle</a>
+    %HEADER%
+    <main id="main" tabindex="-1">%BOARD%</main>
+    <footer><span id="timer"></span><span>Shortlist is an independent game, unaffiliated with LinkedIn.</span></footer>
+    <dialog aria-labelledby="dialog-title"></dialog>
+    <p class="sr" role="status" id="live"></p>
+    <noscript>Enable JavaScript to submit a guess or unlock the next clue.</noscript>
+    <script id="initial" type="application/json">
+      %DATA%
+    </script>
+  </body>
+</html>

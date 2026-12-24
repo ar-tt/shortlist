@@ -1,0 +1,250 @@
+// Run against a test server. Each scenario uses its own isolated browser profile.
+import assert from 'node:assert/strict'
+import { writeFile, mkdir } from 'node:fs/promises'
+import { chromium } from 'playwright'
+import { createRequire } from 'node:module'
+import { play, roster } from '../game.mjs'
+import { gameDay, offset } from '../public/rules.mjs'
+
+const root = process.env.TEST_URL || 'http://127.0.0.1:4400'
+const out = process.env.SHOTS || '.shots/play'
+const today = gameDay()
+const answer = play(today, Array(5).fill(null)).answer
+const correct = roster.find((p) => p.name === answer.name)
+const axeFile = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
+const report = []
+const errors = []
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
+await mkdir(out, { recursive: true })
+async function open(width, height, touch = false, path = '/play') {
+  const page = await browser.newPage({
+    viewport: { width, height },
+    isMobile: touch,
+    hasTouch: touch,
+    reducedMotion: touch ? 'reduce' : 'no-preference',
+    permissions: ['clipboard-read', 'clipboard-write'],
+  })
+  page.on('pageerror', (e) => errors.push(String(e)))
+  page.on('console', (log) => {
+    if (log.type() === 'error') errors.push(log.text())
+  })
+  page.setDefaultTimeout(4500)
+  await page.goto(root + path)
+  return page
+}
+async function shot(page, name, audit = true) {
+  await page.waitForTimeout(620)
+  await page.screenshot({
+    path: `${out}/${name}.png`,
+    fullPage: !(await page.locator('dialog[open]').count()),
+  })
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  assert.ok(overflow <= 0, `${name} overflows by ${overflow}`)
+  if (!audit) return
+  await page.addScriptTag({ path: axeFile })
+  const violations = await page.evaluate(async () =>
+    (await window.axe.run()).violations.map((v) => [
+      v.id,
+      v.impact,
+      v.nodes.map((n) => [n.target, n.failureSummary]),
+    ]),
+  )
+  report.push({ name, overflow, violations })
+  console.log(name, JSON.stringify(violations).slice(0, 600))
+}
+async function expectText(page, selector, text) {
+  await page.locator(selector).filter({ hasText: text }).first().waitFor()
+}
+try {
+  const p = await open(1440, 900, false, '/')
+  await expectText(p, '.play', 'Play today’s puzzle')
+  await shot(p, 'desktop-opening')
+  if (await p.evaluate(() => !!document.querySelector('canvas').getContext('webgl2'))) {
+    await p.locator('.deck.ready').waitFor()
+    await p.mouse.move(1200, 240)
+  }
+  await p.keyboard.press('Tab')
+  assert.ok(await p.locator('.play').evaluate((el) => el === document.activeElement))
+  await p.keyboard.press('Enter')
+  await p.waitForURL(root + '/play')
+  await expectText(p, '.path-head', 'Clue 1 of 5')
+  await shot(p, 'desktop-start')
+  await p.keyboard.press('Tab')
+  assert.equal(await p.locator('.skip').evaluate((el) => el === document.activeElement), true)
+  await p.locator('button[data-modal=help]').focus()
+  await p.keyboard.press('Enter')
+  await shot(p, 'desktop-help')
+  await p.keyboard.press('Escape')
+  assert(await p.locator('[data-modal=help]').evaluate((el) => el === document.activeElement))
+  await p.click('[data-modal=more]')
+  await p.click('dialog [data-modal=info]')
+  await expectText(p, 'dialog', 'public biographies')
+  await p.keyboard.press('Escape')
+  await p.click('.guess-text')
+  const textbox = p.locator('#name')
+  assert.ok(await textbox.evaluate((el) => el === document.activeElement))
+  assert.equal(await p.locator('[role=option],.prospects,.finalists,#dropdown').count(), 0)
+  await p.keyboard.press('Enter')
+  await expectText(p, '#error', 'Enter a name')
+  await textbox.fill('Ada Lovelace')
+  await p.keyboard.press('Enter')
+  await expectText(p, '.points', '80 pts')
+  await expectText(p, '.miss', 'Ada Lovelace')
+  await p.fill('#name', 'ada LOVELACE')
+  await p.keyboard.press('Enter')
+  await expectText(p, '#error', 'already')
+  await expectText(p, '.points', '80 pts')
+  await p.click('#pass')
+  await expectText(p, '.points', '60 pts')
+  await shot(p, 'desktop-clue3')
+  if (await p.locator('.audience').count()) {
+    await p.click('.audience button')
+    await expectText(p, 'dialog', 'LinkedIn snapshot')
+    await p.keyboard.press('Escape')
+  }
+  await p.fill('#name', 'draft')
+  await p.click('.affiliations a:last-child')
+  await expectText(p, '.path-head', 'Clue 3 of 5')
+  assert.equal(await p.locator('.history .milestone').count(), 3)
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'step-0')
+  assert.equal(await p.inputValue('#name'), 'draft')
+  await p.click('.brand')
+  await expectText(p, '.play', 'Resume puzzle')
+  await p.click('.play')
+  await expectText(p, '.path-head', 'Clue 3 of 5')
+  const misspelled = correct.name.slice(0, 2) + 'xx' + correct.name.slice(4)
+  await p.fill('#name', misspelled)
+  await p.click('button[type=submit]')
+  await expectText(p, 'h1', correct.name)
+  await expectText(p, '.verdict', 'Solved in 3 clues!')
+  await expectText(p, 'dialog[open] .fact-note', answer.note)
+  await expectText(p, '.fact .fixed-name', 'corrected')
+  await shot(p, 'desktop-fact')
+  await p.keyboard.press('Escape')
+  await p.click('.reopen-fact')
+  await p.click('.fact-actions [data-close]')
+  assert.equal(await p.locator('.history li .milestone').count(), 5)
+  assert.equal(await p.locator('.sources, .credits, .references').count(), 0)
+  await shot(p, 'desktop-solved')
+  await p.click('#share')
+  const text = await p.evaluate(() => navigator.clipboard.readText())
+  assert(text.includes('60/100') && !text.includes(correct.name))
+  await p.click('.brand')
+  await expectText(p, '.play', 'View today’s result')
+  await p.click('.play')
+  await expectText(p, 'h1', correct.name)
+  await p.click('[data-modal=stats]')
+  await expectText(p, '.numbers', '60')
+  await shot(p, 'desktop-stats')
+  await p.keyboard.press('Escape')
+  await p.click('nav [data-modal=archive]')
+  await shot(p, 'desktop-archive')
+  assert.equal(await p.locator('.dates a').count(), 14)
+  await p.locator('.dates a').nth(1).click()
+  await expectText(p, '.datebar', 'Archive')
+  const yesterday = offset(today, -1)
+  await p.fill('#name', play(yesterday, Array(5).fill(null)).answer.name)
+  await p.click('button[type=submit]')
+  await expectText(p, '.verdict', 'Solved in 1 clue!')
+  await p.keyboard.press('Escape')
+  await p.click('[data-modal=stats]')
+  assert.deepEqual(await p.locator('dd').allTextContents(), ['1', '1', '1', '60'])
+  await p.keyboard.press('Escape')
+  await p.click('.result a[href*="practice"]')
+  await expectText(p, '.datebar', 'Practice')
+  await expectText(p, '.path-head', 'Clue 1 of 5')
+  await p.click('#pass')
+  await expectText(p, '.path-head', 'Clue 2 of 5')
+  await p.click('.date a')
+  await expectText(p, '.verdict', 'Solved in 1 clue!')
+  await p.close()
+  const mobile = await open(390, 844, true, '/')
+  await shot(mobile, 'phone-opening')
+  assert(await mobile.locator('.deck img').evaluate((img) => img.naturalWidth > 0))
+  assert.equal(await mobile.locator('.deck.ready').count(), 0)
+  assert.equal(
+    await mobile.evaluate(() =>
+      performance.getEntriesByType('resource').some((r) => r.name.includes('three.')),
+    ),
+    false,
+  )
+  await mobile.tap('.play')
+  await expectText(mobile, '.path-head', 'Clue 1 of 5')
+  await shot(mobile, 'phone-start')
+  await mobile.tap('.profile-actions [data-search]')
+  await mobile.fill('#name', '肖恩·王')
+  await mobile.tap('button[type=submit]')
+  await expectText(mobile, '.points', '80 pts')
+  await shot(mobile, 'phone-miss')
+  for (let i = 3; i <= 5; i++) {
+    await mobile.tap('#pass')
+    await expectText(mobile, '.path-head', `Clue ${i} of 5`)
+  }
+  await shot(mobile, 'phone-last')
+  assert.equal(await mobile.locator('.finalists label').count(), 3)
+  await mobile.tap('#pass')
+  await mobile.tap('dialog .ts-button')
+  await mobile.tap('#pass')
+  await mobile.tap('#reveal')
+  await expectText(mobile, '.verdict', 'Better luck')
+  await expectText(mobile, '.points', '0 pts')
+  await expectText(mobile, 'dialog[open] .fact-note', answer.note)
+  await shot(mobile, 'phone-fact')
+  await mobile.tap('.fact-actions [data-close]')
+  await shot(mobile, 'phone-loss')
+  await mobile.tap('nav [data-modal=archive]')
+  await shot(mobile, 'phone-archive')
+  await mobile.close()
+  const fallback = await browser.newPage({ viewport: { width: 320, height: 580 } })
+  await fallback.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type === 'webgl2' ? null : original.call(this, type, ...args)
+    }
+  })
+  await fallback.goto(root)
+  await shot(fallback, 'no-webgl', false)
+  assert.ok(
+    await fallback
+      .locator('.deck img')
+      .evaluate((img) => img.naturalWidth > 0 && getComputedStyle(img).visibility === 'visible'),
+  )
+  await fallback.click('.play')
+  await expectText(fallback, '.path-head', 'Clue 1 of 5')
+  await fallback.close()
+  const small = await open(320, 640, true)
+  await small.tap('#name')
+  await small.fill('#name', correct.name)
+  await small.tap('button[type=submit]')
+  await expectText(small, '.verdict', 'Solved in 1 clue!')
+  await shot(small, 'small-solved')
+  await small.tap('.fact-actions [data-close]')
+  await small.setViewportSize({ width: 844, height: 390 })
+  await small.click('nav [data-modal=archive]')
+  await small.locator('.dates a').last().tap()
+  await small.tap('#name')
+  await shot(small, 'landscape-input', false)
+  await small.close()
+  const finalist = await open(1280, 800)
+  for (let i = 2; i <= 5; i++) {
+    await finalist.click('#pass')
+    await expectText(finalist, '.path-head', 'Clue ' + i + ' of 5')
+  }
+  await finalist.locator('.finalists label').filter({ hasText: correct.name }).click()
+  await shot(finalist, 'desktop-finalists')
+  await expectText(finalist, '.guess-text', 'Confirm guess')
+  await finalist.click('.guess-text')
+  await expectText(finalist, '.verdict', 'Solved in 5 clues!')
+  await expectText(finalist, '.points', '20 pts')
+  await expectText(finalist, 'dialog[open] .fact-note', answer.note)
+  await finalist.close()
+  assert.deepEqual(errors, [])
+  assert.deepEqual(
+    report.flatMap((r) => r.violations.filter((v) => ['serious', 'critical'].includes(v[1]))),
+    [],
+  )
+  console.log('Playthroughs passed')
+} finally {
+  await writeFile(out + '/playthrough.json', JSON.stringify({ errors, report }, null, 2))
+  await browser.close()
+}
