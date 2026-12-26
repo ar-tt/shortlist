@@ -1,4 +1,7 @@
+import { markFile } from './marks.mjs'
+
 const paths = {
+  copy: '<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5v-1a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/>',
   calendar:
     '<rect width="18" height="17" x="3" y="5" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m3 0h1m3 0h.1M8 18h1m3 0h1"/>',
   archive: '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9q0 2 2 2h10q2 0 2-2V9m-9 4h4"/>',
@@ -25,4 +28,27 @@ const paths = {
 }
 export function icon(name, size = 20) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`
+}
+
+// Original illustrations for unlisted organizations and small-space fallbacks.
+const campus = [
+  '<path d="M6 18 24 8l18 10v3H6zM9 36h30v3H9z"/><path stroke="currentColor" stroke-width="4" d="M13 22v12m7-12v12m8-12v12m7-12v12"/><circle cx="24" cy="15.5" r="2" fill="white"/>',
+  '<path fill-rule="evenodd" d="M8 19h9v-5h3V9l4-4 4 4v5h3v5h9v19H8zM12 24v9h2v-9zm22 0v9h2v-9zM20 38h8v-9a4 4 0 0 0-8 0zM21 18a3 3 0 1 0 6 0 3 3 0 0 0-6 0z"/>',
+  '<path d="M10 22h28v3H10zm2-2a12 12 0 0 1 24 0zM7 37h34v3H7z"/><path stroke="currentColor" stroke-width="3.5" d="M14 26v9m7-9v9m6-9v9m7-9v9M24 5v4"/>',
+]
+const office = [
+  '<path d="M8 38V16l15-5v27zm18 0V7l14 5v26z"/><path stroke="white" stroke-width="2.5" d="M13 20v13m5-15v15m13-18v18m4-16v16"/>',
+  '<path d="M7 38V23h8v15zm11 0V12h4V7h4v5h4v26zm15 0V19h8v19z"/><path stroke="white" stroke-width="2" d="M21 18h6m-6 6h6m-6 6h6"/>',
+  '<path d="M8 39V14l22-7v32zM32 19l8 3v17h-8z"/><path stroke="white" stroke-width="2" d="M13 18l12-3m-12 8 12-2m-12 7 12-1m-12 6h12"/>',
+]
+const tones = ['#3957a3', '#9a4633', '#206f70', '#81486d', '#364979', '#946020', '#58499f']
+export function orgMark(org, school = false, compact = false) {
+  const file = markFile(org, compact)
+  if (file)
+    return `<img class="org-mark" src="/assets/marks/${file}" alt="" aria-hidden="true" width="48" height="48">`
+  let hash = 0
+  for (const ch of org) hash = (Math.imul(hash, 31) + ch.codePointAt(0)) >>> 0
+  const symbols = school ? campus : office
+  const color = tones[(hash >>> 11) % tones.length]
+  return `<svg aria-hidden="true" class="org-mark" width="48" height="48" viewBox="0 0 48 48" color="${color}" fill="currentColor"><rect width="48" height="48" rx="9" opacity=".1"/>${symbols[(hash >>> 16) % symbols.length]}</svg>`
 }

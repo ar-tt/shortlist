@@ -1,17 +1,17 @@
 // Run against a test server. Each scenario uses its own isolated browser profile.
 import assert from 'node:assert/strict'
-import { writeFile, mkdir } from 'node:fs/promises'
+import { writeFile, mkdir, readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { createRequire } from 'node:module'
 import { play, roster } from '../game.mjs'
 import { gameDay, offset } from '../public/rules.mjs'
+import { localOnly, origin as root } from './support.mjs'
 
-const root = process.env.TEST_URL || 'http://127.0.0.1:4400'
-const out = process.env.SHOTS || '.shots/play'
+const out = process.env.SHOTS || '.shots/v7/play'
 const today = gameDay()
 const answer = play(today, Array(5).fill(null)).answer
 const correct = roster.find((p) => p.name === answer.name)
-const axeFile = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
+const axeSource = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 const report = []
 const errors = []
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
@@ -24,6 +24,7 @@ async function open(width, height, touch = false, path = '/play') {
     reducedMotion: touch ? 'reduce' : 'no-preference',
     permissions: ['clipboard-read', 'clipboard-write'],
   })
+  await localOnly(page, errors)
   page.on('pageerror', (e) => errors.push(String(e)))
   page.on('console', (log) => {
     if (log.type() === 'error') errors.push(log.text())
@@ -41,7 +42,8 @@ async function shot(page, name, audit = true) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   assert.ok(overflow <= 0, `${name} overflows by ${overflow}`)
   if (!audit) return
-  await page.addScriptTag({ path: axeFile })
+  // Evaluate the audit tool via Playwright so the real page CSP stays enabled.
+  await page.evaluate(axeSource)
   const violations = await page.evaluate(async () =>
     (await window.axe.run()).violations.map((v) => [
       v.id,
@@ -54,6 +56,25 @@ async function shot(page, name, audit = true) {
 }
 async function expectText(page, selector, text) {
   await page.locator(selector).filter({ hasText: text }).first().waitFor()
+}
+async function copyName(page, selector, denied = false) {
+  const scope = page.locator(selector)
+  const field = scope.locator('[data-name-field]')
+  assert.ok(await field.isHidden())
+  await scope.locator('[data-copy-name]').click()
+  if (denied) {
+    await field.waitFor()
+    assert.equal(await field.inputValue(), correct.name)
+    assert.ok(
+      await field.evaluate(
+        (el) =>
+          document.activeElement === el && el.selectionStart === 0 && el.selectionEnd === el.value.length,
+      ),
+    )
+  } else {
+    await page.waitForFunction(async (name) => (await navigator.clipboard.readText()) === name, correct.name)
+    assert.ok(await field.isHidden())
+  }
 }
 try {
   const p = await open(1440, 900, false, '/')
@@ -79,6 +100,7 @@ try {
   await p.click('[data-modal=more]')
   await p.click('dialog [data-modal=info]')
   await expectText(p, 'dialog', 'public biographies')
+  assert.equal(await p.locator('dialog a[href^="/credits/"]').count(), 0)
   await p.keyboard.press('Escape')
   await p.click('.guess-text')
   const textbox = p.locator('#name')
@@ -97,11 +119,12 @@ try {
   await p.click('#pass')
   await expectText(p, '.points', '60 pts')
   await shot(p, 'desktop-clue3')
-  if (await p.locator('.audience').count()) {
-    await p.click('.audience button')
-    await expectText(p, 'dialog', 'LinkedIn snapshot')
-    await p.keyboard.press('Escape')
-  }
+  await p.click('.career-counts')
+  await p.waitForFunction(
+    () =>
+      location.hash === '#experience' &&
+      document.querySelector('#experience').getBoundingClientRect().top < innerHeight,
+  )
   await p.fill('#name', 'draft')
   await p.click('.affiliations a:last-child')
   await expectText(p, '.path-head', 'Clue 3 of 5')
@@ -120,13 +143,17 @@ try {
   await expectText(p, 'dialog[open] .fact-note', answer.note)
   await expectText(p, '.fact .fixed-name', 'corrected')
   await shot(p, 'desktop-fact')
+  await copyName(p, 'dialog[open]')
   await p.keyboard.press('Escape')
   await p.click('.reopen-fact')
   await p.click('.fact-actions [data-close]')
   assert.equal(await p.locator('.history li .milestone').count(), 5)
   assert.equal(await p.locator('.sources, .credits, .references').count(), 0)
   await shot(p, 'desktop-solved')
+  await p.evaluate(() => navigator.clipboard.writeText(''))
+  await copyName(p, '.profile')
   await p.click('#share')
+  await p.waitForFunction(async () => (await navigator.clipboard.readText()).includes('60/100'))
   const text = await p.evaluate(() => navigator.clipboard.readText())
   assert(text.includes('60/100') && !text.includes(correct.name))
   await p.click('.brand')
@@ -182,6 +209,16 @@ try {
   }
   await shot(mobile, 'phone-last')
   assert.equal(await mobile.locator('.finalists label').count(), 3)
+  await mobile.tap('.profile-info')
+  const credit = mobile.locator('dialog[open] a[href^="/credits/"]')
+  await credit.waitFor()
+  await shot(mobile, 'phone-photo-info')
+  const creditPath = await credit.getAttribute('href')
+  assert.match(creditPath, /^\/credits\/[0-9a-f]+\.webp$/)
+  await mobile.tap('dialog [data-close]')
+  const notice = await open(320, 640, true, creditPath)
+  await shot(notice, 'phone-credit')
+  await notice.close()
   await mobile.tap('#pass')
   await mobile.tap('dialog .ts-button')
   await mobile.tap('#pass')
@@ -196,6 +233,7 @@ try {
   await shot(mobile, 'phone-archive')
   await mobile.close()
   const fallback = await browser.newPage({ viewport: { width: 320, height: 580 } })
+  await localOnly(fallback, errors)
   await fallback.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (type, ...args) {
@@ -213,12 +251,25 @@ try {
   await expectText(fallback, '.path-head', 'Clue 1 of 5')
   await fallback.close()
   const small = await open(320, 640, true)
+  await small.evaluate(() => {
+    Object.defineProperty(navigator.clipboard, 'writeText', {
+      value: async () => {
+        throw new DOMException('Permission denied', 'NotAllowedError')
+      },
+    })
+  })
   await small.tap('#name')
   await small.fill('#name', correct.name)
   await small.tap('button[type=submit]')
   await expectText(small, '.verdict', 'Solved in 1 clue!')
   await shot(small, 'small-solved')
+  await copyName(small, 'dialog[open]', true)
   await small.tap('.fact-actions [data-close]')
+  await copyName(small, '.profile', true)
+  await small.tap('#share')
+  await small.locator('#copy').waitFor()
+  assert.doesNotMatch(await small.inputValue('#copy'), new RegExp(correct.name))
+  assert.match(await small.inputValue('#copy'), /100\/100/)
   await small.setViewportSize({ width: 844, height: 390 })
   await small.click('nav [data-modal=archive]')
   await small.locator('.dates a').last().tap()

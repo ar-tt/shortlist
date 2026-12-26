@@ -1,11 +1,63 @@
 import { chromium } from 'playwright'
 import { archive, play } from '../game.mjs'
 import { gameDay } from '../public/rules.mjs'
+import { marks, markFile } from '../public/marks.mjs'
+import portraits from '../content/portraits.mjs'
+import { localOnly, origin as root } from './support.mjs'
 import assert from 'node:assert/strict'
 
-const root = process.env.TEST_URL || 'http://127.0.0.1:4400'
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
 const errors = []
+const seen = new Set()
+async function checkMarks(page) {
+  const entries = await page.locator('.affiliations a, .history .position').evaluateAll((rows) =>
+    rows.map((row) => {
+      const compact = row.matches('a')
+      const label = compact ? 'span' : row.closest('.education') ? 'h3' : '.employer, .org'
+      const symbol = row.querySelector(':scope > .org-mark')
+      return [row.querySelector(label).textContent, compact, symbol.getAttribute('src'), symbol.tagName]
+    }),
+  )
+  const visible = new Set()
+  for (const [org, compact, src, tag] of entries) {
+    const file = markFile(org, compact)
+    assert.equal(tag.toLowerCase(), file ? 'img' : 'svg', org)
+    assert.equal(src, file ? '/assets/marks/' + file : null, org)
+    if (file) {
+      seen.add(file)
+      visible.add(file)
+    }
+  }
+  const text = await page.locator('.mark-notices').allTextContents()
+  for (const [file, credit] of [
+    ['citigroup.png', 'Citigroup Inc.'],
+    ['jpmorgan-chase.png', 'JPMorgan Chase Bank, N.A.'],
+    ['fidelity-investments.png', 'Prodbot'],
+  ])
+    assert.equal(text.join('').includes(credit), visible.has(file), file)
+  if (visible.has('fidelity-investments.png'))
+    assert.deepEqual(await page.locator('.mark-notices a').evaluateAll((links) => links.map((a) => a.href)), [
+      'https://commons.wikimedia.org/wiki/File:Fidelity_Logo.jpg',
+      'https://creativecommons.org/licenses/by-sa/4.0/',
+    ])
+}
+async function checkCredit(page, file) {
+  const dialog = page.locator('dialog[open]')
+  const link = dialog.locator('a.photo-credit')
+  await link.waitFor()
+  assert.equal(await link.getAttribute('href'), '/credits/' + file)
+  assert.equal(await link.getAttribute('target'), '_blank')
+}
+
+async function checkActions(container) {
+  const destination = container.locator('.destination')
+  assert.equal(await destination.getAttribute('href'), 'https://www.linkedin.com/')
+  assert.equal(await destination.getAttribute('target'), '_blank')
+  assert.match(await destination.getAttribute('rel'), /\bnoreferrer\b/)
+  assert.ok(await container.locator('[data-copy-name]').isVisible())
+  assert.equal(await container.locator('[data-name-field][hidden]').count(), 1)
+}
+
 try {
   const page = await browser.newPage({
     viewport: { width: 320, height: 720 },
@@ -13,8 +65,25 @@ try {
     isMobile: true,
     reducedMotion: 'reduce',
   })
+  await localOnly(page, errors)
   page.setDefaultTimeout(5000)
   page.on('pageerror', (e) => errors.push(e.message))
+  for (const { file, title, author, license, changes, url, licenseUrl, originalUrl } of Object.values(
+    portraits,
+  )) {
+    const response = await page.goto(root + '/credits/' + file)
+    assert.equal(response.status(), 200)
+    const text = await page.locator('main').innerText()
+    for (const value of [title, author, license, changes])
+      assert.ok(text.includes(value), file + ': ' + value)
+    const links = await page
+      .locator('main a[href^="https:"]')
+      .evaluateAll((items) => items.map((a) => a.getAttribute('href')))
+    for (const target of [url, licenseUrl, originalUrl].filter(Boolean))
+      assert.ok(links.includes(target), target)
+    assert.equal(await page.locator('.credit-portrait').getAttribute('src'), '/assets/portraits/' + file)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), file)
+  }
   const dates = archive(gameDay())
   let total = 0
   for (const day of dates) {
@@ -38,6 +107,28 @@ try {
       assert.deepEqual(schools, education)
       assert.equal(await page.locator('.experience .milestone').count(), i)
       const state = play(day, Array(i).fill(null))
+      assert.equal(await page.locator('.destination, [data-copy-name], a[href*="linkedin.com"]').count(), 0)
+      assert.equal(
+        await page
+          .locator('.audience, .logo, img[src*="/covers/"], img[src*="/marks/"]:not(.org-mark)')
+          .count(),
+        0,
+      )
+      assert.equal(
+        await page.locator('.history .org-mark[aria-hidden="true"]').count(),
+        education.length + state.profile.experience.length,
+      )
+      assert.equal(await page.locator('.org-mark text').count(), 0)
+      await checkMarks(page)
+      if (i >= 1)
+        assert.ok((await page.locator('.profile').innerText()).includes(state.profile.earlyCareerPlace))
+      const counts = page.locator('.career-counts')
+      if (i >= 2) {
+        assert.equal(await counts.getAttribute('href'), '#experience')
+        assert.equal(await page.locator('#experience').count(), 1)
+        const numbers = (await counts.innerText()).match(/\d+/g).map(Number)
+        assert.deepEqual(numbers, [state.profile.roleCount, state.profile.employerCount])
+      } else assert.equal(await counts.count(), 0)
       const actualWork = await page.locator('.experience .position').evaluateAll((nodes) =>
         nodes.map((node) => ({
           org: node.querySelector('.employer, .org').textContent,
@@ -58,7 +149,7 @@ try {
       )
       if (i === 0) {
         assert.deepEqual(
-          await page.locator('.affiliations a').allTextContents(),
+          (await page.locator('.affiliations a').allTextContents()).map((s) => s.trim()),
           education.map(([org]) => org),
         )
         for (const link of await page.locator('.affiliations a').all()) {
@@ -67,7 +158,7 @@ try {
           assert.equal(await page.evaluate(() => document.activeElement.id), target)
         }
       } else {
-        assert.equal(await page.locator('.affiliations a:last-child').textContent(), clues[0].org)
+        assert.equal((await page.locator('.affiliations a:last-child').textContent()).trim(), clues[0].org)
       }
       for (let j = 0; j <= i; j++) {
         const row = await page.locator('#step-' + j).evaluate((el) => el.closest('.position').textContent)
@@ -79,7 +170,21 @@ try {
       }
       assert.equal(await page.locator('.avatar img[src*="portraits/"]').count(), i === 4 ? 1 : 0)
       assert.equal(await page.locator('.hidden-name').count(), i === 4 ? 1 : 0)
+      assert.equal(await page.locator('.profile .photo-credit').count(), i === 4 ? 1 : 0)
       assert.ok(!(await page.locator('.feed').innerText()).includes(answer.name))
+      if (i === 4) {
+        assert.equal(
+          await page.locator('.avatar img').getAttribute('src'),
+          '/assets/portraits/' + profile.photo,
+        )
+        const credit = page.locator('.profile .photo-credit')
+        assert.match(await credit.innerText(), /reveals name/i)
+        assert.equal(await credit.getAttribute('href'), '/credits/' + profile.photo)
+        await page.locator('.profile-info').tap()
+        await checkCredit(page, profile.photo)
+        assert.ok(!(await page.locator('dialog').innerText()).includes(answer.name))
+        await page.locator('dialog [data-close]').tap()
+      }
       await page.waitForFunction(() =>
         [...document.images].every((img) => img.complete && img.naturalWidth > 0),
       )
@@ -113,17 +218,16 @@ try {
     await page.locator('.finalists label').filter({ hasText: answer.name }).tap()
     await page.locator('button[type=submit]').tap()
     await page.locator('.verdict').waitFor()
+    await checkMarks(page)
     assert.equal(await page.locator('h1').textContent(), answer.name)
     await page.locator('dialog[open] .fact').waitFor()
     assert.equal(await page.locator('.fact-note p').textContent(), answer.note)
-    const dest = page.locator('dialog .destination')
-    const url = new URL(await dest.getAttribute('href'))
-    assert.equal(url.hostname, 'www.linkedin.com')
-    if (answer.linkedin) assert.equal(url.href, answer.linkedin)
-    else assert.equal(url.searchParams.get('keywords'), answer.name)
+    await checkCredit(page, profile.photo)
+    await checkActions(page.locator('dialog[open]'))
     assert.ok(await page.locator('dialog').evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
     assert.equal(await page.locator('.sources,.credits').count(), 0)
     await page.locator('.fact-actions [data-close]').tap()
+    await checkActions(page.locator('.profile'))
     assert.equal(await page.locator('.job').count(), profile.experience.flatMap((g) => g.roles).length)
     await page.waitForFunction(() =>
       [...document.images].every((img) => img.complete && img.naturalWidth > 0),
@@ -141,18 +245,18 @@ try {
         await page.screenshot({
           fullPage: true,
           clip,
-          path: '.shots/v5/goldman' + (width === 390 ? '-phone' : '') + '.png',
+          path: '.shots/v7/goldman' + (width === 390 ? '-phone' : '') + '.png',
         })
       }
       await page.setViewportSize({ width: 320, height: 720 })
     }
-    if (answer.photoCredit) {
-      await page.locator('.profile-info').tap()
-      await page.locator('dialog a[href*="commons.wikimedia.org"]').waitFor()
-      await page.locator('dialog [data-close]').tap()
-    }
+    await page.locator('.profile-info').tap()
+    await checkCredit(page, profile.photo)
+    await page.locator('dialog [data-close]').tap()
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
+  assert.deepEqual(seen, new Set(Object.values(marks)))
+  console.log('Checked all', seen.size, 'restored marks in the archive')
   const firstExpired = new Date(dates.at(-1))
   firstExpired.setUTCDate(firstExpired.getUTCDate() - 1)
   const response = await page.goto(root + '/?day=' + firstExpired.toISOString().slice(0, 10))
@@ -161,7 +265,7 @@ try {
   await page.locator('.verdict').waitFor()
   assert.deepEqual(errors, [])
   console.log(
-    `Passed ${dates.length} mobile rounds, ${total} clues, all final shortlists and an expired-link recovery`,
+    `Passed ${dates.length} portrait credits and mobile rounds, ${total} clues, all final shortlists and an expired-link recovery`,
   )
 } finally {
   await browser.close()

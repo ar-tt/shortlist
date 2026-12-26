@@ -1,6 +1,6 @@
-# Shortlist profile design
+# Shortlist V7 profile design
 
-## V6 opening
+## Opening
 
 The three cards in the Shortlist mark become a physical stack. A bank and a graduation cap peek out from behind a clipped profile. Its skyline and mystery portrait match the first clue. The player can start at any point, resume a saved round or open a completed result. Dated links still take players directly to their puzzles.
 
@@ -8,22 +8,19 @@ The cards fan out over about a second. They have beveled edges, printed grain, a
 
 ## How a round progresses
 
-A profile fills in as the player guesses. Start with an illustrated skyline, a mystery portrait, an industry and Education. The opening profile links to every school. Education lists each degree separately with the most recent first. The next turn adds early jobs and a public location where available. The header now links to the latest job and school. On the third clue, reveal the public follower snapshot and connections if documented. Each new job takes its place above the previous one. Group successive roles at the same employer on one vertical line. Keep the full Education list below Experience.
+Start with the skyline, mystery portrait, industry and all documented schools, newest first. Each school links to the corresponding degree. The second clue adds early jobs and a historical workplace. The third adds the number of positions and distinct organizations in view. Select the counts to jump to Experience. The fourth fills out later roles. Group promotions on one vertical timeline and keep Education below it.
 
-On the fifth guess reveal the portrait, headline, About section and available banner. Mask the name in the heading and any byline printed on the cover. The three finalists stay separate from the profile. The player can recognize the person without having the answer printed next to their face. A solve at any stage unlocks the full set of documented positions. A result dialog reveals the answer, portrait, score and a fun fact. The LinkedIn action opens the live site on request.
+The last turn adds a static portrait, headline, About paragraph and the three finalists. Keep the name masked through selection. Link to a standalone credit page with a spoiler warning while the puzzle is live. The original skyline stays put through the reveal. A solve at any point unlocks the full career, name, score and fun fact. Name copying and score sharing remain separate actions.
 
 ## Layout and interaction
 
-Use a 52px navigation bar, warm gray #f3f2ef page, #0a66c2 actions, white profile sections, a 4:1 cover, circular picture and compact system type. At full width the main profile spans 792px and the game uses a 312px side column. The references include [public profile examples](https://www.lobstr.io/blog/linkedin-url-example) and [a presentation with profile captures](https://nationalhealthcouncil.org/wp-content/uploads/2023/02/Anthony-Shop-Presentation-Slides.pdf#page=13).
+The Shortlist mark, game description and horizontal navigation distinguish the masthead. Use the opening screen’s Instrument Sans, navy type, cobalt controls and a cool gray page. The main profile spans up to 792px. The score and input share a sticky side column on tall desktop screens. Preserve the 4:1 illustrated cover, round avatar, compact profile and recognizable résumé sections. At widths below 900px the game follows the profile and precedes the timeline. A link after the timeline returns to the guess field, finalists or result.
 
-The right column keeps the score and guess field together as the player scrolls long careers on desktop. A link below the timeline returns phone players to the guess field or shortlist. Players recall a name without seeing a directory or a list of suggested matches. Only the fifth clue supplies three choices. Below 900px the game moves under the header, ahead of the vertical résumé. Shortlist uses its own app mark. The profile links open separately without framing LinkedIn or asking for credentials.
+Use the [reviewed logos](LOGOS.md) beside revealed institutions, preserving their original proportions. Smaller affiliation slots use illustrations where a mark needs more clearance. The fallback school and office illustrations in `public/icons.mjs` use the organization name to choose a repeatable building shape and color. These are Shortlist drawings. Every institution also appears in plain text. Controls operate the puzzle. The only route to the LinkedIn® service is a player-initiated homepage link after completion.
 
 ## Editorial boundary
 
-Shortlist combines an education history with four career clues. Multiple promotions can open together. Show one logo and one duration above each employer’s positions, with a separate date line under each title. The headlines, About text and summaries are editorial. When exact dates are missing, use approximate years or known appointment dates. Counts are rounded public snapshots. Earlier portraits and banners can differ from the current profile. Profiles without verified personal network figures omit the fields.
-
-The original pilot explored three possible games. The chosen rule still trades 20 points for one new clue.
-
+Use public biographies and independent career records. An early city is a historical clue. It does not identify a residence or claim a current location. Dates and titles reflect selected reports. Keep estimates visible, credit each image, avoid reproducing social audience metrics and review the [rights assessment](LEGAL.md) before changing data sources.
 
 ## Alternatives
 

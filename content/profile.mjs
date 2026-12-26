@@ -1,23 +1,21 @@
-import network from './network.mjs'
 import portraits from './portraits.mjs'
-import marks from './marks.mjs'
 
-// Banners come from public profile captures. Some include the original overlapping
-// headshot, so wait for the last turn. Book covers require masking the author.
-const covers = {
-  'jamie-dimon': [
-    'ec7127',
-    'https://nationalhealthcouncil.org/wp-content/uploads/2023/02/Anthony-Shop-Presentation-Slides.pdf#page=13',
-  ],
-  'larry-fink': ['ce2927', 'https://www.lobstr.io/blog/linkedin-url-example', null, 'low'],
-  'ray-dalio': ['f6234b', 'https://www.linkedin.com/in/raydalio', 'books'],
-  'reid-hoffman': [
-    'a2729b',
-    'https://www.eweek.com/news/hoffman-says-ai-will-copilot-every-job/',
-    'author',
-    'high',
-  ],
-  'sallie-krawcheck': ['bd729f', 'https://blog.hubspot.jp/marketing/generate-leads-on-linkedin'],
+// Each place belongs to a job in the first batch. See career-places.md.
+const earlyCareerPlaces = {
+  'jamie-dimon': 'Boston, Massachusetts',
+  'jane-fraser': 'London, United Kingdom',
+  'david-solomon': 'New York City',
+  'larry-fink': 'New York City',
+  'david-rubenstein': 'New York City',
+  'reid-hoffman': 'Silicon Valley, California',
+  'sallie-krawcheck': 'New York City',
+  'warren-buffett': 'Omaha, Nebraska',
+  'abigail-johnson': 'New York City',
+  'ray-dalio': 'New York City',
+  'marc-andreessen': 'Austin, Texas',
+  'peter-thiel': 'New York City',
+  'michael-bloomberg': 'New York City',
+  'cathie-wood': 'Los Angeles, California',
 }
 
 // Shortlist's descriptions. These are editorial cues rather than quotations.
@@ -77,37 +75,23 @@ const summaries = {
 export function profileFor(person, clues, experience = []) {
   const { id } = person
   const n = clues.length
-  const net = network[id]
-  const cover = covers[id]
   const [industry, headline] = headlines[id]
   const final = n === 1 + person.experience.length
   const profile = {
     industry,
     experience,
-    logos: clues.map(({ org }) => marks[org] || null),
-    earlierEducation: person.education.slice(1).map((school) => ({
-      ...school,
-      logo: marks[school.org] || null,
-    })),
+    earlierEducation: person.education.slice(1),
   }
-  if (n >= 2 && net.location) profile.location = net.location
-  if (n >= 3 && net.followers) {
-    profile.followers = net.followers
-    profile.connections = net.connections
-    profile.asOf = net.asOf
+  if (n >= 2) profile.earlyCareerPlace = earlyCareerPlaces[id]
+  if (n >= 3) {
+    // Only count visible positions. Returning to the same employer adds no new organization.
+    profile.roleCount = experience.reduce((total, group) => total + group.roles.length, 0)
+    profile.employerCount = new Set(experience.map((group) => group.org)).size
   }
   if (final) {
     profile.about = summaries[id]
     profile.headline = headline
     profile.photo = portraits[id]?.file
-    if (cover) profile.cover = { file: cover[0] + '.webp', mask: cover[2], layout: cover[3] }
   }
   return profile
-}
-export function attribution(id) {
-  const { label, url } = portraits[id]
-  return {
-    linkedin: network[id].url,
-    ...(url.startsWith('https://commons.wikimedia.org/') ? { photoCredit: { label, url } } : {}),
-  }
 }

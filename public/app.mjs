@@ -125,7 +125,7 @@ async function submit(moves, restoring = false) {
         ($('#name') || $('.finalists input')).focus({ preventScroll: true })
       const focus = round.clues.length === STAGES ? $('.profile') : $('.newest')
       const rect = focus.getBoundingClientRect()
-      if (rect.bottom > innerHeight || rect.top < 58 || round.clues.length === STAGES)
+      if (rect.bottom > innerHeight || rect.top < $('header').offsetHeight || round.clues.length === STAGES)
         focus.scrollIntoView({
           block: round.clues.length === STAGES ? 'start' : 'nearest',
           behavior: reduce.matches ? 'instant' : 'smooth',
@@ -199,26 +199,32 @@ function showModal(kind) {
     update()
     body.addEventListener('scroll', update)
   }
-  if (animate())
+  if (kind !== 'fact' && animate())
     gsap.fromTo(
       modal,
       { y: 14, opacity: 0.4 },
       { y: 0, opacity: 1, duration: 0.21, ease: 'power3.out', overwrite: true },
     )
 }
-async function share(btn) {
-  const text = (practice ? 'Practice · ' : '') + shareText(round, location.origin)
+async function copy(btn) {
+  const nameOnly = btn.hasAttribute('data-copy-name')
+  const field = nameOnly ? btn.closest('.fact, .profile').querySelector('[data-name-field]') : $('#copy')
+  const text = nameOnly
+    ? round.answer.name
+    : (practice ? 'Practice · ' : '') + shareText(round, location.origin)
+  const label = btn.querySelector('span')
   try {
     await navigator.clipboard.writeText(text)
-    btn.querySelector('span').textContent = 'Copied!'
-    live('Spoiler-free result copied.')
-    setTimeout(() => (btn.querySelector('span').textContent = 'Copy result'), 2100)
+    field.hidden = true
+    label.textContent = 'Copied!'
+    live(nameOnly ? 'Name copied.' : 'Spoiler-free result copied.')
+    setTimeout(() => (label.textContent = nameOnly ? 'Copy name' : 'Copy result'), 2100)
   } catch {
-    const field = $('#copy')
     field.hidden = false
     field.value = text
+    field.focus()
     field.select()
-    live('Copy the selected result.')
+    live(nameOnly ? 'Copy the selected name.' : 'Copy the selected result.')
   }
 }
 document.addEventListener('click', (e) => {
@@ -244,7 +250,10 @@ document.addEventListener('click', (e) => {
     const input = $('#name') || $('.finalists input')
     input.focus({ preventScroll: true })
     const form = $('#guess')
-    if (form.getBoundingClientRect().top < 62 || form.getBoundingClientRect().bottom > innerHeight)
+    if (
+      form.getBoundingClientRect().top < $('header').offsetHeight ||
+      form.getBoundingClientRect().bottom > innerHeight
+    )
       form.scrollIntoView({ block: 'start' })
     return
   }
@@ -256,7 +265,7 @@ document.addEventListener('click', (e) => {
     modal.close()
     submit([...round.moves, null])
   }
-  if (btn.id === 'share') share(btn)
+  if (round.done && btn.matches('#share, [data-copy-name]')) copy(btn)
 })
 
 window.addEventListener('storage', (e) => {

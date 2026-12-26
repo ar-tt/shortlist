@@ -1,6 +1,8 @@
-# Shortlist V6
+# Shortlist V7
 
 A daily game about real careers in finance, investing and technology. Start with the executive’s education and try to name the executive in five clues or fewer.
+
+V7 keeps the skyline, three-card opening, five-clue game and full career histories. It uses independently sourced portraits and early workplaces, 35 reviewed organization marks with original illustrations for other rows and counts from the jobs uncovered so far. Read the [rights review](LEGAL.md) before publishing. The working name and uses of people's identities still need legal review.
 
 ## Play locally
 
@@ -11,24 +13,26 @@ npm ci
 npm start
 ```
 
-Open [Shortlist](http://127.0.0.1:4400/) and choose **Play today’s puzzle**, or go [straight to the game](http://127.0.0.1:4400/play). The opening recognizes a saved game or a finished daily result. The Three.js animation is optional. Reduced motion and browsers without WebGL use a still frame. No build, account, LinkedIn connection or database is needed. The initial HTML, the local assets and the round API come from the same server. The [practice replay](http://127.0.0.1:4400/?practice=1) starts fresh and never saves over a daily score. A reload starts practice over.
+Open [Shortlist](http://127.0.0.1:4407/) and choose **Play today’s puzzle**, or go [straight to the game](http://127.0.0.1:4407/play). The opening recognizes a saved game or a finished daily result. The Three.js animation is optional. Reduced motion and browsers without WebGL use a still frame. No build, account, LinkedIn connection or database is needed. The initial HTML, the local assets and the round API come from the same server. The [practice replay](http://127.0.0.1:4407/?practice=1) starts fresh and never saves over a daily score. A reload starts practice over.
+
+Port 4407 leaves V6 on 4400 available for comparison. The save format and rotation are unchanged. Browser storage belongs to an origin, so the new preview starts with separate progress. To use an existing save, run the game on that same host and port when it is available, for example with `PORT=4400 npm start`.
 
 ## Game rules
 
 * One New York calendar day means one shared executive. The pilot has 14 handpicked profiles on a repeating two-week schedule. The archive always includes today and the 13 previous days.
 * Clue one shows all documented degrees in the pilot, newest first. Tap a school in the opening profile to jump to its degree. Separate entries show undergraduate, graduate and law schools, even when the degrees came from the same university. Each of the next four clues reveals one or more positions. Promotions share an employer heading and a vertical timeline, most recent first.
-* Start with 100 points. On clues one through four, type any name and press Enter or Guess. Wrong names and skips cost 20 points each. Empty, invalid or repeated guesses leave the score alone. The game offers no suggestions.
+* Start with 100 points. On clues one through four, type an executive’s name and press Enter or Guess. Wrong names and skips cost 20 points each. Empty, invalid or repeated guesses leave the score alone. The game offers no suggestions.
 * Matching happens on submission. Case, accents, spaces and common punctuation are ignored. Full names can differ from a known name by up to two insertions, deletions, substitutions or adjacent transpositions. Short surnames use a stricter rule. The game leaves ties alone. Unrecognized names count as misses.
 * Clue five reveals a portrait, the complete career puzzle and three possible names. Pick one and confirm. The last turn is worth 20 points. Giving up or missing on the last clue scores zero.
-* A fun fact pops up on wins, losses and surrender. Reopen it with **Read the fun fact**. The 11 verified links open the actual LinkedIn profile in a new tab. Three unconfirmed profiles offer a clearly labeled people search. LinkedIn may require sign-in and controls which descriptions and photos are visible. Shortlist cannot promise a complete or identical live copy.
-* The results screen omits the old source list. Photo license notices for the four Commons images are available under Profile info after the answer. Editorial and rights records remain with the project.
+* A fun fact pops up on wins, losses and surrender. Reopen it with **Read the fun fact**. **Copy name** copies just the revealed name. **Open LinkedIn® homepage** opens the public front page without a query or referral. Paste the name into the search box there. No automatic lookups occur.
+* **Portrait credit** opens local attribution in a separate tab from the fifth clue, the solved profile, Profile info and the fact dialog. The source title can reveal the answer, so there’s a spoiler warning while the puzzle is open.
 * The daily streak counts consecutive days solved. Archive practice cannot repair a streak or add daily points. Reloading restores progress on the same browser. The clipboard result shares a dated puzzle link, points and symbols without revealing any names. Localhost links only work on the computer hosting this pilot.
 
 ## Editorial approach
 
 Each profile has an education list ordered newest first and four groups of work history ordered from early jobs to later positions. Keep roles at the same employer together and put earlier appointments first in each group. Add a verified PhD or other degree as another school entry with its own year, title and school. Transfer attendance is identified separately. Honorary awards are excluded.
 
-The public biographies, interviews and filings are summarized in [finance sources](content/finance-sources.md) and [investor sources](content/investors-sources.md). Both files contain spoilers. Years refer to events such as graduation, a promotion or a public offering. Role descriptions help identify the person and may be historical. The illustrated skyline and mystery avatar give way to a portrait at the final clue. Education and Experience use local organization marks or a neutral building when an image is unavailable or could give away the answer.
+The public biographies, interviews and filings are summarized in [finance sources](content/finance-sources.md) and [investor sources](content/investors-sources.md). Both files contain spoilers. Years refer to events such as graduation, a promotion or a public offering. Role descriptions help identify the person and may be historical. The mystery avatar gives way to a portrait at the final clue. The original skyline stays in place. Shortlist assigns the same illustration to an organization wherever it appears.
 
 ## Work histories
 
@@ -45,22 +49,19 @@ Mark an inferred period with `estimated: true`. Keep known employer bounds in `c
 
 ## Profile data
 
-The 14 portraits include 10 photos matched to public LinkedIn references and four credited Wikimedia Commons alternatives. Five banner images come from profile captures. The other nine use neutral artwork. Eleven profiles have follower snapshots and nine have documented connection counts. Counts are approximate. There is no account connection, background refresh or profile scraper.
+Each [early-career place](content/career-places.md) refers to a workplace in the second clue. Beginning with the third clue, the profile counts revealed positions and distinct organization names. Returning to an organization creates a new timeline entry and still counts as one organization.
 
-The files below contain spoilers.
+The [logo register](LOGOS.md) covers all 99 V6 files. The renderer and server share [one allowlist](public/marks.mjs). Keep image credits with the corresponding visible organizations. Only the 35 reviewed files belong under `public/assets/marks/`.
 
-* [Portrait references](content/portrait-sources.md)
-* [Banner references](content/cover-sources.md)
-* [Organization logos](content/mark-sources.md)
-* [Public network snapshots](content/network-sources.md)
+The [portrait register](content/portrait-sources.md) records ten replacement photos and four retained images. Each photo has a credit document at `/credits/{file}`. Follow the source, license and modification notices when reusing images. The records contain spoilers. Editorial role labels and dates are not live updates.
 
-**V6 is a prototype.** Read the [legal review](LEGAL.md) before hosting or reusing this build. Public distribution rights for third-party photography, covers and marks have not been verified. The planned V7 rights review is separate.
+Keep the server, manifest files, public assets, editorial notes, licenses and source code together. Install dependencies from the lockfile. Do not serve the working directory as a static site. The server allowlist excludes private notes, test captures and retired art. Use the V7 source ZIP for a clean copy.
 
 ## Implementation and checks
 
 * `game.mjs` owns the rotation, peer groups and validated moves. `GET /` opens the landing page. `GET /play` includes the first clue without the name directory. Only the final unsolved turn supplies three names. `POST /round` takes the ISO day and previous selections, using null for a skip. Responses only include earned clues until the round ends.
-* `public/rules.mjs` shares date, statistics and sharing logic. The server checks submitted names in `content/names.mjs`. `public/view.mjs` renders the same profile on server and client. The server module `content/profile.mjs` limits the image and network data to earned clues. `public/app.mjs` handles interactions, browser storage and GSAP motion.
-* Browser storage uses `shortlist:v2`. It contains dates, moves and results. The browser sends submitted guesses to the game server. Name history remains in this browser, including names that are outside the answer set. Practice rounds do not write guesses to storage. The server evaluates submissions without saving a player record. There is no cross-device sync, central leaderboard or protection against deliberate replay.
+* `public/rules.mjs` shares date, statistics and sharing logic. The server checks submitted names in `content/names.mjs`. `public/view.mjs` renders the same profile on server and client. The server module `content/profile.mjs` limits the photo, workplace and career counts to earned clues. The credit document is separate so the photographer, title and source URL never enter the round payload. `public/app.mjs` handles interactions, browser storage and GSAP motion.
+* Browser storage uses `shortlist:v2`. It contains dates, moves and results. The browser sends the move list to the game server on each guess and when restoring a round. Clear site data to remove local history, including scores. Name history remains in this browser, including names that are outside the answer set. Practice rounds do not write guesses to storage. The server evaluates submissions without saving a player record. There is no cross-device sync, central leaderboard or protection against deliberate replay.
 * Run `npm test` for deterministic checks. With the local server running, `npm run test:http` checks all dated pages and the API. `npm run test:browser` runs isolated keyboard and touch scenarios plus axe checks. `npm run test:archive` plays every profile through all five clues at 320px and checks the final profile at ten widths. Both browser suites use installed Chrome by default. Set `BROWSER_CHANNEL` for another Playwright channel or `TEST_URL` to change the local test origin.
 
 See [design notes](DESIGN.md) for the alternative game concepts, artwork and interaction choices, and [review](REVIEW.md) for local testing results.

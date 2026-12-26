@@ -1,4 +1,4 @@
-# V6 career date estimates
+# Career date estimates for V6 and V7
 
 This file contains answers. All 209 positions have a start year. The game labels 25 periods **Estimated** when a year, handover or length of service is inferred. Some starts are documented and only the end is inferred. A reported season or month stays attached to the event it describes.
 

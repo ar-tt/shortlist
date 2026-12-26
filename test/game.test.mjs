@@ -4,10 +4,12 @@ import finance from '../content/finance.mjs'
 import investors from '../content/investors.mjs'
 import { nameMatcher } from '../content/names.mjs'
 import { profileFor } from '../content/profile.mjs'
+import portraits from '../content/portraits.mjs'
 import { duration, revealWork } from '../content/experience.mjs'
 import { pathway } from '../public/view.mjs'
 import { archive, play, roster } from '../game.mjs'
 import { STAGES, edition, gameDay, nextReset, offset, shareText, stats } from '../public/rules.mjs'
+import { checkRoundData } from './support.mjs'
 
 const people = [...finance, ...investors]
 const today = '2026-12-23'
@@ -22,6 +24,7 @@ test('each profile has one education clue, four career reveals, unambiguous alia
     assert.ok(p.name && p.role && p.note && p.sources.length && p.aliases.length, p.id)
     for (const { label, url } of p.sources) {
       assert.ok(label.trim() && new URL(url).protocol === 'https:', p.id)
+      assert.doesNotMatch(new URL(url).hostname, /(?:^|\.)(?:linkedin|licdn)\.com$/i, p.id)
     }
     for (const name of [p.id, p.name, ...p.aliases]) {
       assert.equal(match(name).name, p.name, name)
@@ -65,11 +68,7 @@ test('every degree stays visible from the opening clue through both early and la
       finish,
     ]
     for (const { clues, profile } of states) {
-      const actual = [clues[0], ...profile.earlierEducation.map(({ logo, ...row }) => row)]
-      assert.deepEqual(actual, person.education)
-      for (const file of [profile.logos[0], ...profile.earlierEducation.map((row) => row.logo)]) {
-        assert.match(file, /^[a-z-]+\.png$/)
-      }
+      assert.deepEqual([clues[0], ...profile.earlierEducation], person.education)
     }
     assert.equal(states[0].clues.length, 1)
     assert.ok(!pathway(states[0]).includes('Experience'))
@@ -295,43 +294,49 @@ test('original saved slugs still select the same people and restore as display n
   assert.equal(slugged.points, 20)
 })
 
-test('only earned profile clues are delivered and no answer link leaks into the last guess', () => {
-  let photos = 0,
-    covers = 0,
-    totals = 0,
-    logos = 0
+test('profile hints use only visible roles and retain no platform fields or credit metadata', () => {
   for (const day of archive(today)) {
-    const answer = play(day, Array(5).fill(null), today).answer
-    for (let i = 0; i < 5; i++) {
+    const finish = play(day, Array(STAGES).fill(null), today)
+    const person = people.find((p) => p.name === finish.answer.name)
+    checkRoundData(finish)
+    assert.equal(finish.profile.photo, portraits[person.id].file)
+    for (let i = 0; i < STAGES; i++) {
       const state = play(day, Array(i).fill(null), today)
-      const { profile } = state
-      assert.equal(state.answer, undefined)
-      assert.equal(profile.logos.length, i + 1)
-      assert(!JSON.stringify(profile).includes('https:'))
-      assert(!JSON.stringify(profile).includes(answer.name))
-      if (i === 0) assert.equal(profile.location, undefined)
-      if (i < 2) assert.equal(profile.followers, undefined)
-      if (i < 4) {
-        for (const key of ['photo', 'cover', 'headline', 'about']) assert.equal(profile[key], undefined)
-      } else {
-        assert.match(profile.photo, /^[0-9a-f]+\.webp$/)
-        assert.ok(profile.headline && profile.about)
-        photos++
-        if (profile.cover) {
-          assert.match(profile.cover.file, /^[0-9a-f]+\.webp$/)
-          covers++
-        }
-        if (profile.followers) {
-          totals++
-          assert.ok(profile.asOf && answer.linkedin)
-        }
-        logos += profile.experience.filter((group) => group.logo).length
-        assert.ok(profile.logos[0] && profile.logos.at(-1))
-      }
+      checkRoundData(state)
+      assert.ok(!JSON.stringify(state.profile).includes(person.name))
+      if (i === STAGES - 1) assert.equal(state.profile.photo, finish.profile.photo)
+      const win = play(day, [...state.moves, person.name], today)
+      checkRoundData(win)
+      assert.deepEqual(win.profile, finish.profile)
     }
   }
-  assert.equal(photos, 14)
-  assert.ok(covers >= 5 && totals >= 11 && logos >= 75)
+})
+
+test('each portrait has a unique opaque filename and independent source, credit and usage terms', () => {
+  assert.deepEqual(Object.keys(portraits).sort(), people.map((person) => person.id).sort())
+  const files = new Set()
+  for (const [id, photo] of Object.entries(portraits)) {
+    assert.match(photo.file, /^[0-9a-f]+\.webp$/, id)
+    files.add(photo.file)
+    for (const field of ['title', 'author', 'license', 'changes']) {
+      assert.ok(photo[field]?.trim(), id + ' missing ' + field)
+    }
+    const license = photo.license.match(/^CC (BY(?:-SA)?) ([234]\.0)$/)
+    if (license) {
+      const slug = license[1].toLowerCase()
+      assert.equal(photo.licenseUrl, `https://creativecommons.org/licenses/${slug}/${license[2]}/`, id)
+      if (slug === 'by-sa') assert.ok(photo.changes.includes(photo.license), id + ' crop terms')
+    } else {
+      assert.equal(photo.license, 'Public domain (U.S.)', id)
+      assert.equal(photo.licenseUrl, 'https://creativecommons.org/publicdomain/mark/1.0/', id)
+    }
+    for (const link of [photo.url, photo.licenseUrl, ...(photo.originalUrl ? [photo.originalUrl] : [])]) {
+      const source = new URL(link)
+      assert.equal(source.protocol, 'https:', id)
+      assert.doesNotMatch(source.hostname, /(?:^|\.)(?:linkedin|licdn)\.com$/i, id)
+    }
+  }
+  assert.equal(files.size, people.length)
 })
 
 test('inclusive dates and approximate year spans work across year and month boundaries', () => {

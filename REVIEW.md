@@ -1,3 +1,20 @@
+# V7 release checks
+
+Checked locally in Chrome on December 23–24, 2026. The [legal review](LEGAL.md) documents the decision to preserve the puzzle, the rights concerns and the checks still needed before public release. Earlier reviews below are historical and describe features and assets that have since changed.
+
+| Area | Result |
+| --- | --- |
+| Game | 24 unit tests passed. All 14 careers, 26 education entries and 209 positions remain. The 25 inferred periods still carry estimate labels. The tests cover score tiers, spelling, aliases, old saves, archive rotation, streaks and daylight saving transitions. |
+| Data | Every turn and early solution was checked for permitted fields, timing of the workplace and counts, and absence of platform URLs, metrics and credit metadata. A player may deliberately follow the spoiler-marked credit link on the last turn. |
+| Serving | All dated pages, landing, play, share art, vendor notices, credits and photos passed HTTP checks. All ten retired portrait paths, five covers and 64 excluded marks returned 404. The 35 marks in the [review](LOGOS.md) loaded as local PNGs. The server explicitly lists allowed assets. |
+| Browser | Desktop and touch playthroughs covered navigation, keyboard entry, spelling correction, resumes, practice, surrender, score and name copying, denied clipboard access, the credit page and WebGL fallback. No external requests were observed during those tests. The homepage URL was inspected without navigating to it. |
+| Archive | All 70 clue states at 320px, all 14 credit pages and every finalist view at ten widths passed. All 35 images were exercised with the correct labels and timed credits. The test also checks school jumps, job rows and tenure against the server, then solves every round and follows an expired link back to the saved game. |
+| Accessibility | Axe found no violations in 19 tested states. Isolated Chrome sessions used emulated phone viewports. Native devices, screen readers and a complete manual accessibility audit remain untested. |
+
+These checks verify application behavior. They do not establish legal clearance, source ownership, continued accuracy of every appointment or agreement with a live social profile. No public deployment was performed.
+
+---
+
 # V6 opening and career dates
 
 Checked locally on December 23, 2026.
@@ -55,7 +72,7 @@ Local Chrome verification on December 23, 2026. The first pilot's design score b
 | Layout | All 14 final profiles checked for horizontal overflow at 320, 375, 390, 550, 640, 661, 768, 900, 1024 and 1366px. |
 | Interaction | Checked keyboard search, shortlist selection, a duplicate guess, help, profile information, archive, saved results, clipboard, practice replay, surrender and both final confirmation buttons. |
 | Accessibility | No axe violations in 13 tested states. An automated scan cannot establish full accessibility. |
-| Sources | 14 headshots, 11 public follower snapshots, nine connection counts, five profile banners and 55 distinct marks for 65 of the 70 entries. See the [source guide](README.md#profile-data). |
+| Sources | 14 headshots, 11 public follower snapshots, nine connection counts, five profile banners and 55 distinct marks for 65 of the 70 entries. These figures describe the earlier build. |
 
 The game uses a local reconstruction based on public records and historical examples. It has its own game navigation and controls. No signed-in LinkedIn account was accessed. Public reuse rights remain unverified. Tests used emulated phone layouts in Chrome.
 

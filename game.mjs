@@ -1,4 +1,4 @@
-import { profileFor, attribution } from './content/profile.mjs'
+import { profileFor } from './content/profile.mjs'
 import { revealWork } from './content/experience.mjs'
 import { nameMatcher } from './content/names.mjs'
 import finance from './content/finance.mjs'
@@ -91,7 +91,7 @@ export function play(day, guesses, today = gameDay()) {
   const { jobs, groups } = revealWork(person.experience, done ? STAGES - 1 : moves.length, today, done)
   const clues = [person.education[0], ...jobs]
   const { name, role, note } = person
-  const answer = done ? { name, role, note, ...attribution(person.id) } : undefined
+  const answer = done ? { name, role, note } : undefined
   return {
     day,
     moves,

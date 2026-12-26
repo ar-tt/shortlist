@@ -5,11 +5,43 @@ import { fileURLToPath } from 'node:url'
 import { archive, play } from './game.mjs'
 import { gameDay, edition } from './public/rules.mjs'
 import { board, header } from './public/view.mjs'
+import { marks } from './public/marks.mjs'
+import portraits from './content/portraits.mjs'
+import { creditPage } from './credit-page.mjs'
 
 const host = process.env.HOST || '127.0.0.1'
-const port = Number(process.env.PORT || 4400)
+const port = Number(process.env.PORT || 4407)
 const origin = new URL(process.env.SITE_URL || `http://${host}:${port}`).origin
 const base = new URL('./public/', import.meta.url)
+const credits = new Map(Object.values(portraits).map((photo) => [photo.file, photo]))
+const markPaths = new Set(Object.values(marks).map((file) => '/assets/marks/' + file))
+const vendor = new Map([
+  ['/gsap.min.js', '../node_modules/gsap/dist/gsap.min.js'],
+  ['/three.module.js', '../node_modules/three/build/three.module.js'],
+  ['/three.core.js', '../node_modules/three/build/three.core.js'],
+])
+const modules = new Set([
+  '/app.mjs',
+  '/icons.mjs',
+  '/marks.mjs',
+  '/view.mjs',
+  '/rules.mjs',
+  '/landing.mjs',
+  '/scene.mjs',
+  '/style.css',
+  '/landing.css',
+])
+const art = new Set([
+  'mark.svg',
+  'touch.png',
+  'deck.webp',
+  'mystery.svg',
+  'skyline-880.webp',
+  'skyline-1540.webp',
+  'share.png',
+  'font.css',
+  'OFL.txt',
+])
 const types = {
   '.css': 'text/css',
   '.mjs': 'text/javascript',
@@ -30,6 +62,9 @@ export function createGameServer() {
         'Cache-Control': cache,
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
+        'X-Frame-Options': 'DENY',
+        'Content-Security-Policy':
+          "default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'",
       })
       res.end(data)
     }
@@ -110,18 +145,32 @@ export function createGameServer() {
           )
         }
       }
-      if (
-        /^\/(?:assets\/(?:(?:portraits|marks|covers)\/)?)?[a-zA-Z0-9._-]+$/.test(path) &&
-        types[extname(path)]
-      ) {
-        const vendor = {
-          '/gsap.min.js': '../node_modules/gsap/dist/gsap.min.js',
-          '/three.module.js': '../node_modules/three/build/three.module.js',
-          '/three.core.js': '../node_modules/three/build/three.core.js',
+      // Keep licensing information available at first display without sending
+      // identifying titles or source URLs inside the unsolved puzzle.
+      if (path.startsWith('/credits/')) {
+        const photo = credits.get(path.slice('/credits/'.length))
+        if (photo) {
+          res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+          return send(200, creditPage(photo))
         }
-        const file = new URL(vendor[path] || path.slice(1), base)
+      }
+      const photoPath = '/assets/portraits/'
+      const knownPhoto = path.startsWith(photoPath) && credits.has(path.slice(photoPath.length))
+      const knownArt = path.startsWith('/assets/') && art.has(path.slice('/assets/'.length))
+      const knownMark = markPaths.has(path)
+      if (knownPhoto || knownArt || knownMark || modules.has(path) || vendor.has(path)) {
+        const file = new URL(vendor.get(path) || path.slice(1), base)
         try {
-          return send(200, await readFile(file), types[extname(path)], 'no-cache')
+          let data = await readFile(file)
+          if (path.startsWith('/three.')) {
+            const license = await readFile(new URL('../node_modules/three/LICENSE', base), 'utf8')
+            data = Buffer.concat([Buffer.from('/*!\n' + license + '\n*/\n'), data])
+          }
+          if (knownMark || knownPhoto) res.setHeader('X-Robots-Tag', 'noindex')
+          if (knownPhoto) {
+            res.setHeader('Link', `</credits/${path.slice(photoPath.length)}>; rel="describedby"`)
+          }
+          return send(200, data, types[extname(path)], 'no-cache')
         } catch (error) {
           if (error.code !== 'ENOENT') throw error
         }

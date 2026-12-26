@@ -1,5 +1,3 @@
-import marks from './marks.mjs'
-
 const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
 const label = (date) => {
   if (date === 'present') return 'Present'
@@ -59,7 +57,6 @@ export function revealWork(batches, shown, today, done) {
       if (!company || company.org !== org || gap(company.companyEnd || company.end, role.start)) {
         company = {
           org,
-          logo: marks[org] || marks[role.org] || null,
           roles: [],
           start: role.companyStart || role.start,
         }
@@ -71,11 +68,11 @@ export function revealWork(batches, shown, today, done) {
       company.roles.unshift(position)
     }
   }
-  const groups = companies.reverse().map(({ org, logo, roles, start, end, companyEnd }, i) => {
+  const groups = companies.reverse().map(({ org, roles, start, end, companyEnd }, i) => {
     // A company can span two clues. Never include unrevealed tenure in its total.
     const continues = i === 0 && batches[shown]?.[0]?.org === org
     const span = duration(start, (!continues && companyEnd) || end, today)
-    return { org, logo, roles, ...(roles.length > 1 && span ? { duration: span } : {}) }
+    return { org, roles, ...(roles.length > 1 && span ? { duration: span } : {}) }
   })
   return { jobs, groups }
 }

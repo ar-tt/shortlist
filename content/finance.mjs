@@ -62,7 +62,7 @@ export default [
     note: 'Fink doubled BlackRock’s portfolio in 2006 by merging with Merrill Lynch Investment Managers.',
     sources: [
       { label: 'Yale School of Management', url: 'https://som.yale.edu/blog/interview-with-laurence-d-fink' },
-      { label: 'Fink’s essay on LinkedIn', url: 'https://www.linkedin.com/pulse/20140428102624-270803623-career-curveballs-my-worst-trade-and-what-it-taught-me' },
+      { label: 'Economic Club interview', url: 'https://www.economicclub.org/sites/default/files/Laurence_Fink_Transcript_2017.pdf#page=13' },
       { label: 'BlackRock history', url: 'https://www.blackrock.com/us/individual/literature/whitepaper/eng-blackrock-worldwide-leader-in-asset-and-risk-management.pdf#page=2' },
       { label: 'UCLA', url: 'https://newsroom.ucla.edu/releases/blackrock-chairman-laurence-fink-receives-ucla-medal' },
     ],
@@ -98,7 +98,7 @@ export default [
     sources: [
       { label: 'Academy of Achievement', url: 'https://achievement.org/achiever/reid-hoffman/' },
       { label: 'PayPal prospectus', url: 'https://www.sec.gov/Archives/edgar/data/1103415/000091205702025671/a2083393z424b1.htm' },
-      { label: 'LinkedIn', url: 'https://careers.linkedin.com/WhyLinkedIn' },
+      { label: '2016 proxy statement', url: 'https://www.sec.gov/Archives/edgar/data/1271024/000104746916012483/a2228356zdef14a.htm' },
       { label: 'Greylock', url: 'https://greylock.com/blog/airbnb-reflections/' },
     ],
     education: [

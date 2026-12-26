@@ -1,4 +1,5 @@
-import { icon } from './icons.mjs'
+import { icon, orgMark } from './icons.mjs'
+import { markFile } from './marks.mjs'
 import { STAGES, edition, COST } from './rules.mjs'
 
 const formatDay = (day) =>
@@ -15,40 +16,21 @@ const escapeText = (str) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
-function destination(answer) {
-  const url =
-    answer.linkedin ||
-    'https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(answer.name)
-  return `<a class="ts-button destination" href="${escapeText(url)}" target="_blank" rel="noopener noreferrer">${answer.linkedin ? 'View on LinkedIn' : 'Search LinkedIn'} ${icon('ext', 16)}</a>`
+function copyName() {
+  return `<button class="secondary" data-copy-name>${icon('copy', 16)}<span>Copy name</span></button>`
+}
+function lookup() {
+  return `<div class="lookup">
+    <input hidden readonly data-name-field aria-label="Copy the executive’s name">
+    <a class="destination" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">Open LinkedIn® homepage ${icon('ext', 15)}</a>
+  </div>`
 }
 
-function photoNotice(credit) {
-  if (!credit) return ''
-  const [attribution, license] = credit.label.split(' · ')
-  const terms = {
-    'CC BY 2.0': 'by/2.0',
-    'CC BY 4.0': 'by/4.0',
-    'CC BY-SA 4.0': 'by-sa/4.0',
-    'Public domain': null,
-  }
-  const link = terms[license]
-    ? `<a href="https://creativecommons.org/licenses/${terms[license]}/" target="_blank" rel="noopener noreferrer">${license}</a>`
-    : license
-  return `<p class="fine">Portrait cropped from <a href="${credit.url}" target="_blank" rel="noopener noreferrer">${escapeText(attribution)}</a> · ${link}</p>`
+function photoNotice(round) {
+  if (!round.profile.photo) return ''
+  return `<a class="photo-credit" href="/credits/${round.profile.photo}" target="_blank" rel="noopener noreferrer">Portrait credit${round.done ? '' : ' (reveals name)'} ${icon('ext', 14)}</a>`
 }
-function schoolCredit({ logo }) {
-  const crest = {
-    'university-of-oxford.png': ['Oxford', 'ChevronTango', 'Coat_of_arms_of_the_University_of_Oxford.svg'],
-    'university-of-cambridge.png': [
-      'Cambridge',
-      'Massive hair',
-      'Coat_of_Arms_of_the_University_of_Cambridge.svg',
-    ],
-  }[logo]
-  if (!crest) return ''
-  const [name, artist, file] = crest
-  return `<p class="fine"><a href="https://commons.wikimedia.org/wiki/File:${file}" target="_blank" rel="noopener noreferrer">${name} arms</a> by ${artist}, resized and padded under <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.</p>`
-}
+
 function fact(round) {
   const { answer, points, won, corrected, profile } = round
   return `<div class="fact">
@@ -56,21 +38,12 @@ function fact(round) {
   <div class="fact-score">${won ? 'Solved on clue ' + round.moves.length : 'Round complete'} · ${points} / 100 points</div>
   ${corrected ? '<p class="fixed-name">Spelling corrected automatically.</p>' : ''}
   <section class="fact-note"><h3>Fun fact</h3><p>${answer.note}</p></section>
-  ${!answer.linkedin ? '<p class="no-match">We couldn’t verify a personal LinkedIn profile. You can search for this name instead.</p>' : ''}
-  <div class="fact-actions">${destination(answer)}<button data-close class="outline">See result</button></div>
+  <div class="fact-actions"><button data-close class="ts-button">See result</button>${copyName()}</div>
+  ${lookup()}
+  ${photoNotice(round)}
  </div>`
 }
 
-const solidIcons = {
-  home: 'M12 2 1 10h3v11h6v-7h4v7h6V10h3z',
-  archive:
-    'M9 3h6c1.1 0 2 .9 2 2v2h4a2 2 0 0 1 2 2v4H1V9a2 2 0 0 1 2-2h4V5c0-1.1.9-2 2-2zm0 4h6V5H9zM1 14h9v2h4v-2h9v5a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z',
-  stats: 'M2 12h5v9H2zm8-10h5v19h-5zm8 5h5v14h-5z',
-  help: 'M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm-1 15h2v2h-2zm-3-6a4 4 0 1 1 6.5 3.1c-.8.6-1.5.8-1.5 1.9h-2c0-1.8 1-2.5 2.2-3.4A2 2 0 1 0 10 10z',
-}
-function navIcon(key) {
-  return `<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path fill-rule="evenodd" d="${solidIcons[key]}"/></svg>`
-}
 export function header(daily = true) {
   const nav = [
     ['archive', 'Archive'],
@@ -78,18 +51,15 @@ export function header(daily = true) {
     ['help', 'How to play'],
   ]
   return `<header><div class="mast">
-   <a href="/" class="brand" aria-label="Shortlist home"><img src="/assets/mark.svg" alt="" width="34" height="34"><span>Shortlist</span></a>
+   <a href="/" class="brand" aria-label="Shortlist home"><img src="/assets/mark.svg" alt="" width="34" height="34"><span>Shortlist</span></a><span class="tagline">Daily career puzzle</span>
    <nav aria-label="Game">
-    <a href="/play" ${daily ? 'aria-current="page"' : ''}>${navIcon('home')}<span>Today</span></a>
-    ${nav.map(([id, label]) => `<button data-modal="${id}" aria-label="${label}" ${!daily && id === 'archive' ? 'aria-current="page"' : ''} aria-haspopup="dialog">${navIcon(id)}<span>${label}</span></button>`).join('')}
+    <a href="/play" ${daily ? 'aria-current="page"' : ''}>${icon('calendar', 19)}<span>Today</span></a>
+    ${nav.map(([id, label]) => `<button data-modal="${id}" aria-label="${label}" ${!daily && id === 'archive' ? 'aria-current="page"' : ''} aria-haspopup="dialog">${icon(id, 19)}<span>${label}</span></button>`).join('')}
    </nav></div></header>`
 }
 
-function logo(file) {
-  return `<img class="logo" width="48" height="48" src="/assets/${file ? 'marks/' + file : 'building.svg'}" alt="">`
-}
 function schoolsFor({ clues, profile }) {
-  return [{ ...clues[0], logo: profile.logos[0] }, ...profile.earlierEducation]
+  return [clues[0], ...profile.earlierEducation]
 }
 const schoolAnchor = (index) => (index === 0 ? 'step-0' : 'school-' + index)
 
@@ -97,50 +67,45 @@ function profileHeader(round) {
   const { profile: p, clues, answer, done } = round
   const final = clues.length === STAGES
   const recent = clues.length - 1
-  const location = p.location || p.industry
-  const affiliation = (id, file, org) => `<a href="#${id}">${logo(file)}<span>${org}</span></a>`
+  const affiliation = (id, org, school = false) =>
+    `<a href="#${id}">${orgMark(org, school, true)}<span>${org}</span></a>`
   const affiliations = recent
-    ? affiliation('step-' + recent, p.logos[recent], clues[recent].org) +
-      affiliation(schoolAnchor(0), p.logos[0], clues[0].org)
+    ? affiliation('step-' + recent, clues[recent].org) + affiliation(schoolAnchor(0), clues[0].org, true)
     : schoolsFor(round)
-        .map((school, i) => affiliation(schoolAnchor(i), school.logo, school.org))
+        .map((school, i) => affiliation(schoolAnchor(i), school.org, true))
         .join('')
-  const snapshot = p.followers
-    ? `<div class="audience"><button class="link" data-modal="info" title="Approximate LinkedIn count from ${p.asOf}">${p.followers} followers</button>${p.connections ? ' · ' + p.connections + ' connections' : ''}</div>`
+  const counts = p.roleCount
+    ? `<a class="career-counts" href="#experience">${p.roleCount} ${p.roleCount === 1 ? 'role' : 'roles'} · ${p.employerCount} ${p.employerCount === 1 ? 'organization' : 'organizations'}</a>`
     : ''
-  const mask = p.cover?.mask && !done ? `<span class="redaction ${p.cover.mask}"></span>` : ''
-  const hero =
-    final && !p.cover
-      ? ''
-      : p.cover
-        ? `<img class="cover" src="/assets/covers/${p.cover.file}" width="792" height="198" alt="">${mask}`
-        : '<img class="cover" src="/assets/skyline-1540.webp" srcset="/assets/skyline-880.webp 880w, /assets/skyline-1540.webp 1540w" sizes="(max-width: 850px) 100vw, 792px" alt="" width="792" height="198" fetchpriority="high">'
   const avatar = p.photo ? 'portraits/' + p.photo : 'mystery.svg'
-  return `<section aria-labelledby="who" data-layout="${p.cover?.layout || 'standard'}" class="sheet profile ${final ? 'final' : ''}">
-  <div class="banner ${hero ? '' : 'default'}">${hero}</div>
+  return `<section aria-labelledby="who" class="sheet profile ${final ? 'final' : ''}">
+  <div class="banner">
+    <img class="cover" src="/assets/skyline-1540.webp" srcset="/assets/skyline-880.webp 880w, /assets/skyline-1540.webp 1540w" sizes="(max-width: 850px) 100vw, 792px" alt="" width="792" height="198" fetchpriority="high">
+  </div>
   <div class="avatar"><img src="/assets/${avatar}" width="152" height="152" alt="${p.photo ? 'Executive portrait' : ''}"></div>
   <div class="profile-tools">
-    <button class="profile-info" data-modal="info" aria-label="About this profile">${icon('help', 21)}</button>
+    ${photoNotice(round)}
+    <button class="profile-info" data-modal="info" aria-haspopup="dialog">${icon('help', 17)} Profile info</button>
   </div>
   <div class="identity">
     <div class="intro">
       <h1 tabindex="-1" id="who">${done ? answer.name : final ? '<span class="sr">Name hidden</span><span class="hidden-name" aria-hidden="true"></span>' : 'Mystery Executive'}</h1>
-      <p class="headline">${p.headline || (p.location ? p.industry : 'Who’s behind this profile?')}</p>
-      <p class="geo">${location}<span class="divider"> · </span><button class="link" data-modal="info">Profile info</button></p>
-      ${snapshot}
+      <p class="headline">${p.headline || (p.earlyCareerPlace ? p.industry : 'Who’s behind this profile?')}</p>
+      <p class="geo">${p.earlyCareerPlace ? 'Early career in ' + p.earlyCareerPlace : p.industry}</p>
+      ${counts}
     </div>
     <div class="affiliations">${affiliations}</div>
   </div>
   <div class="profile-actions">
     ${
       done
-        ? `${destination(answer)}<button class="secondary" id="share">${icon('share', 17)}<span>Copy result</span></button>`
-        : `<button class="ts-button" data-search><span class="plus" aria-hidden="true">+</span> <span class="guess-text">Make a guess</span></button>
+        ? `<button class="ts-button" id="share">${icon('share', 17)}<span>Copy result</span></button>${copyName()}`
+        : `<button class="ts-button" data-search>${icon('search', 16)} <span class="guess-text">Make a guess</span></button>
     <button id="pass" class="secondary">${final ? 'Give up' : 'Skip clue <span>−' + COST + ' pts</span>'}</button>`
     }
     <button class="outline" data-modal="more" aria-label="More" aria-haspopup="dialog"><span>More</span></button>
   </div>
-  ${done ? '<textarea id="copy" aria-label="Copy this result" rows="3" readonly hidden></textarea>' : ''}
+  ${done ? lookup() + '<textarea id="copy" aria-label="Copy this result" rows="3" readonly hidden></textarea>' : ''}
  </section>`
 }
 
@@ -150,7 +115,7 @@ function education(round) {
   return `<section class="sheet resume education"><h2>Education</h2>
     <ul>${schools
       .map(
-        (school, i) => `<li class="position">${logo(school.logo)}
+        (school, i) => `<li class="position">${orgMark(school.org, true)}
       <div id="${schoolAnchor(i)}" tabindex="-1" class="jobs ${i === 0 ? first : ''}">
         <h3>${school.org}</h3>
         <p class="org">${school.title}</p>
@@ -164,7 +129,7 @@ function education(round) {
 
 function experience({ clues, profile }) {
   if (!profile.experience.length) return ''
-  function company({ org, logo: file, duration, roles }) {
+  function company({ org, duration, roles }) {
     const grouped = roles.length > 1
     const heading = grouped
       ? `<h3 class="employer">${org}</h3><p class="tenure">${duration || roles.length + ' positions'}</p>`
@@ -183,14 +148,36 @@ function experience({ clues, profile }) {
         ${detail ? `<p class="description">${detail}</p>` : ''}
       </li>`
     }
-    return `<li class="position">${logo(file)}<div class="jobs">${heading}
+    return `<li class="position">${orgMark(org)}<div class="jobs">${heading}
       <ol class="positions">${roles.map(position).join('')}</ol></div></li>`
   }
-  return `<section class="sheet resume experience"><h2>Experience</h2>
+  return `<section class="sheet resume experience"><h2 id="experience" tabindex="-1">Experience</h2>
     <ul>${profile.experience.map(company).join('')}</ul></section>`
 }
+// Only show a proprietor or image credit once the corresponding employer is visible.
+function markNotices(experience) {
+  const files = new Set(experience.map(({ org }) => markFile(org)))
+  const notices = []
+  if (files.has('citigroup.png'))
+    notices.push(
+      'Citi and the Arc Design are service marks of Citigroup Inc. or its affiliates. © 2005–2026 Citigroup Inc. All rights reserved.',
+    )
+  if (files.has('jpmorgan-chase.png'))
+    notices.push(
+      'JPMorgan Chase marks belong to JPMorgan Chase Bank, N.A. © JPMorgan Chase &amp; Co. or its subsidiaries.',
+    )
+  if (files.has('fidelity-investments.png'))
+    notices.push(
+      '<a href="https://commons.wikimedia.org/wiki/File:Fidelity_Logo.jpg" target="_blank" rel="noopener noreferrer">Fidelity Logo</a> by Prodbot, cropped and converted to PNG. Original and crop licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Fidelity marks belong to FMR LLC or its affiliates.',
+    )
+  return notices.join(' ')
+}
+
 export function pathway(round) {
-  return `<div class="history">${experience(round)}${education(round)}</div>`
+  const notices = markNotices(round.profile.experience)
+  return `<div class="history">${experience(round)}${education(round)}</div>${
+    notices ? `<p class="mark-notices">${notices}</p>` : ''
+  }`
 }
 function controls(round) {
   const final = round.clues.length === STAGES
@@ -207,7 +194,7 @@ function controls(round) {
       final
         ? ''
         : `<div class="field">
-     <input id="name" placeholder="Enter any name" aria-describedby="guess-hint error" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="go">
+     <input id="name" placeholder="Executive’s name" aria-describedby="guess-hint error" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="go">
     </div>`
     }
     <button type="submit" class="ts-button">${final ? 'Confirm guess' : 'Guess'}</button>
@@ -221,7 +208,7 @@ function guide(round) {
   const next = [
     '',
     'Early career',
-    'Career and network details',
+    'Roles and organizations',
     'Career progression',
     'Portrait and final shortlist',
   ][round.clues.length]
@@ -250,7 +237,7 @@ function result(round, today) {
    </div>`
 }
 export function board(round, today, streak, practice = false) {
-  const { day, points, done, clues, answer } = round
+  const { day, points, done, clues } = round
   const daily = today === day
   const n = clues.length
   return `<div class="layout">
@@ -284,31 +271,16 @@ export function dialogBody(kind, dates, records, stats, day, round) {
     help: 'How to play',
     surrender: 'Reveal the answer?',
   }
+  const privacy = `<p class="fine"><b>Your guesses.</b> Enter public figures’ names only. The server checks your guesses when you submit or resume a round. It doesn’t keep a player history. This browser stores guesses and scores until you clear site data. Practice guesses go to the server but aren’t saved.</p>`
   let body
   if (kind === 'fact' && round.done) body = fact(round)
   else if (kind === 'info') {
-    const { profile: p } = round
-    body =
-      '<p>These roles come from public biographies, filings and interviews. Dates marked “Estimated” are inferred from nearby career milestones. Durations based on years alone are approximate. Overlapping positions count once toward company tenure.</p>' +
-      (p.followers
-        ? '<p>The LinkedIn snapshot from around ' +
-          p.asOf +
-          ' showed ' +
-          p.followers +
-          ' followers' +
-          (p.connections ? ' and ' + p.connections + ' connections' : '') +
-          '. These figures can change.</p>'
-        : '') +
-      (p.photo
-        ? '<p>The portrait comes from a public source. ' +
-          (p.cover
-            ? 'The banner comes from a LinkedIn profile capture.'
-            : 'No banner was verified for this person. Shortlist uses a neutral cover here.') +
-          '</p>'
-        : '<p>The last clue reveals a real portrait. Where available, it also reveals a LinkedIn banner.</p>') +
-      '<p>Shortlist is an independent game. The career highlights are edited for the puzzle. LinkedIn controls which sections and photos you can see on its site.</p>' +
-      photoNotice(round.answer?.photoCredit) +
-      schoolsFor(round).map(schoolCredit).join('')
+    body = `<p>Shortlist builds each career from public biographies, filings and interviews. The December 2026 edition shows selected roles. Titles and appointments may change. No featured person or organization sponsors the game.</p>
+      <p>“Estimated” marks dates inferred from known events. Year-only durations are approximate. Overlapping roles count once toward the time at each organization.</p>
+      <p>The location identifies an early workplace. The counts cover only the roles and organizations you’ve uncovered so far.</p>
+      <p>Logos help identify schools and employers. Some show a parent organization or a design from another year. All marks belong to their respective owners.</p>
+      ${round.profile.photo ? photoNotice(round) : '<p>The last clue adds a portrait and three possible names.</p>'}
+      <p class="fine">Shortlist is independent. LinkedIn® is a registered trademark of LinkedIn Corporation or its affiliates. Neither LinkedIn Corporation nor its affiliates sponsor, endorse or operate this game.</p>`
   } else if (kind === 'more') {
     body =
       '<div class="menu"><button data-modal="help">How to play</button><button data-modal="archive">Puzzle archive</button><button data-modal="stats">Daily stats</button><button data-modal="info">About this profile</button>' +
@@ -343,7 +315,7 @@ export function dialogBody(kind, dates, records, stats, day, round) {
       .join('')}</dl>
       <h3>Clues needed to solve</h3>
       <ol class="bars">${stats.distribution.map((count, i) => `<li><span>${i + 1}</span><div><div style="width:${(count * 100) / Math.max(1, ...stats.distribution)}%"></div></div><b>${count}</b></li>`).join('')}</ol>
-      <p>${stats.played ? 'Stats track daily results saved on this browser.' : 'Finish today’s puzzle to see your first result here.'} Archive practice is separate.</p>`
+      <p>${stats.played ? 'Stats track daily results saved on this browser.' : 'Finish today’s puzzle to see your first result here.'} Archive practice is separate.</p>${privacy}`
   } else if (kind === 'surrender') {
     body =
       '<p>This ends the puzzle with zero points. You still have one guess left.</p><div class="result-actions"><button class="ts-button" data-close>Keep playing</button><button id="reveal">Reveal answer</button></div>'
@@ -351,11 +323,12 @@ export function dialogBody(kind, dates, records, stats, day, round) {
     body = `<p>Name the finance leader in five clues or fewer. Only the last clue gives you a choice of names.</p>
       <ol class="rules">
         <li>${icon('cap', 25)}<span><b>Start with education.</b> The next four clues reveal jobs and promotions. Each employer’s newest position appears first.</span></li>
-        <li>${icon('search', 24)}<span><b>Make a guess.</b> Type any name and press Guess. We check for up to two typos after you submit. Each miss or skip reveals more of the career. The final clue adds a portrait and three choices.</span></li>
+        <li>${icon('search', 24)}<span><b>Make a guess.</b> Enter an executive’s name and press Guess. We check for up to two typos after you submit. Each miss or skip reveals more of the career. The final clue adds a portrait and three choices.</span></li>
         <li>${icon('coin', 25)}<span><b>Keep your points.</b> Start at 100. Each miss or skip costs 20. Solve before you run out.</span></li>
       </ol><p>New puzzle at midnight in New York. Solve on consecutive days to build a streak.</p>
       <button data-close class="ts-button">Got it</button>
-      <p class="fine">Based on public biographies and interviews. Dates mark career milestones. Shortlist is independent of LinkedIn.</p>`
+      ${privacy}
+      <p class="fine">Based on public biographies and interviews. Dates mark career milestones. Shortlist is an independent game.</p>`
   }
   return `<div class="dialog-head"><h2 id="dialog-title">${titles[kind]}</h2><button data-close aria-label="Close">${icon('close', 22)}</button></div><div class="dialog-body">${body}</div>${kind === 'archive' ? '<button class="oldest" hidden>Older puzzles ↓</button>' : ''}`
 }
