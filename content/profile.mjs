@@ -1,3 +1,4 @@
+import dispatches from './dispatches.mjs'
 import portraits from './portraits.mjs'
 
 // Each place belongs to a job in the first batch. See career-places.md.
@@ -78,7 +79,8 @@ export function profileFor(person, clues, experience = []) {
   const [industry, headline] = headlines[id]
   const final = n === 1 + person.experience.length
   const profile = {
-    industry,
+    ...(n>=3 ? { industry } : {}),
+    notes: dispatches[id]?.slice(0, n) || [],
     experience,
     earlierEducation: person.education.slice(1),
   }

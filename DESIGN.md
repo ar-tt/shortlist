@@ -1,3 +1,27 @@
+# V8 · The daily edition
+
+Shortlist is the finance puzzle in a pocket edition of a New York paper. Players range from students opening their first deal book to people who know these careers by heart. A mystery should take a minute to start on either screen. The handwritten story on each card should make another guess feel worthwhile.
+
+## Three ideas
+Ratings cover originality, fit, feasibility and portability from one to five. Low portability is a sign of specificity.
+
+* A stock ticker trades points for answers. Five rolling prices drop with each loss. Suspense peaks at the last quote. It ties to the five fixed stakes. 3 / 4 / 5 / 4.
+* A library of diplomas seals and unseals each academic credential. A wall of crests gives a satisfying first impression. The diplomas lose relevance when the second clue arrives. 4 / 3 / 3 / 2.
+* A daily waterfront edition opens with a deck of clipped profile cards. Turn one over for the rules. Deal a card with each guess. The archive is a rack of former editions. The first shot pairs an illustrated financial district with somebody’s unsigned résumé. Curiosity and the thrill of recognition tie it to five real milestones, one executive and a New York midnight reset. 5 / 5 / 4 / 1.
+
+## Design
+Deal printed cards across the fold, then keep them available for rereading. A marine skyline, pen-drawn underline and scored ticket distinguish the opening. The wide layout pairs a masthead and copy on the left with a movable card stack on the right. The phone folds the deck above the start control. One wide river illustration runs under both compositions. The profile stays familiar with a vertical résumé. In play, the right column is a narrow file of clues. On phones the open clue sits directly above the input.
+
+Use the current Node renderer and module graph to keep answers off the client. Three.js handles the real thickness of the ticket deck. A single GSAP clock controls the turning cards. Elements settle on a power-three ease in 180–540 ms. The game page stays still while people read. A still and semantic rules work on low-power devices. Locally served Fraunces carries headlines, Instrument Sans carries content, system mono labels the issue. Navy #102b51 ink, #174bb6 blue, #54637a secondary ink, #ffc24a pencil and #fbf6e9 paper. The desktop uses two columns aligned to a single masthead, 24px gutters and short rules. Use a tight corner radius on printed cards, round on the portrait.
+
+    edition mark        date                archive
+    masthead + premise  /  bank, school and profile cards
+    play                /  flip for rules
+    bridge  /  ferry  /  Manhattan
+
+    masthead            /  today, archive, record, help
+    skyline and name    /  points and five clue tabs
+    attached résumé     /  clue, guess, skip
 # Shortlist V7 profile design
 
 ## Opening

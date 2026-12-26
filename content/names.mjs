@@ -24,7 +24,8 @@ function distance(a, b) {
   return row[b.length]
 }
 
-export function nameMatcher(roster) {
+export function nameMatcher(roster, vocabulary = []) {
+  const clueWords = new Set(vocabulary.map(key))
   // These common misspellings were accepted as aliases in the original game.
   // Match them through the typo rule so they don't get *another* two free edits.
   const misspellings = new Set(['buffet', 'warrenbuffet', 'andreesen', 'marcandreesen', 'markandreessen'])
@@ -50,7 +51,7 @@ export function nameMatcher(roster) {
 
     // Compare with the entire roster, independent of today's identity. An exact
     // wrong person must never be "corrected" to the solution. Leave ties alone.
-    if (!name && !given.has(query) && /^[a-z]{3,}$/.test(query)) {
+    if (!name && !given.has(query) && !clueWords.has(query) && /^[a-z]{3,}$/.test(query)) {
       let best = 3
       for (const { text, single, name: candidate } of spellings) {
         if (single && display.includes(' ')) continue

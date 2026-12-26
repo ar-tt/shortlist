@@ -6,6 +6,11 @@ const $ = (selector) => document.querySelector(selector)
 const { initial, dates, today, practice } = JSON.parse($('#initial').textContent)
 const { day } = initial
 const main = $('#main')
+const arrival = (()=>{try{
+  const then=Number(sessionStorage.getItem('shortlist:arrival'))
+  sessionStorage.removeItem('shortlist:arrival')
+  return Date.now()-then < 6000
+} catch {return false}})()
 const modal = $('dialog')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const key = 'shortlist:v2'
@@ -72,8 +77,10 @@ function clueText() {
 }
 function playReveal() {
   if (!animate()) return
-  const item = round.done ? $('.intro') : $('.newest')
-  gsap.from(item, { y: 6, opacity: 0, duration: 0.3, clearProps: 'transform,opacity', ease: 'power2.out' })
+  if(round.done) return
+  gsap.from('.leaf:not([hidden])',{x:26,rotation:1.5,opacity:0,duration:.37,ease:'power3.out',clearProps:'transform,opacity'})
+  gsap.from('.newest',{x:-8,opacity:.25,duration:.45,clearProps:'transform,opacity',ease:'power3.out'})
+  gsap.from('.punches [aria-pressed=true]',{scale:.65,duration:.27,clearProps:'transform',ease:'back.out(1.5)'})
 }
 function warning(text) {
   if (!$('#error')) return
@@ -123,7 +130,7 @@ async function submit(moves, restoring = false) {
       live(feedback + ' ' + round.points + ' points left. ' + clueText())
       if (keyboard && !matchMedia('(pointer:coarse)').matches)
         ($('#name') || $('.finalists input')).focus({ preventScroll: true })
-      const focus = round.clues.length === STAGES ? $('.profile') : $('.newest')
+      const focus = round.clues.length === STAGES ? $('.profile') : matchMedia('(max-width:899px)').matches ? $('.game') : $('.newest')
       const rect = focus.getBoundingClientRect()
       if (rect.bottom > innerHeight || rect.top < $('header').offsetHeight || round.clues.length === STAGES)
         focus.scrollIntoView({
@@ -165,9 +172,6 @@ function guess() {
   }
   submit([...round.moves, name])
 }
-main.addEventListener('change', (e) => {
-  if (e.target.name === 'finalist') $('.guess-text').textContent = 'Confirm guess'
-})
 main.addEventListener('input', (e) => {
   if (e.target.id === 'name') warning('')
 })
@@ -245,16 +249,15 @@ document.addEventListener('click', (e) => {
   const btn = target.closest('button')
   if (!btn) return
   if (btn.dataset.modal) return showModal(btn.dataset.modal)
-  if (btn.hasAttribute('data-search')) {
-    if ($('.finalists input:checked')) return guess()
-    const input = $('#name') || $('.finalists input')
-    input.focus({ preventScroll: true })
-    const form = $('#guess')
-    if (
-      form.getBoundingClientRect().top < $('header').offsetHeight ||
-      form.getBoundingClientRect().bottom > innerHeight
-    )
-      form.scrollIntoView({ block: 'start' })
+  if(btn.hasAttribute('data-leaf')){
+    const index=Number(btn.dataset.leaf)
+    const leaves=main.querySelectorAll('.leaf')
+    const old=Array.from(leaves).findIndex(el=>!el.hidden)
+    if(index===old || !leaves[index])return
+    main.querySelectorAll('[data-leaf]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
+    leaves.forEach((el,i)=>el.hidden=i!==index)
+    $('.path-head span').textContent='Clue '+(index+1)+' of '+STAGES
+    if(animate())gsap.from(leaves[index],{x:index>old?23:-23,opacity:0,duration:.25,clearProps:'transform,opacity',ease:'power3.out'})
     return
   }
   if (btn.id === 'pass') {
@@ -294,4 +297,21 @@ if (location.hash === '#daily') {
       clearProps: 'all',
     })
   }
+}
+
+if(arrival && animate() && !records[day]) {
+  const cover=$('.profile .cover')
+  const bounds=cover.getBoundingClientRect()
+  const overlay=cover.cloneNode()
+  overlay.className='arrival'
+  document.body.append(overlay)
+  gsap.fromTo(overlay,{x:0,y:0,scaleX:innerWidth/bounds.width,scaleY:innerHeight/bounds.height},
+    {x:bounds.left,y:bounds.top,scaleX:1,scaleY:1,duration:.44,ease:'power3.out',onComplete:()=>overlay.remove()})
+  overlay.style.width=bounds.width+'px'
+  overlay.style.height=bounds.height+'px'
+}
+if(['#archive','#stats'].includes(location.hash)){
+  const kind=location.hash.slice(1)
+  history.replaceState(null,'',location.pathname+location.search)
+  showModal(kind)
 }

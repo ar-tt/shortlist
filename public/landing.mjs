@@ -1,3 +1,4 @@
+import {handoff} from './motion.mjs'
 import { gameDay, nextReset } from './rules.mjs'
 
 const date = document.querySelector('time').dateTime
@@ -23,6 +24,16 @@ setTimeout(sync, Math.max(1000, nextReset() - Date.now() + 100))
 
 // The still and the play link work independently of the optional 3D scene.
 const deck = document.querySelector('.deck')
+const turn=document.querySelector('.turn')
+const rules=document.querySelector('#rules')
+function toggleRules(show){
+  turn.setAttribute('aria-expanded',String(show))
+  turn.querySelector('.turn-label span').textContent=show?'Back to profile':'Flip for rules'
+  rules.hidden=!show
+}
+turn.addEventListener('click',()=>toggleRules(rules.hidden))
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!rules.hidden){toggleRules(false);turn.focus()}})
+handoff(document.querySelector('.play'),deck,()=>toggleRules(false))
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 let destroy,
   loading = false
@@ -41,8 +52,8 @@ async function enableMotion() {
       antialias: true,
       powerPreference: 'low-power',
     })
-    if (context) {
-      const { drawDeck } = await import('./scene.mjs')
+    if (context && window.gsap) {
+      const { drawDeck } = await import('./deck.min.js')
       if (!motion.matches) {
         destroy = await drawDeck(canvas, context)
         if (motion.matches) enableMotion()

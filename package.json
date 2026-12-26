@@ -1,6 +1,6 @@
 {
   "name": "shortlist-daily",
-  "version": "7.0.0",
+  "version": "8.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,10 +11,15 @@
     "test": "node --test test/*.test.mjs",
     "test:browser": "node test/browser.mjs",
     "test:archive": "node test/archive.mjs",
-    "test:http": "node test/http.mjs"
+    "test:http": "node test/http.mjs",
+    "deck": "esbuild public/scene.mjs --bundle --format=esm --minify --outfile=public/deck.min.js",
+    "build": "npm run deck && node scripts/build.mjs",
+    "prestart": "npm run deck"
   },
   "devDependencies": {
+    "@fontsource-variable/fraunces": "^6.0.0",
     "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "sharp": "^0.35.6"

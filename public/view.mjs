@@ -85,26 +85,19 @@ function profileHeader(round) {
   <div class="avatar"><img src="/assets/${avatar}" width="152" height="152" alt="${p.photo ? 'Executive portrait' : ''}"></div>
   <div class="profile-tools">
     ${photoNotice(round)}
+    <button class="options" data-modal="more" aria-label="More" aria-haspopup="dialog">•••</button>
     <button class="profile-info" data-modal="info" aria-haspopup="dialog">${icon('help', 17)} Profile info</button>
   </div>
   <div class="identity">
     <div class="intro">
-      <h1 tabindex="-1" id="who">${done ? answer.name : final ? '<span class="sr">Name hidden</span><span class="hidden-name" aria-hidden="true"></span>' : 'Mystery Executive'}</h1>
-      <p class="headline">${p.headline || (p.earlyCareerPlace ? p.industry : 'Who’s behind this profile?')}</p>
-      <p class="geo">${p.earlyCareerPlace ? 'Early career in ' + p.earlyCareerPlace : p.industry}</p>
+      <h1 tabindex="-1" id="who">${done ? answer.name : final ? '<span class="sr">Name hidden</span><span class="hidden-name" aria-hidden="true"></span>' : 'Mystery executive'}</h1>
+      ${p.headline || p.industry ? `<p class="headline">${p.headline || p.industry}</p>` : ''}
+      <p class="geo">${p.earlyCareerPlace ? 'Early career in ' + p.earlyCareerPlace : 'The first clue is in the education history.'}</p>
       ${counts}
     </div>
     <div class="affiliations">${affiliations}</div>
   </div>
-  <div class="profile-actions">
-    ${
-      done
-        ? `<button class="ts-button" id="share">${icon('share', 17)}<span>Copy result</span></button>${copyName()}`
-        : `<button class="ts-button" data-search>${icon('search', 16)} <span class="guess-text">Make a guess</span></button>
-    <button id="pass" class="secondary">${final ? 'Give up' : 'Skip clue <span>−' + COST + ' pts</span>'}</button>`
-    }
-    <button class="outline" data-modal="more" aria-label="More" aria-haspopup="dialog"><span>More</span></button>
-  </div>
+  ${done ? `<div class="profile-actions"><button class="ts-button" id="share">${icon('share',17)}<span>Copy result</span></button>${copyName()}</div>` : ''}
   ${done ? lookup() + '<textarea id="copy" aria-label="Copy this result" rows="3" readonly hidden></textarea>' : ''}
  </section>`
 }
@@ -194,25 +187,31 @@ function controls(round) {
       final
         ? ''
         : `<div class="field">
-     <input id="name" placeholder="Executive’s name" aria-describedby="guess-hint error" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="go">
+     <input id="name" placeholder="Full name or surname" aria-describedby="guess-hint error" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="go">
     </div>`
     }
-    <button type="submit" class="ts-button">${final ? 'Confirm guess' : 'Guess'}</button>
+    <button type="submit" class="ts-button"><span class="guess-text">${final ? 'Confirm guess' : 'Guess'}</span></button>
    </div>
+   <button type="button" id="pass" class="skip-clue">${final ? 'Give up' : 'Skip clue · −' + COST + ' pts ' + icon('next',16)}</button>
    <p id="error" class="warning" role="alert" hidden></p>
-   ${final ? '' : '<p id="guess-hint">Up to two typos are OK. Three choices appear on the last clue.</p>'}
+   ${final ? '' : '<p id="guess-hint">Misses cost 20 points. Pick from three names on clue five.</p>'}
  </form>`
 }
-function guide(round) {
-  if (round.clues.length === STAGES) return ''
-  const next = [
-    '',
-    'Early career',
-    'Roles and organizations',
-    'Career progression',
-    'Portrait and final shortlist',
-  ][round.clues.length]
-  return `<section class="sheet guide"><div>${icon('lock', 17)}Next clue</div><h2>${next}</h2><p>Worth ${round.points - COST} points</p></section>`
+const labels = ['Education','Early career','Career move','Breakthrough','Final three']
+function clueFile(round) {
+  const n=round.clues.length
+  const notes=[...round.profile.notes]
+  if(n===STAGES)notes.push('The portrait and headline are now visible. Which name fits the career?')
+  return `<section class="file" aria-label="Unlocked clues">
+    <div class="path-head"><span>Clue ${n} of ${STAGES}</span>
+      <div class="punches">${labels.map((title,i)=>`<button type="button" data-leaf="${i}" aria-label="${i+1}. ${i<n?title:'Locked'}" aria-pressed="${n===i+1}" ${i>=n?'disabled':''}>${i<n?i+1:icon('lock',14)}</button>`).join('')}</div>
+    </div>
+    <div class="leaves" aria-live="polite">${notes.map((text,i)=>`<div class="leaf" ${i===n-1?'':'hidden'}>
+      <div class="kicker">${icon(i===0?'cap':i===4?'search':'job',18)} ${labels[i]}</div>
+      <p>${escapeText(text)}</p>
+      <a href="#${i===4?'who':'step-'+i}">${i===0?'See education':i===4?'See portrait':'See position'} ${icon('right',16)}</a>
+    </div>`).join('')}</div>
+  </section>`
 }
 function movesList(round) {
   if (!round.moves.length) return ''
@@ -228,7 +227,7 @@ function movesList(round) {
 
 function result(round, today) {
   const { won, moves } = round
-  return `<div class="result">
+  return `<div class="result ${won ? 'solved' : 'lost'}">
     <h2 class="verdict">${won ? `Solved in ${moves.length} clue${moves.length === 1 ? '' : 's'}!` : 'Better luck next time'}</h2>
     <p>${round.answer.name} · ${round.answer.role}</p><button type="button" class="link reopen-fact" data-modal="fact">Read the fun fact ${icon('right', 16)}</button>
     <div class="result-actions">
@@ -252,11 +251,11 @@ export function board(round, today, streak, practice = false) {
       <div class="datebar"><h2>${practice ? 'Practice' : daily ? 'Daily' : 'Archive'} #${edition(day)}</h2><strong class="points">${points} pts</strong></div>
       <div class="date"><time datetime="${day}">${formatDay(day)}</time>
        ${practice ? '<a href="/?day=' + day + '">Exit practice</a>' : daily ? `<span class="streak">${icon('flame', 16)} ${streak} day streak</span>` : '<a href="/play">Today’s puzzle</a>'}</div>
-      <div class="path-head">${done ? 'Result' : 'Clue ' + n + ' of ' + STAGES}<div class="progress" aria-hidden="true">${Array.from({ length: STAGES }, (_, i) => `<i class="${i < (done ? round.moves.length : n) ? 'filled' : ''}"></i>`).join('')}</div></div>
+      ${done ? '' : clueFile(round)}
       ${done ? result(round, today) : controls(round)}
       ${movesList(round)}
     </section>
-    ${done ? `<section class="sheet explainer"><h2>Next up</h2><p>${practice ? 'Practice leaves your daily result unchanged.' : 'A new profile arrives at midnight in New York.'}</p><button class="link" data-modal="stats">See daily stats ${icon('right', 16)}</button></section>` : guide(round)}
+    ${done ? `<section class="sheet explainer"><h2>Next up</h2><p>${practice ? 'Practice leaves your daily result unchanged.' : 'A new profile arrives at midnight in New York.'}</p><button class="link" data-modal="stats">See daily stats ${icon('right', 16)}</button></section>` : ''}
   </aside>
  </div>`
 }
@@ -322,8 +321,8 @@ export function dialogBody(kind, dates, records, stats, day, round) {
   } else {
     body = `<p>Name the finance leader in five clues or fewer. Only the last clue gives you a choice of names.</p>
       <ol class="rules">
-        <li>${icon('cap', 25)}<span><b>Start with education.</b> The next four clues reveal jobs and promotions. Each employer’s newest position appears first.</span></li>
-        <li>${icon('search', 24)}<span><b>Make a guess.</b> Enter an executive’s name and press Guess. We check for up to two typos after you submit. Each miss or skip reveals more of the career. The final clue adds a portrait and three choices.</span></li>
+        <li>${icon('cap', 25)}<span><b>Start with education.</b> The next four clues reveal jobs and promotions. Select a numbered clue to reread it. Each employer’s newest position appears first.</span></li>
+        <li>${icon('search', 24)}<span><b>Make a guess.</b> Enter a full name or surname. Press Guess to submit. We check for up to two typos after you submit. Each miss or skip reveals more of the career. The final clue adds a portrait and three choices.</span></li>
         <li>${icon('coin', 25)}<span><b>Keep your points.</b> Start at 100. Each miss or skip costs 20. Solve before you run out.</span></li>
       </ol><p>New puzzle at midnight in New York. Solve on consecutive days to build a streak.</p>
       <button data-close class="ts-button">Got it</button>

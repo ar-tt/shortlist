@@ -7,7 +7,11 @@ import { gameDay, offset, edition, STAGES, value } from './public/rules.mjs'
 
 const people = [...finance, ...investors].sort((a, b) => a.name.localeCompare(b.name))
 export const roster = people.map(({ id, name, aliases }) => ({ id, name, aliases }))
-const match = nameMatcher(roster)
+// Never turn pasted job or employer words into a correct surname. Use the
+// whole roster to keep spelling correction independent of the hidden identity.
+const vocabulary = people.flatMap(p => [...p.education, ...p.experience.flat()])
+  .flatMap(r => [r.title, r.org, r.detail].join(' ').match(/\p{L}+/gu) ?? [])
+const match = nameMatcher(roster, vocabulary)
 
 // Editorial rotation. All players get the same profile. Keep past slots stable.
 const rotation = [
@@ -88,7 +92,7 @@ export function play(day, guesses, today = gameDay()) {
     !done && moves.length === STAGES - 1 ? finalists(person, moves, n + 1).map(({ name }) => name) : []
   const points = won ? value(moves.length - 1) : value(moves.length)
   // All schools share one turn. The most recent school anchors the profile header.
-  const { jobs, groups } = revealWork(person.experience, done ? STAGES - 1 : moves.length, today, done)
+  const { jobs, groups } = revealWork(person.experience, done ? STAGES - 1 : moves.length, day, done)
   const clues = [person.education[0], ...jobs]
   const { name, role, note } = person
   const answer = done ? { name, role, note } : undefined

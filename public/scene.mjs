@@ -1,4 +1,4 @@
-import * as T from './three.module.js'
+import * as T from 'three'
 
 // One world unit corresponds to 200 design pixels on the printed card.
 const width = 960,
@@ -25,7 +25,7 @@ function grain(c) {
   // Bake the texture once. The seeded fibres also keep the still and live cards alike.
   let seed = 2026
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  for (let i = 0; i < 44000; i++) {
+  for (let i = 0; i < 19000; i++) {
     c.fillStyle = i % 2 ? '#ffffff18' : '#11366910'
     const x = random() * width,
       y = random() * height
@@ -35,27 +35,54 @@ function grain(c) {
 function printProfile(c, skyline) {
   rect(c, 0, 0, width, height, 0, '#fffefc')
   c.drawImage(skyline, 0, -26, width, 292)
-  for (let i = 0; i < 9; i++) rect(c, 56 + i * 32 + (i >= 4 ? 22 : 0), 403, 23, 23, 12, ink)
-  rect(c, 56, 464, 475, 18, 9, '#90a6bc')
-  rect(c, 56, 506, 345, 17, 9, '#c3d0de')
-  rect(c, 56, 560, 185, 37, 20, '#116ac8')
-  rect(c, 750, 379, 153, 2, 1, '#c6d5e8')
-  for (let i = 0; i < 3; i++) {
-    const y = 413 + 63 * i
-    rect(c, 750, y, 43, 43, 9, ['#123f81', '#f5b44a', '#73a9df'][i])
-    rect(c, 810, y + 5, 92, 12, 6, '#99afc5')
-    rect(c, 810, y + 29, 60, 9, 5, '#c9d5e0')
+  // Printed nameplate, cancellation stamp and a machine-readable-looking spine.
+  c.fillStyle = '#102d56'
+  c.font = 'bold 78px Georgia,serif'
+  c.fillText('Who am I?',50,484)
+  rect(c,54,523,460,4,1,ink)
+  c.font='bold 27px "Courier New",monospace'
+  c.fillText('SHORTLIST   /   FINANCE',55,575)
+  c.save()
+  c.translate(752,448)
+  c.rotate(-.19)
+  const red='#c14022'
+  c.strokeStyle=red
+  for(const radius of [110,102,67]){
+    c.beginPath(); c.arc(0,0,radius,0,Math.PI*2); c.lineWidth=radius===110?6:2; c.stroke()
   }
+  c.fillStyle=red
+  c.textAlign='center'
+  c.font='bold 99px Georgia, serif'
+  c.fillText('5',0,26)
+  c.font='bold 25px Arial,sans-serif'
+  for(const [word,sign] of [['CAREER',1],['CLUES',-1]]){
+    Array.from(word).forEach((letter,i)=>{
+      c.save()
+      c.rotate((i-(word.length-1)*.5)*sign*.31)
+      c.fillText(letter,0,sign===1?-75:93)
+      c.restore()
+    })
+  }
+  for(const x of [-84,84]){c.beginPath();c.arc(x,0,7,0,2*Math.PI);c.fill()}
+  c.restore()
   grain(c)
 }
 function printStock(c, left) {
   const wash = c.createLinearGradient(0, 0, 270, height)
-  wash.addColorStop(0, left ? '#367ff1' : '#9fd5fa')
-  wash.addColorStop(1, left ? '#0840a2' : '#4893ed')
+  wash.addColorStop(0, left ? '#2866d6' : '#ffdb75')
+  wash.addColorStop(1, left ? '#082f79' : '#ef9627')
   rect(c, 0, 0, width, height, 0, wash)
-  c.strokeStyle = '#ffffff48'
+  c.strokeStyle = left ? '#ffffff48' : '#874d2b45'
   c.lineWidth = 2
-  const x = left ? 96 : width - 96
+  const x = left ? 101 : width - 101
+  c.save()
+  c.translate(x,470)
+  c.rotate(left ? -Math.PI/2 : Math.PI/2)
+  c.textAlign='center'
+  c.font='bold 32px "Courier New",monospace'
+  c.fillStyle=left?'#fffdf7':'#142c50'
+  c.fillText(left?'EXPERIENCE':'EDUCATION',0,12)
+  c.restore()
   for (let i = 0; i < 48; i++) {
     c.beginPath()
     c.moveTo(0, 180 + 12 * i)
@@ -179,7 +206,7 @@ function makeDeck(skyline, avatar) {
   const { position, uv } = face.attributes
   for (let i = 0; i < uv.count; i++)
     uv.setXY(i, (position.getX(i) * scale) / width + 0.5, (position.getY(i) * scale) / height + 0.5)
-  const cards = [0x3e77cf, 0x81bcfe, 0xfafcff].map((color, i) => {
+  const cards = [0x3e77cf, 0xea9025, 0xfafcff].map((color, i) => {
     const card = new T.Group()
     deck.add(card)
     mesh(card, edge, new T.MeshStandardMaterial({ color, roughness: 0.65 }), 0, 0, -0.06)
@@ -224,45 +251,61 @@ export async function drawDeck(canvas, context) {
     cards: [left, right, front],
   } = makeDeck(skyline, avatar)
   scene.add(deck)
-  const shadow = softShadow(scene, 950, 34, 17, 78, 0, -2.55, -0.7, 0.36)
+  const shadow = softShadow(scene, 920, 26, 13, 82, 0, -2.52, -0.7, 0.27)
   // When the static frame was already visible on a slow connection, continue from it.
   const hasPoster = Number(getComputedStyle(stage.querySelector('img')).opacity) > 0.25
   const start = performance.now() - (hasPoster ? 1050 : 0)
+  const turn = stage.closest("button")
+  let flip=0, fan=0
   let tx = 0,
     ty = 0,
     x = 0,
     y = 0,
-    frame,
+    running=false,
     last = 0
   function draw(time) {
     const age = (time - start) / 1000
     const dt = Math.min(0.06, (time - last) / 1000)
     last = time
-    const spread = 1 - Math.pow(Math.max(0, 1 - age / 1.04), 4)
+    const aim = turn.getAttribute('aria-expanded')==='true' ? 1 : 0
+    flip+=(aim-flip)*(1-Math.exp(-dt*13))
+    const grabbing=turn.matches(':hover,:focus-visible') || document.querySelector('.play').matches(':hover,:focus-visible')
+    fan+=(Number(grabbing)-fan)*(1-Math.exp(-dt*9))
+    const spread=(1-Math.pow(Math.max(0,1-age/1.04),4)) * (1+.11*fan-.89*flip)
     const drift = Math.sin(age * 1.52)
     x += (tx - x) * (1 - Math.exp(-dt * 6))
     y += (ty - y) * (1 - Math.exp(-dt * 6))
-    deck.rotation.set(-0.13 + y * 0.15, 0.09 + x * 0.22 + 0.036 * Math.sin(age * 1.05), 0.014 * drift)
+    camera.position.set(-x*.46,y*.23,12-.21*fan)
+    camera.lookAt(-x*.16,y*.08,0)
+    deck.rotation.set(-.12+y*.135,.068+x*.16+.032*Math.sin(age*1.05)+flip*Math.PI,-.01+.019*drift)
+    deck.scale.setScalar(1-.23*flip)
     deck.position.y = -0.22 * (1 - spread) + 0.075 * drift
     left.position.set(-1.51 * spread, 0.26 * spread, -0.22)
     right.position.set(1.48 * spread, 0.28 * spread, 0)
-    front.position.set(0, -0.16, 0.31)
+    front.position.set(0, -.14+.16*fan, .31+.2*fan)
     left.rotation.z = 0.31 * spread + 0.02 * drift
     right.rotation.z = -0.35 * spread - 0.017 * drift
-    front.rotation.z = -0.052 + 0.123 * (1 - spread)
-    shadow.material.opacity = 0.34 - drift * 0.05
+    front.rotation.z = -.062+.09*fan+.123*(1-spread)
+    shadow.material.opacity = 0.24 - drift * 0.05
     renderer.render(scene, camera)
   }
-  function animate(t) {
-    if (t - last > 1000 / 45) draw(t)
-    frame = requestAnimationFrame(animate)
+  let inView=true
+  function animate() {
+    const t=performance.now()
+    if(t-last>14)draw(t)
   }
   function visibility() {
-    cancelAnimationFrame(frame)
-    if (!document.hidden) frame = requestAnimationFrame(animate)
+    const active=!document.hidden && inView
+    if(active===running)return
+    running=active
+    if(active){last=performance.now();gsap.ticker.add(animate)}
+    else gsap.ticker.remove(animate)
   }
+  const visible = new IntersectionObserver(([e])=>{inView=e.isIntersecting;visibility()})
+  visible.observe(stage)
   function resize() {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+    if(!stage.clientWidth || !stage.clientHeight)return
+    renderer.setPixelRatio(Math.min(devicePixelRatio, stage.clientWidth<500?1.65:2))
     renderer.setSize(stage.clientWidth, stage.clientHeight, false)
     camera.aspect = stage.clientWidth / stage.clientHeight
     camera.updateProjectionMatrix()
@@ -287,7 +330,8 @@ export async function drawDeck(canvas, context) {
   canvas.addEventListener('webglcontextlost', dispose)
   function dispose() {
     stage.classList.remove('ready')
-    cancelAnimationFrame(frame)
+    gsap.ticker.remove(animate)
+    visible.disconnect()
     observer.disconnect()
     document.removeEventListener('pointermove', move)
     document.removeEventListener('visibilitychange', visibility)

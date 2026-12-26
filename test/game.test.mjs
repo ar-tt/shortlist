@@ -18,6 +18,30 @@ const right = 'jamie-dimon'
 const wrong = 'jane-fraser'
 const match = nameMatcher(roster)
 
+test('career words never autocorrect to an answer, while a misspelled full name still works', () => {
+  assert.equal(play('2026-12-21', [null, 'Salomon'], today).won, false)
+  assert.equal(play('2026-12-10', ['trader'], today).won, false)
+  assert.equal(play('2026-12-21', ['David Salomon'], today).won, true)
+})
+
+test('narrative clues unlock in order and archive tenures stay fixed through New Year', () => {
+  const later = '2027-01-01'
+  for (const day of archive(today)) {
+    const full = play(day, Array(STAGES).fill(null), today).profile.notes
+    assert.equal(full.length, 4)
+    for (let i = 0; i < STAGES; i++) {
+      const { profile } = play(day, Array(i).fill(null), today)
+      assert.deepEqual(profile.notes, full.slice(0, i + 1))
+      assert.equal(Boolean(profile.industry), i >= 2)
+      assert.equal(Boolean(profile.photo), i === 4)
+    }
+  }
+  for (const day of archive(later).slice(1)) {
+    const moves = Array(STAGES).fill(null)
+    assert.deepEqual(play(day, moves, later), play(day, moves, '2026-12-31'))
+  }
+})
+
 test('each profile has one education clue, four career reveals, unambiguous aliases and linked sources', () => {
   assert.equal(new Set(people.map((p) => p.id)).size, people.length)
   for (const p of people) {
