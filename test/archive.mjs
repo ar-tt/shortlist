@@ -181,12 +181,14 @@ try {
           '/assets/portraits/' + profile.photo,
         )
         const credit = page.locator('.profile .photo-credit')
-        assert.match(await credit.innerText(), /reveals name/i)
-        assert.equal(await credit.getAttribute('href'), '/credits/' + profile.photo)
+        assert.match(await credit.innerText(), /Portrait credit/i)
+        assert.equal(await page.locator('a[href^="/credits/"]').count(),0)
         await page.locator('.profile-info').tap()
+        await page.locator('dialog [data-modal="credit"]').tap()
         await checkCredit(page, profile.photo)
         assert.ok(!(await page.locator('dialog').innerText()).includes(answer.name))
-        await page.locator('dialog [data-close]').tap()
+        await page.locator('dialog .ts-button').tap()
+        assert.equal(await page.locator('.finalists input').count(),3)
       }
       await page.waitForFunction(() =>
         [...document.images].every((img) => img.complete && img.naturalWidth > 0),

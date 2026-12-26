@@ -34,6 +34,7 @@ const modules = [
   '/landing.css',
   '/paper.css',
   '/motion.mjs',
+  '/ticket.mjs',
   '/deck.min.js',
 ]
 const art = [

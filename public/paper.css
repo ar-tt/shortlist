@@ -203,3 +203,31 @@ main.missing{margin:0 auto;padding:0;min-height:0}
   .brand img{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* Slot a chosen name into the redaction before committing the answer. */
+#who:has(.picked:not(:empty)) .hidden-name{display:none}
+.picked:not(:empty){display:inline-block;position:relative;transform:rotate(-1deg);line-height:1.2;color:#194685;background:linear-gradient(174deg,transparent 0 60%,#ffe29388 61% 91%,transparent 93%)}
+.picked:not(:empty):before{display:block;content:'Your pick';font:700 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.finalists label{position:relative;isolation:isolate;font:580 19px/1.25 var(--print);letter-spacing:-.02em;background:linear-gradient(#fffdf7db,#fffdf7db),url(/assets/print.webp);padding:0 12px 0 0;gap:13px;min-height:48px;overflow:hidden;border-color:#b7b5a9;box-shadow:0 2px 0 #c7c3b755;transition:transform .18s var(--settle),box-shadow .16s}
+.finalists label b{display:grid;place-items:center;width:43px;align-self:stretch;flex:none;font:700 15px/1 var(--mono);border-right:1px dashed #bfb7a8;letter-spacing:.04em;color:#4b607c;background:#f4eedf}
+.finalists label span{flex:1;padding-block:4px}
+.finalists label svg{visibility:hidden;flex:none}
+.finalists label:has(:checked) svg{visibility:visible}
+.finalists label:hover{transform:translateX(3px);box-shadow:0 2px 0 #164ebc38}
+.finalists label:has(:checked){color:#fff;background:var(--ink);border-color:var(--ink);box-shadow:0 3px 0 #db9919}
+.finalists label:has(:checked) b{background:#ffcc5b;color:var(--ink);border-right-color:var(--ink)}
+.finalists label:has(:focus-visible){outline:3px solid #164ebc;outline-offset:3px}
+.finalists label input{position:absolute;width:100%;height:100%;opacity:0;cursor:pointer;inset:0}
+@media(max-width:420px){.finalists label{font-size:18px;gap:10px;min-height:44px}.finalists label b{width:34px}}
+.result .result-actions .ticket-button{width:100%;background:#ffe39b;color:var(--ink);border-radius:6px;font-weight:660;min-height:42px;box-shadow:0 2px 0 #b88a32}
+.ticket-button:hover{transform:translateY(-2px);box-shadow:0 4px 0 #b88a32}
+dialog[data-kind=ticket]{width:min(605px,94vw)}
+.souvenir{display:block;width:100%;height:auto;border-radius:9px;filter:drop-shadow(0 6px 5px #1a315922)}
+[data-kind=ticket] .dialog-body{text-align:center;padding:22px}
+.ticket-caption{margin:22px auto 15px;font-size:15px}
+.save-ticket{display:inline-flex;gap:8px}
+[data-kind=credit] .result-actions{align-items:center}
+#credit-end{min-height:44px;font-weight:650;color:#922f18}
+[data-kind=archive] .dialog-body{padding-bottom:0}
+[data-kind=archive] .oldest{flex-shrink:0;background:#faf5e8}
+@media(max-width:480px){[data-kind=ticket] .dialog-body{padding:12px}}

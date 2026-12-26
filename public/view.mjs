@@ -28,7 +28,8 @@ function lookup() {
 
 function photoNotice(round) {
   if (!round.profile.photo) return ''
-  return `<a class="photo-credit" href="/credits/${round.profile.photo}" target="_blank" rel="noopener noreferrer">Portrait credit${round.done ? '' : ' (reveals name)'} ${icon('ext', 14)}</a>`
+  if (!round.done) return `<button class="photo-credit" data-modal="credit" aria-haspopup="dialog">${icon('lock',14)} Portrait credit</button>`
+  return `<a class="photo-credit" href="/credits/${round.profile.photo}" target="_blank" rel="noopener noreferrer">Portrait credit ${icon('ext', 14)}</a>`
 }
 
 function fact(round) {
@@ -93,12 +94,12 @@ function profileHeader(round) {
   <div class="avatar"><img src="/assets/${avatar}" width="152" height="152" alt="${p.photo ? 'Executive portrait' : ''}"></div>
   <div class="profile-tools">
     ${photoNotice(round)}
-    <button class="options" data-modal="more" aria-label="More" aria-haspopup="dialog">•••</button>
+    <button class="options" data-modal="more" aria-label="More profile and puzzle options" aria-haspopup="dialog">•••</button>
     <button class="profile-info" data-modal="info" aria-haspopup="dialog">${icon('help', 17)} Profile info</button>
   </div>
   <div class="identity">
     <div class="intro">
-      <h1 tabindex="-1" id="who">${done ? answer.name : final ? '<span class="sr">Name hidden</span><span class="hidden-name" aria-hidden="true"></span>' : 'Mystery executive'}</h1>
+      <h1 tabindex="-1" id="who">${done ? answer.name : final ? '<span class="sr">Name hidden</span><span class="hidden-name" aria-hidden="true"></span><span class="picked" aria-live="polite"></span>' : 'Mystery executive'}</h1>
       ${p.headline || p.industry ? `<p class="headline">${p.headline || p.industry}</p>` : ''}
       <p class="geo">${p.earlyCareerPlace ? 'Early career in ' + p.earlyCareerPlace : 'The first clue is in the education history.'}</p>
       ${counts}
@@ -186,7 +187,7 @@ function controls(round, ready) {
    ${
      final
        ? `<fieldset><legend>Final shortlist</legend>
-    <div class="finalists">${round.choices.map((name) => `<label><input type="radio" name="finalist" value="${escapeText(name)}" required><span>${escapeText(name)}</span></label>`).join('')}</div>
+    <div class="finalists">${round.choices.map((name,i) => `<label><input type="radio" name="finalist" value="${escapeText(name)}" required><b aria-hidden="true">${'ABC'[i]}</b><span>${escapeText(name)}</span>${icon('check',18)}</label>`).join('')}</div>
    </fieldset>`
        : '<label for="name">Your guess</label>'
    }
@@ -211,7 +212,7 @@ function clueFile(round) {
   const evidence=new Set(round.profile.experience.flatMap(group=>group.roles.map(job=>job.noteStep)))
   const target = i => i===4 ? 'who' : (evidence.has(i)?'note-':'step-')+i
   const notes=[...round.profile.notes]
-  if(n===STAGES)notes.push('The portrait and headline are now visible. Which name fits the career?')
+  if(n===STAGES)notes.push('Which name belongs on this profile? Try a name, then confirm your pick.')
   return `<section class="file" aria-label="Unlocked clues">
     <div class="path-head"><span>Clue ${n} of ${STAGES}</span>
       <div class="punches">${labels.map((title,i)=>`<button type="button" data-leaf="${i}" aria-label="${i+1}. ${i<n?title:'Locked'}" aria-pressed="${n===i+1}" ${i>=n?'disabled':''}>${i<n?i+1:icon('lock',14)}</button>`).join('')}</div>
@@ -251,6 +252,7 @@ function result(round, today) {
     <h2 class="verdict">${won ? `Solved in ${moves.length} clue${moves.length === 1 ? '' : 's'}!` : 'Better luck next time'}</h2>
     <p>${round.answer.name} · ${round.answer.role}</p><button type="button" class="link reopen-fact" data-modal="fact">Read the fun fact ${icon('right', 16)}</button>
     <div class="result-actions">
+    <button class="ticket-button" data-modal="ticket" aria-haspopup="dialog">${icon('share',17)} Get my scorecard</button>
     ${today === round.day ? '<button class="ts-button" data-modal="archive">Play another puzzle</button>' : '<a class="ts-button" href="/play">Play today’s puzzle</a>'}
     <a class="link" href="/?day=${round.day}&amp;practice=1">Replay for practice</a></div>
    </div>`
@@ -289,10 +291,22 @@ export function dialogBody(kind, dates, records, stats, day, round) {
     stats: 'Daily stats',
     help: 'How to play',
     surrender: 'Reveal the answer?',
+    credit: 'See the photo credit?',
+    ticket: 'Your scorecard',
   }
   const privacy = `<p class="fine"><b>Your guesses.</b> Enter public figures’ names only. The server checks your guesses when you submit or resume a round. It doesn’t keep a player history. This browser stores guesses and scores until you clear site data. Practice guesses go to the server but aren’t saved.</p>`
   let body
   if (kind === 'fact' && round.done) body = fact(round)
+  else if(kind==='credit' && !round.done && round.profile.photo){
+    body=`<p>The photo title gives away the answer. Opening it ends this round with zero points.</p>
+      <div class="result-actions"><button class="ts-button" data-close>Keep playing</button>
+      <a class="photo-credit" id="credit-end" href="/credits/${round.profile.photo}" target="_blank" rel="noopener noreferrer">End round and open credit ${icon('ext',16)}</a></div>`
+  }
+  else if(kind==='ticket' && round.done){
+    body=`<canvas width="1200" height="780" class="souvenir" role="img" aria-label="Shortlist puzzle ${edition(day)}, ${round.points} out of 100 points"></canvas>
+    <p class="ticket-caption">Share your score without giving away the answer.</p>
+    <a class="ts-button save-ticket" download="Shortlist-${edition(day)}.png" hidden>Save PNG ${icon('down',18)}</a>`
+  }
   else if (kind === 'info') {
     body = `<p>Shortlist builds each career from public biographies, filings and interviews. The December 2026 edition shows selected roles. Titles and appointments may change. No featured person or organization sponsors the game.</p>
       <p>“Estimated” marks dates inferred from known events. Year-only durations are approximate. Overlapping roles count once toward the time at each organization.</p>

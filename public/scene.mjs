@@ -292,7 +292,10 @@ export async function drawDeck(canvas, context) {
   let inView=true
   function animate() {
     const t=performance.now()
-    if(t-last>14)draw(t)
+    const settled = t-start>1400 && Math.abs(x-tx)+Math.abs(y-ty)<0.008 &&
+      Math.abs(flip-Number(turn.getAttribute('aria-expanded')==='true'))<0.005 &&
+      Math.abs(fan-Number(turn.matches(':hover,:focus-visible')||document.querySelector('.play').matches(':hover,:focus-visible')))<0.005
+    if(t-last>(settled?31:14))draw(t)
   }
   function visibility() {
     const active=!document.hidden && inView
@@ -305,7 +308,7 @@ export async function drawDeck(canvas, context) {
   visible.observe(stage)
   function resize() {
     if(!stage.clientWidth || !stage.clientHeight)return
-    renderer.setPixelRatio(Math.min(devicePixelRatio, stage.clientWidth<500?1.65:2))
+    renderer.setPixelRatio(Math.min(devicePixelRatio, stage.clientWidth<500?1.6:1.65))
     renderer.setSize(stage.clientWidth, stage.clientHeight, false)
     camera.aspect = stage.clientWidth / stage.clientHeight
     camera.updateProjectionMatrix()

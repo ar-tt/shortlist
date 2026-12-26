@@ -186,6 +186,12 @@ function guess() {
 }
 main.addEventListener('input', (e) => {
   if (e.target.id === 'name') warning('')
+  if (e.target.name === 'finalist') {
+    const pick = $('.picked')
+    $('.hidden-name').hidden = true
+    pick.textContent = e.target.value
+    if(animate()) gsap.fromTo(pick,{opacity:0,y:6,rotate:-3},{opacity:1,y:0,rotate:-1,duration:.32,ease:'back.out(1.6)',overwrite:true})
+  }
 })
 main.addEventListener('submit', (e) => {
   e.preventDefault()
@@ -197,13 +203,17 @@ function showModal(kind) {
   modal.innerHTML = dialogBody(kind, dates, records, stats(records, today), day, round)
   if (!modal.open) modal.showModal()
   else modal.querySelector('[data-close]').focus()
+  if (kind === 'ticket') fillTicket()
   if (kind === 'archive') {
     const body = $('.dialog-body')
     const next = $('.oldest')
+    const items = Array.from(body.querySelectorAll('.dates li'))
     next.hidden = body.scrollHeight <= body.clientHeight
+    const boundary = body.getBoundingClientRect().bottom
+    const last = items.filter(node => node.getBoundingClientRect().bottom <= boundary).at(-1)
+    if (!next.hidden && last && last!==items.at(-1)) body.style.maxHeight = Math.ceil(last.getBoundingClientRect().bottom - body.getBoundingClientRect().top)+'px'
     const update = () => {
-      const below = Math.max(0, body.scrollHeight - body.scrollTop - body.clientHeight)
-      const count = Math.min(14, Math.ceil(Math.max(0, below - 28) / $('.dates li').offsetHeight))
+      const count = items.filter(item => item.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom+1).length
       next.textContent = count
         ? count + (count === 1 ? ' older puzzle ↓' : ' older puzzles ↓')
         : 'Back to newest ↑'
@@ -213,7 +223,7 @@ function showModal(kind) {
       body.scrollTo({ top: toStart ? 0 : body.scrollHeight, behavior: reduce.matches ? 'instant' : 'smooth' })
     }
     update()
-    body.addEventListener('scroll', update)
+    body.onscroll = update
   }
   if (kind !== 'fact' && animate())
     gsap.fromTo(
@@ -221,6 +231,21 @@ function showModal(kind) {
       { y: 14, opacity: 0.4 },
       { y: 0, opacity: 1, duration: 0.21, ease: 'power3.out', overwrite: true },
     )
+}
+async function fillTicket(){
+  const canvas=$('.souvenir')
+  const save=$('.save-ticket')
+  const caption=$('.ticket-caption')
+  try{
+    const {drawTicket}=await import('./ticket.mjs')
+    await drawTicket(canvas,round)
+    if (!canvas.isConnected) return
+    save.href=canvas.toDataURL('image/png')
+    save.hidden=false
+  }catch{
+    canvas.hidden=true
+    caption.textContent='The image could not load. Use Copy result to share your score.'
+  }
 }
 async function copy(btn) {
   const nameOnly = btn.hasAttribute('data-copy-name')
@@ -258,6 +283,10 @@ document.addEventListener('click', (e) => {
   }
   if (target.closest('[data-close]')) return modal.close()
   if (busy) return
+  if(target.closest('#credit-end')){
+    modal.close()
+    return submit([...round.moves,null])
+  }
   const btn = target.closest('button')
   if (!btn) return
   if (btn.dataset.modal) return showModal(btn.dataset.modal)
