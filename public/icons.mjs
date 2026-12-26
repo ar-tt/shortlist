@@ -44,8 +44,11 @@ const office = [
 const tones = ['#3957a3', '#9a4633', '#206f70', '#81486d', '#364979', '#946020', '#58499f']
 export function orgMark(org, school = false, compact = false) {
   const file = markFile(org, compact)
-  if (file)
-    return `<img class="org-mark" src="/assets/marks/${file}" alt="" aria-hidden="true" width="48" height="48">`
+  if (file) {
+    const wide = ['donaldson-lufkin-jenrette.png','salomon-brothers.png'].includes(file)
+    const alternate = wide ? orgMark(org, school, true).replace('class="org-mark"', 'class="org-mark phone-mark"') : ''
+    return `<img class="org-mark" src="/assets/marks/${file}" alt="" aria-hidden="true" width="48" height="48">${alternate}`
+  }
   let hash = 0
   for (const ch of org) hash = (Math.imul(hash, 31) + ch.codePointAt(0)) >>> 0
   const symbols = school ? campus : office

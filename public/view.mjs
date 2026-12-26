@@ -235,9 +235,19 @@ function movesList(round) {
     .join('')}</ol>`
 }
 
+function scoreStrip(record, compact=false) {
+  if (!record?.moves?.length) return ''
+  const steps=Array.from({length:STAGES},(_,i)=>{
+    const state=i>=record.moves.length?'empty':record.won&&i===record.moves.length-1?'hit':record.moves[i]?'wrong':'pass'
+    return `<i class="${state}">${state==='empty'?i+1:icon(state==='hit'?'check':state==='pass'?'next':'close',16)}</i>`
+  }).join('')
+  return `<div class="round-strip ${compact?'mini':''}" aria-hidden="true">${steps}</div>`
+}
+
 function result(round, today) {
   const { won, moves } = round
   return `<div class="result ${won ? 'solved' : 'lost'}">
+    ${scoreStrip(round)}
     <h2 class="verdict">${won ? `Solved in ${moves.length} clue${moves.length === 1 ? '' : 's'}!` : 'Better luck next time'}</h2>
     <p>${round.answer.name} · ${round.answer.role}</p><button type="button" class="link reopen-fact" data-modal="fact">Read the fun fact ${icon('right', 16)}</button>
     <div class="result-actions">
@@ -309,6 +319,7 @@ export function dialogBody(kind, dates, records, stats, day, round) {
               : 'Play'
           return `<li><a href="${i ? '/?day=' + date : '/play'}" ${day === date ? 'aria-current="page"' : ''}>
           <b>#${edition(date)}</b><span>${i ? formatDay(date) : 'Today'}</span>
+          ${scoreStrip(r,true)}
           <span>${day === date ? 'Open' : status} ${icon(day === date ? 'check' : 'right', 16)}</span>
         </a></li>`
         })

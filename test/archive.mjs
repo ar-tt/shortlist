@@ -118,7 +118,7 @@ try {
         0,
       )
       assert.equal(
-        await page.locator('.history .org-mark[aria-hidden="true"]').count(),
+        await page.locator('.history .org-mark[aria-hidden="true"]:visible').count(),
         education.length + state.profile.experience.length,
       )
       assert.equal(await page.locator('.org-mark text').count(), 0)
@@ -216,6 +216,7 @@ try {
           .map((el) => el.className),
       )
       assert.deepEqual(overflow, [], day + ' at ' + width + 'px')
+      assert.equal(await page.locator('.history .org-mark:visible').count(), education.length + profile.experience.length)
     }
     await page.locator('.education').scrollIntoViewIfNeeded()
     await page.locator('.return-puzzle').tap()
@@ -225,6 +226,15 @@ try {
     await checkMarks(page)
     assert.equal(await page.locator('h1').textContent(), answer.name)
     await page.locator('dialog[open] .fact').waitFor()
+    const frame = await page.evaluate(() => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect()
+      return {
+        overlap: box('.seal').top < box('.fact-score').bottom,
+        clipped: box('.fact .photo-credit').bottom > box('.dialog-body').bottom + 1,
+        horizontal: document.querySelector('.fact').scrollWidth > document.querySelector('.fact').clientWidth + 1,
+      }
+    })
+    assert.deepEqual(frame, {overlap:false,clipped:false,horizontal:false}, day + ' credit and score')
     assert.equal(await page.locator('.fact-note p').textContent(), answer.note)
     await checkCredit(page, profile.photo)
     await checkActions(page.locator('dialog[open]'))

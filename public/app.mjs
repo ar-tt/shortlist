@@ -268,7 +268,11 @@ document.addEventListener('click', (e) => {
     if(index===old || !leaves[index])return
     main.querySelectorAll('[data-leaf]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
     leaves.forEach((el,i)=>el.hidden=i!==index)
-    $('.path-head span').textContent='Clue '+(index+1)+' of '+STAGES
+    const unlocked = round.clues.length
+    $('.path-head span').textContent=index+1===unlocked ? 'Clue '+(index+1)+' of '+STAGES : 'Review '+(index+1)+' of '+unlocked
+    if ($('#guess-hint')) $('#guess-hint').textContent = index+1===unlocked
+      ? 'Misses cost 20 points. Pick from three names on clue five.'
+      : 'You’re reviewing clue '+(index+1)+'. A miss or skip opens clue '+(unlocked+1)+'.'
     if(animate())gsap.from(leaves[index],{x:index>old?23:-23,opacity:0,duration:.25,clearProps:'transform,opacity',ease:'power3.out'})
     return
   }
@@ -319,10 +323,8 @@ if(arrival && animate() && !records[day]) {
   const overlay=cover.cloneNode()
   overlay.className='arrival'
   document.body.append(overlay)
-  gsap.fromTo(overlay,{x:0,y:0,scaleX:innerWidth/bounds.width,scaleY:innerHeight/bounds.height},
-    {x:bounds.left,y:bounds.top,scaleX:1,scaleY:1,duration:.44,ease:'power3.out',onComplete:()=>overlay.remove()})
-  overlay.style.width=bounds.width+'px'
-  overlay.style.height=bounds.height+'px'
+  gsap.fromTo(overlay,{x:0,y:0,width:innerWidth,height:innerHeight},
+    {x:bounds.left,y:bounds.top,width:bounds.width,height:bounds.height,duration:.44,ease:'power3.out',onComplete:()=>overlay.remove()})
 }
 if(['#archive','#stats'].includes(location.hash)){
   const kind=location.hash.slice(1)

@@ -16,6 +16,7 @@ export function creditPage({ file, title, author, url, license, licenseUrl, orig
   <link rel="icon" href="/assets/mark.svg">
   <link rel="stylesheet" href="/assets/font.css">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/paper.css">
 </head>
 <body>
   <main class="credit-page">

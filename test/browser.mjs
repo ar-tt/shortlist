@@ -134,7 +134,7 @@ try {
   )
   await p.fill('#name', 'draft')
   await p.click('[data-leaf="0"]')
-  await expectText(p, '.path-head', 'Clue 1 of 5')
+  await expectText(p, '.path-head', 'Review 1 of 3')
   await p.click('[data-leaf="2"]')
   await expectText(p, '.points', '60 pts')
   await p.click('.affiliations a:last-child')
@@ -279,6 +279,10 @@ try {
   await small.tap('button[type=submit]')
   await expectText(small, '.verdict', 'Solved in 1 clue!')
   await shot(small, 'small-solved')
+  assert.ok(await small.evaluate(()=>{
+    const box=s=>document.querySelector(s).getBoundingClientRect()
+    return box('.seal').top >= box('.fact-score').bottom && box('.fact .photo-credit').bottom <= box('.dialog-body').bottom
+  }))
   await copyName(small, 'dialog[open]', true)
   await small.tap('.fact-actions [data-close]')
   await copyName(small, '.profile', true)

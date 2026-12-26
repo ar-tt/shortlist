@@ -37,10 +37,10 @@ export const marks = Object.freeze({
   'Village Global': 'village-global.png',
 })
 
-// These two lockups require more room than the 22–32px affiliation slot.
+// Detailed lockups require more room than the 22–32px affiliation slot.
 export function markFile(org, compact = false) {
   if (!Object.hasOwn(marks, org)) return null
   const file = marks[org]
-  if (compact && ['university-of-illinois.png', 'ncsa.png'].includes(file)) return null
+  if (compact && ['university-of-illinois.png', 'ncsa.png', 'donaldson-lufkin-jenrette.png', 'salomon-brothers.png'].includes(file)) return null
   return file
 }
