@@ -195,7 +195,7 @@ function controls(round, ready) {
       final
         ? ''
         : `<div class="field">
-     <input id="name" placeholder="Full name or surname" aria-describedby="guess-hint error" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="go">
+     <input id="name" placeholder="Full name or surname" aria-describedby="guess-hint error" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="go" ${ready ? '' : 'disabled'}>
     </div>`
     }
     <button type="submit" class="ts-button" ${ready ? '' : 'disabled'}><span class="guess-text">${final ? 'Confirm guess' : 'Guess'}</span></button>

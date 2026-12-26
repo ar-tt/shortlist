@@ -29,7 +29,7 @@ async function open(width, height, touch = false, path = '/play') {
   page.on('console', (log) => {
     if (log.type() === 'error') errors.push(log.text())
   })
-  page.setDefaultTimeout(4500)
+  page.setDefaultTimeout(root.startsWith('https:') ? 20000 : 4500)
   await page.goto(root + path)
   return page
 }
@@ -178,6 +178,11 @@ try {
   await p.click('nav [data-modal=archive]')
   await shot(p, 'desktop-archive')
   assert.equal(await p.locator('.dates a').count(), 14)
+  // With a daily streak, a late module used to replace an already typed archive guess.
+  await p.route('**/app.mjs', async route => {
+    await new Promise(resolve => setTimeout(resolve, 450))
+    await route.continue()
+  }, { times: 1 })
   await p.locator('.dates a').nth(1).click()
   await expectText(p, '.datebar', 'Archive')
   const yesterday = offset(today, -1)

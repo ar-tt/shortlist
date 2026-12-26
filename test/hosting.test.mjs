@@ -49,6 +49,7 @@ test('CDN output excludes templates, private files and images with per-file head
   const page = await request('/play')
   assert.equal(page.status, 200)
   assert.match(page.data, /<button type="submit"[^>]*disabled/)
+  assert.match(page.data, /<input id="name"[^>]*disabled/)
   assert.match(page.data, /<button [^>]*id="pass"[^>]*disabled/)
   for (const { key, value } of config.headers[0].headers) assert.equal(page.headers[key], value, key)
   assert.equal((await request('/landing.html')).status, 404)

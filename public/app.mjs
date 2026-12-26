@@ -294,9 +294,9 @@ window.addEventListener('pageshow', (e) => {
 setInterval(updateTimer, 1000)
 updateTimer()
 if (!practice && records[day]?.moves.length) await submit(records[day].moves, true)
-else if (stats(records, today).streak) display()
+else if (!practice && day === today && stats(records, today).streak) display()
 // Before these handlers exist, a native GET submission would discard the archive date.
-main.querySelectorAll('#guess button').forEach(button => button.disabled = false)
+main.querySelectorAll('#guess button, #guess #name').forEach(control => control.disabled = false)
 
 // The cover and avatar stay in place when returning from an expired link.
 if (location.hash === '#daily') {
