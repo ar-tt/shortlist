@@ -37,7 +37,15 @@ function fact(round) {
   <div class="fact-person"><img width="76" height="76" alt="" src="/assets/portraits/${profile.photo}"><div><h3>${answer.name}</h3><p>${profile.headline}</p></div></div>
   <div class="fact-score">${won ? 'Solved on clue ' + round.moves.length : 'Round complete'} · ${points} / 100 points</div>
   ${corrected ? '<p class="fixed-name">Spelling corrected automatically.</p>' : ''}
-  <section class="fact-note"><h3>Fun fact</h3><p>${answer.note}</p></section>
+  <section class="fact-note">
+    <svg class="seal" aria-hidden="true" viewBox="0 0 90 90">
+      <circle cx="45" cy="45" r="41"/><circle cx="45" cy="45" r="37" stroke-dasharray="1 3"/>
+      <path d="M21 47a24 24 0 1 1 48 0" id="seal-curve" stroke="none"/>
+      <text><textPath href="#seal-curve" startOffset="50%">SHORTLIST</textPath></text>
+      <path d="M29 63h32M16 48h5M69 48h5"/>
+      <text x="45" y="56" class="seal-issue">#${edition(round.day)}</text>
+    </svg>
+    <h3>Fun fact</h3><p>${answer.note}</p></section>
   <div class="fact-actions"><button data-close class="ts-button">See result</button>${copyName()}</div>
   ${lookup()}
   ${photoNotice(round)}
@@ -127,8 +135,8 @@ function experience({ clues, profile }) {
     const heading = grouped
       ? `<h3 class="employer">${org}</h3><p class="tenure">${duration || roles.length + ' positions'}</p>`
       : ''
-    function position({ title, period, detail, step }) {
-      const anchor = step ? `id="step-${step}" tabindex="-1"` : ''
+    function position({ title, period, detail, step, noteStep }) {
+      const anchor = step ? `id="step-${step}" tabindex="-1"` : noteStep ? `id="note-${noteStep}" tabindex="-1"` : ''
       const classes = [
         'job',
         grouped && 'grouped',
@@ -172,7 +180,7 @@ export function pathway(round) {
     notices ? `<p class="mark-notices">${notices}</p>` : ''
   }`
 }
-function controls(round) {
+function controls(round, ready) {
   const final = round.clues.length === STAGES
   return `<form id="guess" autocomplete="off" class="${final ? 'last' : ''}">
    ${
@@ -190,9 +198,9 @@ function controls(round) {
      <input id="name" placeholder="Full name or surname" aria-describedby="guess-hint error" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="go">
     </div>`
     }
-    <button type="submit" class="ts-button"><span class="guess-text">${final ? 'Confirm guess' : 'Guess'}</span></button>
+    <button type="submit" class="ts-button" ${ready ? '' : 'disabled'}><span class="guess-text">${final ? 'Confirm guess' : 'Guess'}</span></button>
    </div>
-   <button type="button" id="pass" class="skip-clue">${final ? 'Give up' : 'Skip clue · −' + COST + ' pts ' + icon('next',16)}</button>
+   <button type="button" id="pass" class="skip-clue" ${ready ? '' : 'disabled'}>${final ? 'Give up' : 'Skip clue · −' + COST + ' pts ' + icon('next',16)}</button>
    <p id="error" class="warning" role="alert" hidden></p>
    ${final ? '' : '<p id="guess-hint">Misses cost 20 points. Pick from three names on clue five.</p>'}
  </form>`
@@ -200,6 +208,8 @@ function controls(round) {
 const labels = ['Education','Early career','Career move','Breakthrough','Final three']
 function clueFile(round) {
   const n=round.clues.length
+  const evidence=new Set(round.profile.experience.flatMap(group=>group.roles.map(job=>job.noteStep)))
+  const target = i => i===4 ? 'who' : (evidence.has(i)?'note-':'step-')+i
   const notes=[...round.profile.notes]
   if(n===STAGES)notes.push('The portrait and headline are now visible. Which name fits the career?')
   return `<section class="file" aria-label="Unlocked clues">
@@ -209,7 +219,7 @@ function clueFile(round) {
     <div class="leaves" aria-live="polite">${notes.map((text,i)=>`<div class="leaf" ${i===n-1?'':'hidden'}>
       <div class="kicker">${icon(i===0?'cap':i===4?'search':'job',18)} ${labels[i]}</div>
       <p>${escapeText(text)}</p>
-      <a href="#${i===4?'who':'step-'+i}">${i===0?'See education':i===4?'See portrait':'See position'} ${icon('right',16)}</a>
+      <a href="#${target(i)}">${i===0?'See education':i===4?'See portrait':'See position'} ${icon('right',16)}</a>
     </div>`).join('')}</div>
   </section>`
 }
@@ -235,7 +245,7 @@ function result(round, today) {
     <a class="link" href="/?day=${round.day}&amp;practice=1">Replay for practice</a></div>
    </div>`
 }
-export function board(round, today, streak, practice = false) {
+export function board(round, today, streak, practice = false, ready = true) {
   const { day, points, done, clues } = round
   const daily = today === day
   const n = clues.length
@@ -244,7 +254,7 @@ export function board(round, today, streak, practice = false) {
     ${profileHeader(round)}
     ${round.profile.about ? `<section class="sheet resume about"><h2>About</h2><p>${round.profile.about}</p></section>` : ''}
     ${pathway(round)}
-    ${n > 1 ? `<a class="sheet return-puzzle" href="#${done ? 'who' : n === STAGES ? 'guess' : 'name'}">${done ? 'Back to profile' : n === STAGES ? 'Back to the three choices' : 'Back to your guess'}</a>` : ''}
+    ${n > 1 ? `<a class="sheet return-puzzle" href="#${done ? 'who' : n === STAGES ? 'guess' : 'name'}"><span aria-hidden="true">↑</span> ${done ? 'Back to profile' : n === STAGES ? 'Back to the three choices' : 'Back to your guess'}</a>` : ''}
   </article>
   <aside aria-label="Puzzle">
     <section class="sheet game">
@@ -252,7 +262,7 @@ export function board(round, today, streak, practice = false) {
       <div class="date"><time datetime="${day}">${formatDay(day)}</time>
        ${practice ? '<a href="/?day=' + day + '">Exit practice</a>' : daily ? `<span class="streak">${icon('flame', 16)} ${streak} day streak</span>` : '<a href="/play">Today’s puzzle</a>'}</div>
       ${done ? '' : clueFile(round)}
-      ${done ? result(round, today) : controls(round)}
+      ${done ? result(round, today) : controls(round, ready)}
       ${movesList(round)}
     </section>
     ${done ? `<section class="sheet explainer"><h2>Next up</h2><p>${practice ? 'Practice leaves your daily result unchanged.' : 'A new profile arrives at midnight in New York.'}</p><button class="link" data-modal="stats">See daily stats ${icon('right', 16)}</button></section>` : ''}

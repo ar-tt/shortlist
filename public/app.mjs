@@ -69,8 +69,17 @@ function updateTimer() {
 
 function display() {
   main.innerHTML = board(round, today, stats(records, today).streak, practice)
+  updateShortcut()
   updateTimer()
 }
+function updateShortcut(){
+  const link=main.querySelector('.return-puzzle')
+  if (!link) return
+  const target=document.getElementById(link.hash.slice(1))
+  link.classList.toggle('shown',!!target && target.getBoundingClientRect().bottom < $('header').offsetHeight)
+}
+addEventListener('scroll',updateShortcut,{passive:true})
+addEventListener('resize',updateShortcut)
 function clueText() {
   const c = round.clues.at(-1)
   return `Clue ${round.clues.length}. ${c.org}, ${c.title}, ${c.period || c.year}. ${c.detail || ''}`
@@ -96,6 +105,8 @@ async function submit(moves, restoring = false) {
   }
   busy = true
   const keyboard = restoring ? false : document.activeElement?.matches(':focus-visible')
+  const buttons = main.querySelectorAll('#guess button')
+  buttons.forEach(button => button.disabled = true)
   main.setAttribute('aria-busy', 'true')
   try {
     const response = await fetch('/round', {
@@ -147,6 +158,7 @@ async function submit(moves, restoring = false) {
     if (restoring && $('#guess')) $('#guess').inert = true
   } finally {
     busy = false
+    buttons.forEach(button => button.disabled = false)
     main.removeAttribute('aria-busy')
   }
 }
@@ -281,8 +293,10 @@ window.addEventListener('pageshow', (e) => {
 })
 setInterval(updateTimer, 1000)
 updateTimer()
-if (!practice && records[day]?.moves.length) submit(records[day].moves, true)
+if (!practice && records[day]?.moves.length) await submit(records[day].moves, true)
 else if (stats(records, today).streak) display()
+// Before these handlers exist, a native GET submission would discard the archive date.
+main.querySelectorAll('#guess button').forEach(button => button.disabled = false)
 
 // The cover and avatar stay in place when returning from an expired link.
 if (location.hash === '#daily') {

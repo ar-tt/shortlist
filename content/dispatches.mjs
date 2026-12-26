@@ -3,7 +3,7 @@
 export default {
   'jamie-dimon': [
     'At Tufts, this future banker paired economics with psychology four years before earning a Harvard MBA.',
-    'Six years after budgeting for brokerage branches, this former intern assisted the president of American Express.',
+    'A summer spent budgeting for brokerage branches led to a job assisting the president of American Express.',
     'After helping take a consumer lender public, this finance chief became president of Primerica.',
     'Under this CEO, Chicago’s Bank One went from losing $511 million to earning $3.5 billion in three years.',
   ],
@@ -35,13 +35,13 @@ export default {
     'A Marshall Scholarship took this Stanford graduate from symbolic systems to philosophy at Oxford.',
     'A temporary design job at Apple led to work on eWorld, an early online community.',
     'Former colleagues from Apple and Fujitsu teamed up with this founder to help strangers find dates online.',
-    'Between building a dating site and a professional network, this founder managed PayPal’s partnership with Visa.',
+    'The former dating site founder managed PayPal’s partnerships with Visa and Wells Fargo before the sale to eBay.',
   ],
   'sallie-krawcheck': [
     'A Morehead Scholar studied journalism at Chapel Hill and earned a Columbia MBA five years later.',
     'This journalism graduate started on Wall Street two months before the October 1987 market crash.',
     'At Bernstein, covering brokerages and insurance companies led to running the entire research department.',
-    'After leading Smith Barney and Merrill Lynch, this former analyst built an investing platform for women.',
+    'After running Smith Barney, this former analyst took charge of Merrill Lynch’s wealth management business.',
   ],
   'warren-buffett': [
     'After two years at Wharton, this student transferred to Nebraska and later studied investing at Columbia.',
@@ -59,7 +59,7 @@ export default {
     'A Long Island finance student discovered commodity futures before heading to Harvard Business School.',
     'Two summer jobs took this student from the stock exchange floor to Merrill Lynch’s commodities desk.',
     'One year after assisting a commodities director, this new MBA held that title as oil prices surged.',
-    'The futures specialist who helped clients manage price swings started a firm in a two-bedroom New York apartment.',
+    'At Shearson Hayden Stone, this futures specialist helped clients protect themselves from swings in commodity prices.',
   ],
   'marc-andreessen': [
     'An Illinois computer science student spent part of college working on a co-op in Austin, Texas.',
@@ -83,6 +83,6 @@ export default {
     'This future investor graduated summa cum laude from USC with a degree in finance and economics.',
     'A Los Angeles investment firm hired this assistant economist four years before college graduation.',
     'In 18 years at Jennison, the chief economist switched to researching stocks and then managing portfolios.',
-    'After overseeing more than $5 billion, this investor focused on technologies like robotics and DNA sequencing.',
+    'After co-founding a hedge fund, this investor oversaw more than $5 billion in thematic investments at AllianceBernstein.',
   ],
 }

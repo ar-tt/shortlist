@@ -50,6 +50,7 @@ const art = [
   'display-OFL.txt',
   'print.webp',
   'deck-v8.webp',
+  'deck-phone.webp',
   'city.svg',
   'ferry.svg',
 ]
@@ -180,7 +181,7 @@ export async function handleRequest(req, res) {
             .replaceAll('%TITLE%', title)
             .replaceAll('%DESCRIPTION%', description)
             .replace('%HEADER%', header(!dated || day === today))
-            .replace('%BOARD%', () => board(initial, today, 0, practice))
+            .replace('%BOARD%', () => board(initial, today, 0, practice, false))
             .replace('%DATA%', () => data),
         )
       }

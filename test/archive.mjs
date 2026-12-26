@@ -98,6 +98,9 @@ try {
     for (let i = 0; i < 5; i++) {
       await page.getByText('Clue ' + (i + 1) + ' of 5', { exact: true }).waitFor()
       assert.equal(await page.locator('.milestone').count(), i + 1)
+      assert.equal(await page.locator('.leaf').count(), i + 1)
+      assert.ok(await page.locator('.leaf a').evaluateAll(links => links.every(a =>
+         document.getElementById(a.hash.slice(1))?.getBoundingClientRect().width > 0)))
       assert.equal(await page.locator('.milestone.newest').getAttribute('id'), 'step-' + i)
       const schools = await page
         .locator('.education .position')
@@ -214,6 +217,7 @@ try {
       )
       assert.deepEqual(overflow, [], day + ' at ' + width + 'px')
     }
+    await page.locator('.education').scrollIntoViewIfNeeded()
     await page.locator('.return-puzzle').tap()
     await page.locator('.finalists label').filter({ hasText: answer.name }).tap()
     await page.locator('button[type=submit]').tap()

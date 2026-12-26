@@ -3,7 +3,7 @@ export default {
   'david-solomon': [
     [
       { org: 'Irving Trust', title: 'Credit trainee', period: '1984 – 1985 · 1 yr', detail: 'Completed the credit training program at 1 Wall Street.' },
-      { org: 'Drexel Burnham Lambert', title: 'Debt salesperson', start: '1986', end: '1990', detail: 'Sold commercial paper and high-yield bonds.' },
+      { evidence: true, org: 'Drexel Burnham Lambert', title: 'Debt salesperson', start: '1986', end: '1990', detail: 'Sold commercial paper and high-yield bonds.' },
       { org: 'Salomon Brothers', title: 'Vice president', start: '1990', end: '1991' },
     ],
     [
@@ -30,7 +30,7 @@ export default {
     ],
     [
       { org: 'First Boston', title: 'Head of mortgage trading', start: '1978', end: '1988', detail: 'Led the mortgage and real estate products group.' },
-      { org: 'First Boston', title: 'Managing director', period: '1980 – 1988 · about 8 yrs', estimated: true, detail: 'Started the financial futures and options department.' },
+      { evidence: true, org: 'First Boston', title: 'Managing director', period: '1980 – 1988 · about 8 yrs', estimated: true, detail: 'Started the financial futures and options department.' },
       { org: 'First Boston', title: 'Co-head of Taxable Fixed Income', period: '1984 – 1988 · about 4 yrs', estimated: true, detail: 'Also served on the management committee.' },
     ],
     [
@@ -51,7 +51,7 @@ export default {
       { org: 'Shaw, Pittman, Potts & Trowbridge', title: 'Partner', start: '1981', end: '1987', detail: 'Returned to private practice in Washington, D.C.' },
     ],
     [
-      { org: 'The Carlyle Group', title: 'Co-founder', start: '1987', end: 'present' },
+      { evidence: true, org: 'The Carlyle Group', title: 'Co-founder', start: '1987', end: 'present' },
       { org: 'The Carlyle Group', title: 'Co-chief executive officer', period: '2011 – Dec 2017 · at least 6 yrs', estimated: true },
       { org: 'The Carlyle Group', title: 'Board director', start: '2011-07', end: 'present' },
     ],

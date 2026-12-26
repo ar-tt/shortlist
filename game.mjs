@@ -39,8 +39,18 @@ const fields = [
   ['abigail-johnson', 'larry-fink', 'ray-dalio', 'cathie-wood', 'warren-buffett'],
   ['reid-hoffman', 'peter-thiel', 'marc-andreessen', 'david-rubenstein'],
 ]
+// Keep the historic lineups through #16 so their saved results still replay.
+// From #17, use smaller peer groups to avoid a single obvious portrait match.
+const peers = [
+  ['sallie-krawcheck','jane-fraser','abigail-johnson','cathie-wood'],
+  ['david-solomon','jamie-dimon','michael-bloomberg','larry-fink'],
+  ['david-rubenstein','warren-buffett','ray-dalio'],
+  ['marc-andreessen','peter-thiel','reid-hoffman']
+]
 function finalists(person, moves, seed) {
-  const related = fields.find((field) => field.includes(person.id))
+  const related = (seed>=17?peers:fields).find((field) => field.includes(person.id))
+  const sector = fields.find(field=>field.includes(person.id))
+  const modern = seed >= 17
   const ranked = roster.slice()
   // Keep the original edition shuffle so existing saves still get the same three.
   for (let i = ranked.length - 1; i > 0; i--) {
@@ -48,7 +58,7 @@ function finalists(person, moves, seed) {
     const j = Math.floor((seed / 2 ** 32) * (i + 1))
     ;[ranked[i], ranked[j]] = [ranked[j], ranked[i]]
   }
-  const priority = ({ id }) => (id === person.id ? 2 : Number(related.includes(id)))
+  const priority = ({ id }) => id===person.id ? 4 : 2*Number(related.includes(id))+Number(modern && sector.includes(id))
   return ranked
     .filter(({ name }) => !moves.includes(name))
     .sort((a, b) => priority(b) - priority(a))

@@ -31,3 +31,5 @@ The [SEC filing](https://www.sec.gov/Archives/edgar/data/1103415/000091205702001
 ## Cathie Wood
 
 [ARK Funds](https://helpcenter.ark-funds.com/what-is-cathie-woods-background) confirms the 1981 USC degree, work at Capital Group, Jennison roles, Tupelo assets, AllianceBernstein remit and ARK registration. [ARK’s regulatory brochure](https://research.ark-invest.com/hubfs/1_Download_Files_ARK-Invest/Investor%20Resources/ARK%20ADV%20Brochure.pdf#page=99) dates the Jennison tenure from 1980 to 1998, overlapping the degree. The second clue describes her ongoing work in the 1980s. The brochure also gives the 1998, 2001 and 2014 transitions.
+
+Wood describes the biblical origin of her company’s name in an [AI and Faith interview](https://aiandfaith.org/interview/featured-town-hall-interview-cathie-wood/).

@@ -15,7 +15,7 @@ export default [
       { label: 'The Warren Buffett Way', url: 'https://catalogimages.wiley.com/images/db/pdf/9781394239849.excerpt.pdf#page=13' },
     ],
     education: [
-      { year: '1951', org: 'Columbia Business School', title: 'MS in Economics', detail: 'Studied investing under Benjamin Graham and David Dodd.' },
+      { year: '1951', org: 'Columbia Business School', title: 'MS in Economics', detail: 'Studied value investing after graduating from Nebraska.' },
       { year: '1951', org: 'University of Nebraska–Lincoln', title: 'BS in Business Administration', period: 'Class of 1951' },
       { year: '1949', org: 'The Wharton School', title: 'Undergraduate studies at the University of Pennsylvania', detail: 'Transferred to Nebraska after two years.', period: '1947 – 1949' },
     ],
@@ -110,7 +110,7 @@ export default [
     name: 'Cathie Wood',
     aliases: ['Catherine Wood', 'Catherine D. Wood', 'Cathy Wood', 'Kathy Wood', 'Wood'],
     role: 'Founder, ARK Invest',
-    note: 'Wood started out in Los Angeles as an assistant economist at Capital Group.',
+    note: 'Wood says she chose the name ARK after repeatedly opening her Bible to passages about the Ark of the Covenant.',
     sources: [
       { label: 'ARK Funds', url: 'https://helpcenter.ark-funds.com/what-is-cathie-woods-background' },
       { label: 'ARK regulatory brochure', url: 'https://research.ark-invest.com/hubfs/1_Download_Files_ARK-Invest/Investor%20Resources/ARK%20ADV%20Brochure.pdf#page=99' },

@@ -58,12 +58,12 @@ export default {
   ],
   'sallie-krawcheck': [
     [
-      { org: 'Salomon Brothers', title: 'Junior analyst, investment banking', period: 'Joined in 1987', detail: 'Started two months before the October market crash.' },
+      { evidence: true, org: 'Salomon Brothers', title: 'Junior analyst, investment banking', period: 'Joined in 1987', detail: 'Started two months before the October market crash.' },
       { org: 'Donaldson, Lufkin & Jenrette', title: 'Associate, corporate finance', period: 'After business school in 1992 · About 1 yr' },
     ],
     [
       { org: 'Sanford C. Bernstein', title: 'Senior equity research analyst', start: '1994', end: '1999', detail: 'Covered brokerages and insurance companies.' },
-      { org: 'Sanford C. Bernstein', title: 'Director of research', start: '1999', end: '2001' },
+      { evidence: true, org: 'Sanford C. Bernstein', title: 'Director of research', start: '1999', end: '2001' },
       { org: 'Sanford C. Bernstein', title: 'Chair and CEO', start: '2001', end: '2002-10', detail: 'Also served as an executive vice president at parent company Alliance Capital.' },
     ],
     [

@@ -1,10 +1,17 @@
 import {handoff} from './motion.mjs'
-import { gameDay, nextReset } from './rules.mjs'
+import { gameDay, nextReset, edition } from './rules.mjs'
 
-const date = document.querySelector('time').dateTime
-const openedDay = gameDay()
+const stamp = document.querySelector('time')
+let timer
 function sync() {
-  if (openedDay !== gameDay()) return location.reload()
+  const date = gameDay()
+  if (stamp.dateTime !== date) {
+    stamp.dateTime = date
+    stamp.textContent = new Date(date+'T12:00Z').toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric', timeZone:'UTC' })
+    document.querySelector('.issue span').textContent = edition(date)
+  }
+  clearTimeout(timer)
+  timer=setTimeout(sync,Math.max(1000, nextReset() - Date.now() + 100))
   let record
   try {
     record = JSON.parse(localStorage.getItem('shortlist:v2'))?.[date]
@@ -20,7 +27,7 @@ function sync() {
 sync()
 addEventListener('storage', sync)
 addEventListener('pageshow', sync)
-setTimeout(sync, Math.max(1000, nextReset() - Date.now() + 100))
+document.addEventListener('visibilitychange',sync)
 
 // The still and the play link work independently of the optional 3D scene.
 const deck = document.querySelector('.deck')
@@ -33,7 +40,7 @@ function toggleRules(show){
 }
 turn.addEventListener('click',()=>toggleRules(rules.hidden))
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!rules.hidden){toggleRules(false);turn.focus()}})
-handoff(document.querySelector('.play'),deck,()=>toggleRules(false))
+for(const link of document.querySelectorAll('.play,nav a')) handoff(link,deck,()=>toggleRules(false))
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 let destroy,
   loading = false

@@ -62,8 +62,12 @@ h1:after{content:'';position:absolute;bottom:.007em;right:.02em;width:48%;height
  header{padding:12px 0 8px}
  .daily{font-size:14px;gap:6px}
  .daily img{width:25px;height:25px}
- time{position:static;transform:none;font-size:12px}
- nav{display:none}
+ time{display:none}
+ nav{gap:8px}
+ nav a{justify-content:center;flex-direction:column;gap:1px;min-width:48px;min-height:44px;font-size:11px}
+ nav a:after{bottom:-2px}
+ nav a:active{background:#e6efff;border-radius:8px}
+ header{padding-top:6px;padding-bottom:4px}
  main{width:100%;grid-template-columns:100%;grid-template-rows:auto auto auto;padding:clamp(24px,4svh,44px) 0 16px;justify-items:center}
  .issue{font-size:12px;gap:10px}
  .issue i{width:34px}

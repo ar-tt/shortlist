@@ -3,11 +3,11 @@ export default {
   'reid-hoffman': [
     [
       { org: 'Apple', title: 'User experience designer', period: '1994 · Temporary assignment', companyStart: '1994', companyEnd: '1996' },
-      { org: 'Apple', title: 'Junior product manager', period: '1995 – 1996 · about 1 yr', estimated: true, detail: 'Worked on eWorld, an early online community.' },
+      { evidence: true, org: 'Apple', title: 'Junior product manager', period: '1995 – 1996 · about 1 yr', estimated: true, detail: 'Worked on eWorld, an early online community.' },
       { org: 'Fujitsu', title: 'Director of product management and development', start: '1996-02', end: '1997-07' },
     ],
     [
-      { org: 'SocialNet', title: 'Co-founder and board member', start: '1997-08', end: '2000-01', detail: 'Built a dating site with former colleagues from Apple and Fujitsu.' },
+      { evidence: true, org: 'SocialNet', title: 'Co-founder and board member', start: '1997-08', end: '2000-01', detail: 'Built a dating site with former colleagues from Apple and Fujitsu.' },
       { org: 'SocialNet', title: 'Vice president, products', period: '1997 – Jan 2000 · about 2 yrs 6 mos', estimated: true },
       { org: 'Confinity', title: 'Board director', start: '1998-12', end: '2000-01' },
     ],
@@ -38,7 +38,7 @@ export default {
   'marc-andreessen': [
     [
       { org: 'IBM', title: 'Co-op student', start: '1990', end: '1991', detail: 'Worked in Austin, Texas, during college.' },
-      { org: 'NCSA', title: 'Student programmer', period: '1992 – 1993 · about 1 yr', estimated: true, detail: 'Built the Mosaic web browser with Eric Bina.' },
+      { evidence: true, org: 'NCSA', title: 'Student programmer', period: '1992 – 1993 · about 1 yr', estimated: true, detail: 'Built the Mosaic web browser with Eric Bina.' },
       { org: 'Enterprise Integration Technologies', title: 'Web security development', period: 'Early 1994 · About 3 mos' },
     ],
     [
@@ -91,7 +91,7 @@ export default {
   ],
   'michael-bloomberg': [
     [
-      { org: 'Salomon Brothers', title: 'Securities operations', period: '1966', companyStart: '1966', companyEnd: '1981', detail: 'Counted stock and bond certificates by hand in a vault.' },
+      { evidence: true, org: 'Salomon Brothers', title: 'Securities operations', period: '1966', companyStart: '1966', companyEnd: '1981', detail: 'Counted stock and bond certificates by hand in a vault.' },
       { org: 'Salomon Brothers', title: 'Equities trader', period: '1968 – 1973 · about 5 yrs', estimated: true, detail: 'Traded large blocks of stock for institutional customers.' },
     ],
     [

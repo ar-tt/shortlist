@@ -12,7 +12,7 @@ export default {
     ],
     [
       { org: fidelity, title: 'Summer research associate', period: 'Two summers starting in 1986', companyStart: '1988', companyEnd: 'present' },
-      { org: fidelity, title: 'Equity research analyst', period: 'Joined full time in 1988', detail: 'Researched industrial equipment and telecommunications stocks.' },
+      { evidence: true, org: fidelity, title: 'Equity research analyst', period: 'Joined full time in 1988', detail: 'Researched industrial equipment and telecommunications stocks.' },
       { org: fidelity, title: 'Portfolio manager, industrial sector funds', start: '1988-10', end: '1992-07', detail: 'Covered automation, capital goods and industrial technology portfolios.' },
       { org: fidelity, title: 'Portfolio manager, Developing Communications', start: '1991-06', end: '1993-02' },
       { org: fidelity, title: 'Portfolio manager, Telecommunications', start: '1991-09', end: '1992-05' },
@@ -26,7 +26,7 @@ export default {
       { org: fidelity, title: 'Senior vice president, equities', start: '1998', end: '2001-06' },
       { org: fidelity, title: 'President and director, Fidelity Management & Research', start: '2001-06', end: '2005-05', detail: 'Led the mutual fund business, including investment research and trading.' },
       { org: fidelity, title: 'Senior vice president and trustee, Fidelity funds', start: '2001', end: '2005' },
-      { org: fidelity, title: 'President, Personal, Workplace and Institutional Services', start: '2005-05', end: 'present', detail: 'Took charge of the employer services business, including retirement plans.' },
+      { evidence: true, org: fidelity, title: 'President, Personal, Workplace and Institutional Services', start: '2005-05', end: 'present', detail: 'Took charge of the employer services business, including retirement plans.' },
       { org: fidelity, title: 'Director, FMR LLC', start: '2007', end: 'present' },
       { org: fidelity, title: 'Vice chair, FMR LLC', start: '2007', end: '2016' },
     ],
@@ -44,7 +44,7 @@ export default {
       { org: 'Family brokerage', revealedOrg: 'Buffett-Falk & Co.', title: 'Investment salesman', start: '1951', end: '1954', detail: 'Returned to Omaha to sell securities after graduate school.' },
     ],
     [
-      { org: 'Graham-Newman', title: 'Securities analyst', start: '1954', end: '1956', detail: 'Moved to New York to work for a former professor.' },
+      { org: 'Graham-Newman', title: 'Securities analyst', start: '1954', end: '1956', detail: 'Moved to New York to work for Benjamin Graham, who taught him at Columbia alongside David Dodd.' },
     ],
     [
       { org: 'Omaha investment partnerships', revealedOrg: 'Buffett Associates and successor partnerships', title: 'General partner', start: '1956-05', end: '1969', detail: 'Started with $100 of personal capital and $105,000 from seven partners.' },
@@ -85,7 +85,7 @@ export default {
     [
       { org: jennison, title: 'Chief economist', period: '1980 – 1985 · about 5 yrs', estimated: true, companyStart: '1980', companyEnd: '1998' },
       { org: jennison, title: 'Equity research analyst', period: '1985 – 1990 · about 5 yrs', estimated: true },
-      { org: jennison, title: 'Portfolio manager', period: '1990 – 1998 · about 8 yrs', estimated: true },
+      { evidence: true, org: jennison, title: 'Portfolio manager', period: '1990 – 1998 · about 8 yrs', estimated: true },
       { org: jennison, title: 'Director', period: '1994 – 1998 · about 4 yrs', estimated: true },
     ],
     [

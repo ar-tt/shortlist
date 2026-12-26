@@ -68,19 +68,47 @@ li.grouped.newest:after{left:-10px;width:3px;top:2px;height:16px;background:var(
 .mark-notices{order:6}
 .game:has(.last) .attempts{display:flex;flex-wrap:wrap;gap:2px 12px}
 .attempts li{font-size:13px}
-.fact-note{background:#fff1c3;box-shadow:0 2px 0 #d6bc6d}
+.job[id^="note-"]{scroll-margin-top:108px}
+.job:target{background:#fff3c7;outline:4px solid #fff3c7;border-radius:3px}
+.fact-note{background:linear-gradient(#fff1c3de,#fff1c3de),url(/assets/print.webp);position:relative;box-shadow:0 2px 0 #d6bc6d}
+.fact-note p{font:500 18px/1.35 var(--print);max-width:35ch}
+.seal{position:absolute;width:76px;right:4px;top:-49px;color:#a73c20;stroke:currentColor;stroke-width:1.4;fill:#fff9e9;rotate:14deg}
+.seal text{fill:currentColor;stroke:none;font:700 11px var(--mono);text-anchor:middle;letter-spacing:1.2px}
+.seal .seal-issue{font-size:23px;letter-spacing:-.05em}
+@media(prefers-reduced-motion:no-preference){
+  .seal{animation:stamp .34s .17s backwards}
+  @keyframes stamp{0%{opacity:0;transform:scale(1.65) rotate(-13deg)}65%{opacity:1;transform:scale(.92)}}
+}
+@media(max-width:420px){.seal{width:54px;top:-25px;right:8px}}
 .fact-note h3{font-size:19px;color:#674114}
 .dialog-head{background:#faf5e8;border-bottom:1px solid var(--line)}
 .dialog-head h2{line-height:1.3}
 footer{border-top:3px double #102b516b;padding:15px 0;gap:16px}
-.missing .identity{position:relative}
+body:has(.missing){display:grid;place-items:center;min-height:100svh;padding:22px 0}
+main.missing{margin:0 auto;padding:0;min-height:0}
+.missing .identity{position:relative;display:block;padding-bottom:0}
+.missing .intro{display:block}
+.missing .intro h1{margin:10px 0}
+.missing .sheet{rotate:-1deg;box-shadow:0 0 0 1px #14365829,0 6px #fffefa,0 7px #14365829,0 12px #fffefa,0 13px #14365829,0 20px 34px #14365821}
+.missing .cover{display:block}
+.missing .kicker{color:var(--blue)}
 .missing .actions{gap:14px;flex-wrap:wrap}
 .missing .actions a{min-height:44px;display:inline-flex;align-items:center;padding-inline:16px}
-.missing .actions a+a:hover{background:#e9efff;border-radius:7px}
+.missing .actions a+a{border-radius:7px}
+.missing .actions a+a:hover{background:#e9efff;box-shadow:inset 0 0 0 1px var(--blue);transform:translateY(-2px)}
+#guess button:disabled{cursor:progress}
+#main[aria-busy] #guess button[type=submit]{background:#344f78}
+#main[aria-busy] #guess button[type=submit] .guess-text{display:none}
+#main[aria-busy] #guess button[type=submit]:after{content:'•••';letter-spacing:.16em}
 .arrival{position:fixed;left:0;top:0;transform-origin:top left;object-fit:cover;pointer-events:none;z-index:30}
 @media(min-width:900px) and (max-height:795px){aside{position:static}}
 @media(min-width:900px) and (max-width:1100px){.layout{gap:16px}.game{--pad:17px}.profile h1{font-size:30px}.mast,main,footer{width:calc(100% - 40px)}}
 @media(max-width:899px){
+  .return-puzzle{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));background:var(--ink);color:#fff;z-index:3;width:max-content;min-height:44px;padding:0 21px;align-self:center;border-radius:26px;box-shadow:0 4px 18px #112e4938;gap:6px}
+  .return-puzzle:not(.shown){visibility:hidden;pointer-events:none}
+  .return-puzzle:focus{visibility:visible}
+  .layout:has(.return-puzzle:not(.shown)) .return-puzzle{margin-top:-44px}
+  .history{scroll-margin-bottom:78px}
   .mast,main,footer{width:min(720px,calc(100% - 30px))}
   .profile h1{font-size:28px}
   .profile{padding-bottom:14px}

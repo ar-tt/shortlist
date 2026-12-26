@@ -112,7 +112,7 @@ export default [
     name: 'Sallie Krawcheck',
     aliases: ['Sallie L. Krawcheck', 'Krawcheck'],
     role: 'Founder, Ellevest',
-    note: 'Krawcheck joined Sanford C. Bernstein as an analyst in 1994 and was running the firm by 2001.',
+    note: 'Krawcheck went back to business school hoping to leave Wall Street. Her dream job offer came from Disney.',
     sources: [
       { label: 'FINRA', url: 'https://www.finra.org/sites/default/files/NoticeDocument/p123830.pdf#page=6' },
       { label: 'Financial Planning', url: 'https://www.financial-planning.com/news/the-unconventional-wisdom-of-sallie-krawcheck' },

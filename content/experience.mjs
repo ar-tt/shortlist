@@ -48,6 +48,7 @@ export function revealWork(batches, shown, today, done) {
       const period = dates(role, today)
       const position = { title: role.title, period: role.estimated ? 'Estimated · ' + period : period }
       if (role.detail) position.detail = role.detail
+      if (role.evidence && j !== batch.length - 1) position.noteStep = i + 1
       // The newest role in each batch anchors the header link and keyboard focus.
       if (j === batch.length - 1) {
         position.step = i + 1
