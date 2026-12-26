@@ -230,4 +230,24 @@ dialog[data-kind=ticket]{width:min(605px,94vw)}
 #credit-end{min-height:44px;font-weight:650;color:#922f18}
 [data-kind=archive] .dialog-body{padding-bottom:0}
 [data-kind=archive] .oldest{flex-shrink:0;background:#faf5e8}
+@media(max-width:660px){
+  .profile.final:has(.picked) .banner{width:100%;height:clamp(62px,20cqw,108px)}
+  .profile.final:has(.picked) .avatar{top:calc(clamp(62px,20cqw,108px) - 16px)}
+  .profile.final:has(.picked) #who{display:flex;align-items:center;min-height:31px;font-size:clamp(19px,6.15vw,25px)}
+  #who .picked:not(:empty){display:inline-flex;gap:10px;align-items:center;line-height:1.1}
+  #who .picked:not(:empty):before{order:2;font-size:10px;letter-spacing:.045em;white-space:nowrap;color:var(--blue);background:#ebf1fd;border-radius:4px;padding:5px 6px}
+  .game:has(.last) .leaf p{font-size:17px;line-height:1.22}
+  .game:has(.last) #guess{padding-top:10px;margin-top:12px}
+  .game .last .finalists{gap:7px;margin-bottom:10px}
+  .game .last button[type=submit]{scroll-margin-bottom:14px}
+  .game .last .skip-clue{margin-bottom:0}
+}
+@media(max-width:355px){
+  #who .picked:not(:empty){gap:5px}
+  #who .picked:not(:empty):before{font-size:9px;padding:4px}
+}
 @media(max-width:480px){[data-kind=ticket] .dialog-body{padding:12px}}
+@media(hover:none) and (pointer:coarse){
+  .game .last .ts-button:hover,.game .last .finalists label:hover{transform:none}
+  .game .last .finalists label:hover:not(:has(:checked)){background-color:#fffdf7;border-color:#b7b5a9}
+}

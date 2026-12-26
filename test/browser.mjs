@@ -246,6 +246,7 @@ try {
   await mobile.tap('dialog [data-close]')
   await mobile.locator('.finalists label').nth(1).tap()
   await expectText(mobile,'.picked',await mobile.locator('.finalists label span').nth(1).innerText())
+  assert.ok(await mobile.locator('#guess button[type=submit]').evaluate(button=>button.getBoundingClientRect().bottom<=innerHeight))
   await shot(mobile,'phone-pick')
   await mobile.tap('#pass')
   await mobile.tap('dialog .ts-button')

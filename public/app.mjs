@@ -191,6 +191,9 @@ main.addEventListener('input', (e) => {
     $('.hidden-name').hidden = true
     pick.textContent = e.target.value
     if(animate()) gsap.fromTo(pick,{opacity:0,y:6,rotate:-3},{opacity:1,y:0,rotate:-1,duration:.32,ease:'back.out(1.6)',overwrite:true})
+    const confirm = $('#guess button[type=submit]')
+    if(matchMedia('(max-width:660px)').matches && confirm.getBoundingClientRect().bottom > innerHeight-10)
+      confirm.scrollIntoView({block:'nearest',behavior:reduce.matches?'instant':'smooth'})
   }
 })
 main.addEventListener('submit', (e) => {
