@@ -1,3 +1,19 @@
+# V8 release checks
+
+The [playable V8 release](https://shortlist-nine-gray.vercel.app/) runs from the main branch of [ar-tt/shortlist](https://github.com/ar-tt/shortlist). The [council report](COUNCIL.md) records separate desktop and phone judgments, the difficulty analysis and remaining limits. Work took place December 25–26, 2026.
+
+| Area | Checks |
+| --- | --- |
+| Deterministic tests | 30 passing. This includes all 15,302 distinct sets of up to four wrong roster guesses, Vercel request replay, Unicode input, score tiers, saved games, estimate labels and tenure at calendar boundaries. |
+| Archive | 14 playthroughs and 70 clue states at 320 CSS pixels. Checked all 14 credits, all 35 reviewed marks, one visible mark per row, anchor destinations, 26 education entries, 209 positions and the finalist layout at ten widths. The completed profiles link to 70 dated career milestones. The archive suite checks chronological order, the date and the linked title for each one. A separate check selected each of the three finalists for each round at four phone widths. The confirm button stayed in view and retained its layout position in all 168 selections. |
+| Accessibility | Automated axe checks on 24 states plus keyboard, reduced motion, 320px score and credit geometry, and no-WebGL scenarios. Emulation cannot replace physical devices, assistive technology or human contrast review. |
+| Hosting | A fresh browser tested the production domain without a Vercel login. A delayed-script test follows a daily win into an archive round and restores the correct result. The server owns hidden career data and move validation. The browser suite checks a 1200 × 780 PNG export, the fifth-clue credit warning, selection preview and final keyboard confirmation. It also tests dragging the ferry, keyboard shortcuts and the milestone link. |
+| Limits | Scores come from software reviewers. Human solve rates, name clearance and owner permissions remain open. The [V7 rights register](LEGAL.md) still applies to the inherited assets and working title. |
+
+The older entries below describe the state of each version when tested.
+
+---
+
 # V7 release checks
 
 Checked locally in Chrome on December 23–24, 2026. The [legal review](LEGAL.md) documents the decision to preserve the puzzle, the rights concerns and the checks still needed before public release. Earlier reviews below are historical and describe features and assets that have since changed.
