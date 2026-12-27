@@ -143,10 +143,10 @@ for (const day of dates) {
   const canonical = new URL(html.match(/rel="canonical" href="([^"]+)"/)[1])
   assert.equal(canonical.searchParams.get('day'), day)
 }
-assert.equal(titles.size, 14)
-assert.equal(descriptions.size, 14)
+assert.equal(titles.size, 30)
+assert.equal(descriptions.size, 30)
 console.log(
-  'HTTP 200 with one H1, unique title, description and dated canonical on each of the 14 game pages',
+  'HTTP 200 with one H1, unique title, description and dated canonical on each of the 30 game pages',
 )
 const image = html.match(/<meta property="og:image" content="([^"]+)"/)[1]
 const og = await get(new URL(image).pathname)

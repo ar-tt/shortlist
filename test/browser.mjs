@@ -200,7 +200,7 @@ try {
   await p.keyboard.press('Escape')
   await p.click('nav [data-modal=archive]')
   await shot(p, 'desktop-archive')
-  assert.equal(await p.locator('.dates a').count(), 14)
+  assert.equal(await p.locator('.dates a').count(), 30)
   // With a daily streak, a late module used to replace an already typed archive guess.
   await p.route('**/app.mjs', async route => {
     await new Promise(resolve => setTimeout(resolve, 450))

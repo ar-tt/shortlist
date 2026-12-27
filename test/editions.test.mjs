@@ -2,36 +2,170 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { archive, play } from '../game.mjs'
 import { board, dialogBody } from '../public/view.mjs'
-import { gameLink, shareText, offset } from '../public/rules.mjs'
-import { primary } from '../content/guide.mjs'
+import { gameLink, shareText, offset, recordKey, issue, stats } from '../public/rules.mjs'
+import { guide, primary } from '../content/guide.mjs'
+import portraits from '../content/portraits.mjs'
 import finance from '../content/finance.mjs'
 import investors from '../content/investors.mjs'
+import moreFinance from '../content/finance-next.mjs'
 import famous from '../content/famous.mjs'
+import { checkRoundData } from './support.mjs'
 
-const today = '2027-01-15'
+// A full archive using the expanded candidate pools, including returning players.
+const today = '2027-01-26'
 const skips = (length) => Array(length).fill(null)
+const editions = { finance: [...finance, ...investors, ...moreFinance], famous }
 
-test('the expanded finance profiles have full descriptions and the correct main employer', () => {
-  const people = [...finance, ...investors]
-  assert.equal(people.flatMap((p) => p.experience.flat()).length, 361)
-  assert.equal(people.flatMap((p) => p.experience.flat()).filter((r) => r.estimated).length, 26)
-  for (const day of archive(today)) {
-    const state = play(day, skips(4), today)
-    const result = play(day, skips(5), today)
-    const person = people.find((p) => p.name === result.answer.name)
-    assert.equal(state.clues.at(-1).org, primary[person.id])
-    assert.ok(state.profile.about.length > 170)
-    assert.ok(state.profile.caption)
-    assert.ok(state.profile.experience.every((group) => group.roles.every((row) => row.detail?.trim())))
-    const roles = state.profile.experience.find((group) => group.roles.some((row) => row.step === 4))
-    assert.equal(roles.org, primary[person.id])
+test('the original finance histories retain the full set of jobs and estimated dates', () => {
+  const jobs = [...finance, ...investors].flatMap((p) => p.experience.flat())
+  assert.equal(jobs.length, 361)
+  assert.equal(jobs.filter((r) => r.estimated).length, 26)
+})
+
+test('the last saved puzzles before the expansion keep their answers and final choices', () => {
+  const day = '2026-12-27'
+  for (const [mode, slug, name, choices] of [
+    ['finance', 'ray-dalio', 'Ray Dalio', ['David Rubenstein', 'Ray Dalio', 'Warren Buffett']],
+    ['famous', 'john-kennedy', 'John F. Kennedy', ['John F. Kennedy', 'Oprah Winfrey', 'Taylor Swift']],
+  ]) {
+    const round = (moves) => play(day, moves, '2027-01-01', mode)
+    assert.deepEqual(round(skips(4)).choices, choices)
+    assert.ok(round([...skips(4), name]).won)
+    const previous = round([slug])
+    assert.deepEqual(previous.moves, [name])
+    assert.deepEqual(previous, round(previous.moves))
+    assert.ok(previous.won)
   }
 })
 
-for (const mode of ['finance', 'famous']) {
+function checkHistory({ profile, clues, done }, person) {
+  assert.deepEqual([clues[0], ...profile.earlierEducation], person.education)
+  const visible = person.experience
+    .slice(0, clues.length - 1)
+    .flat()
+    .reverse()
+  const rows = profile.experience.flatMap(({ org, roles }) => roles.map((role) => ({ org, ...role })))
+  assert.equal(rows.length, visible.length, person.id)
+  for (const [index, role] of visible.entries()) {
+    const row = rows[index]
+    assert.equal(row.org, (done && role.revealedOrg) || role.org)
+    assert.equal(row.title, role.title)
+    assert.ok(row.detail?.trim(), person.id)
+    assert.equal(row.detail, role.detail)
+    assert.match(row.period, /(?:19|20)\d{2}/, person.id)
+    if (role.period) assert.ok(row.period.includes(role.period))
+    else assert.ok(row.period.includes(role.start.slice(0, 4)))
+  }
+}
+
+for (const [mode, people] of Object.entries(editions)) {
+  const profiles = new Map(people.map((p) => [p.name, p]))
+  test(mode + ' has 30 distinct answers in every rolling window across launch and New Year', () => {
+    const names = [...profiles.keys()].sort()
+    assert.equal(names.length, 30)
+    // Slide the archive one day at a time through the whole first rotation.
+    for (let i = 0; i <= 30; i++) {
+      const now = offset('2026-12-27', i)
+      const days = archive(now, mode)
+      assert.deepEqual(
+        days,
+        Array.from({ length: 30 }, (_, j) => offset(now, -j)),
+      )
+      const answers = days.map((day) => play(day, skips(5), now, mode).answer.name)
+      assert.deepEqual(answers.slice().sort(), names, now)
+      assert.throws(() => play(offset(now, -30), [], now, mode), RangeError)
+      assert.throws(() => play(offset(now, 1), [], now, mode), RangeError)
+      const next = offset(now, 30)
+      assert.ok(play(next, [answers[0]], next, mode).won)
+    }
+  })
+
+  test(mode + ' replays each profile, accepts aliases and reveals only earned career batches', () => {
+    for (const day of archive(today, mode)) {
+      const round = (moves) => play(day, moves, today, mode)
+      const result = round(skips(5))
+      const person = profiles.get(result.answer.name)
+      assert.deepEqual(result.answer, { name: person.name, role: person.role, note: person.note })
+      assert.equal(person.experience.length, 4)
+      assert.ok(person.experience.every((batch) => batch.length > 0))
+      assert.ok(person.experience.flat().length >= 12, person.id)
+      assert.equal(result.profile.notes.length, 4)
+      assert.ok(result.profile.about.length > 170)
+      assert.ok(result.profile.caption)
+      checkHistory(result, person)
+      const other = mode === 'finance' ? 'famous' : 'finance'
+      assert.ok(!play(day, [person.name], today, other).won)
+      for (const alias of [person.id, ...person.aliases]) {
+        if (people.filter((p) => p.name.endsWith(' ' + alias)).length > 1)
+          assert.throws(() => round([alias]), /full name/)
+        else assert.ok(round([alias]).won, alias)
+      }
+      for (let step = 0; step < 5; step++) {
+        const state = round(skips(step))
+        const { profile, clues } = state
+        assert.equal(clues.length, step + 1)
+        checkHistory(state, person)
+        assert.deepEqual(profile.notes, result.profile.notes.slice(0, step + 1))
+        assert.equal(state.answer, undefined)
+        assert.ok(!JSON.stringify({ profile, clues }).includes(person.name.split(' ').at(-1)), person.id)
+        assert.ok(!JSON.stringify(state).includes('revealedOrg'))
+        if (step < 4) {
+          assert.ok(!JSON.stringify(state).includes(person.name))
+          assert.equal(profile.photo, undefined)
+        } else {
+          const employer = person.bio?.primary ?? primary[person.id]
+          assert.equal(clues.at(-1).org, employer)
+          assert.equal(profile.experience.find((g) => g.roles.some((r) => r.step === 4)).org, employer)
+        }
+        const win = round([...state.moves, person.name])
+        assert.ok(win.won)
+        assert.deepEqual(win.profile, result.profile)
+        assert.deepEqual(round(win.moves), win)
+      }
+    }
+  })
+
+  test(mode + ' reveals the photo at clue five and keeps identifying credits out of the round', () => {
+    for (const day of archive(today, mode)) {
+      const round = (moves) => play(day, moves, today, mode)
+      const done = round(skips(5))
+      const person = profiles.get(done.answer.name)
+      const photo = portraits[person.id]
+      assert.ok(photo?.author && photo.license && photo.url, person.id)
+      checkRoundData(done)
+      assert.equal(done.profile.photo, photo.file)
+      const src = 'src="/assets/portraits/' + photo.file + '"'
+      const href = 'href="/credits/' + photo.file + '"'
+      for (let step = 0; step < 5; step++) {
+        const state = round(skips(step))
+        checkRoundData(state)
+        const html = board(state, today, 0)
+        assert.doesNotMatch(html, /undefined|NaN|href="\/credits\//)
+        if (step < 4) {
+          assert.doesNotMatch(html, /assets\/portraits|Portrait credit/)
+          continue
+        }
+        assert.equal(state.profile.photo, photo.file)
+        assert.ok(html.includes(src))
+        assert.match(html, /data-modal="credit"/)
+        const warning = dialogBody('credit', [], {}, {}, day, state)
+        assert.ok(warning.includes(href))
+        assert.ok(!warning.includes(person.name))
+      }
+      const html = board(done, today, 0)
+      assert.ok(html.includes(src) && html.includes(href))
+      assert.equal((html.match(/data-stop="/g) || []).length, 5)
+      assert.doesNotMatch(html, /undefined|NaN/)
+      if (mode === 'famous') {
+        assert.doesNotMatch(html, /linkedin\.com| roles · /)
+        assert.ok(html.includes(done.profile.roleCount + ' career milestones</a>'))
+      }
+    }
+  })
+
   test(mode + ' has opt-in, stable hints with no penalty and no automatic guess', () => {
     const days = archive(today, mode)
-    assert.equal(days.length, mode === 'finance' ? 14 : 7)
+    assert.equal(days.length, 30)
     const played = new Set()
     for (const day of days) {
       const round = (moves, help) => play(day, moves, today, mode, help)
@@ -52,7 +186,11 @@ for (const mode of ['finance', 'famous']) {
         assert.equal(state.candidates, undefined)
         assert.deepEqual(state.choices, [])
         assert.ok(!JSON.stringify(state).includes(solved))
-        assert.ok(candidates.every((item) => item.hint))
+        for (const { name, hint } of candidates) {
+          const candidate = profiles.get(name)
+          assert.ok(hint?.trim())
+          assert.equal(hint, i ? (candidate.bio?.hint ?? guide[candidate.id]) : candidate.role)
+        }
         assert.deepEqual(
           candidates.map((item) => item.name),
           pool.filter((name) => !history.includes(name)),
@@ -79,11 +217,16 @@ for (const mode of ['finance', 'famous']) {
       const answer = round(skips(5)).answer
       for (let stage = 0; stage <= 5; stage++) {
         const result = round(stage === 5 ? skips(5) : [...skips(stage), answer.name])
+        assert.equal(result.points, 100 - stage * 20)
+        assert.equal(result.won, stage < 5)
+        assert.ok(!shareText(result, 'https://example.org').includes('Name hints'))
         result.guided = true
         const html = dialogBody('fact', [], {}, {}, day, result)
         assert.ok(html.includes('data-score="' + (100 - stage * 20) + '"'))
         assert.ok(html.includes('class="souvenir"'))
         assert.ok(html.includes(answer.note))
+        assert.ok(html.includes('/assets/portraits/' + result.profile.photo))
+        assert.ok(html.includes('/credits/' + result.profile.photo))
         assert.doesNotMatch(html, /undefined|NaN/)
         const text = shareText(result, 'https://example.org')
         assert.ok(text.endsWith(gameLink(mode, day)))
@@ -94,24 +237,34 @@ for (const mode of ['finance', 'famous']) {
   })
 }
 
-test('Famous is independent of finance, supports aliases and repeats weekly', () => {
+test('the two editions have distinct share and practice links', () => {
   assert.throws(() => play(today, [], today, 'other'), RangeError)
-  assert.throws(() => play(offset(today, -7), [], today, 'famous'), RangeError)
   assert.equal(gameLink('famous'), '/famous')
+  assert.equal(gameLink('finance'), '/play')
   assert.equal(gameLink('famous', today, true), '/famous?day=' + today + '&practice=1')
-  for (const day of archive(today, 'famous')) {
-    const round = (moves) => play(day, moves, today, 'famous')
-    const result = round(skips(5))
-    const person = famous.find((p) => p.name === result.answer.name)
-    const final = round(skips(4))
-    assert.ok(!JSON.stringify(final.profile).includes(person.name))
-    for (const alias of person.aliases) assert.ok(round([alias]).won, alias)
-    const next = offset(day, 7)
-    assert.ok(play(next, [person.name], next, 'famous').won)
-    assert.ok(!play(day, [person.name], today, 'finance').won)
-    assert.ok(final.profile.badge)
-    const html = board(result, today, 0)
-    assert.equal((html.match(/data-stop="/g) || []).length, 5)
-    assert.doesNotMatch(html, /undefined|NaN|linkedin\.com|assets\/portraits|Portrait credit/)
+  assert.equal(gameLink('finance', today, true), '/?day=' + today + '&practice=1')
+})
+
+test('expanded Famous asks for a full name on a shared surname and preserves earlier answers', () => {
+  const first = '2026-12-24'
+  assert.ok(play(first, ['Obama'], '2026-12-27', 'famous').won)
+  for (const day of archive(today, 'famous'))
+    assert.throws(() => play(day, ['OBÁMA'], today, 'famous'), /full name/)
+})
+
+test('bonus archive slots cannot replace a previously expired daily score or break its streak', () => {
+  for (const [mode, start] of [
+    ['finance', '2026-12-14'],
+    ['famous', '2026-12-21'],
+  ]) {
+    const old = offset(start, -1)
+    assert.equal(recordKey(start, mode), start)
+    assert.notEqual(recordKey(old, mode), old)
+    assert.match(issue(old, mode), /^B[1-9]\d*$/)
+    const records = { [old]: { won: true, done: true, daily: true, moves: ['x'], points: 100 } }
+    const before = stats(records, start)
+    records[recordKey(old, mode)] = { ...records[old], daily: false, won: false, points: 0 }
+    assert.deepEqual(stats(records, start), before)
+    assert.equal(before.streak, 1)
   }
 })

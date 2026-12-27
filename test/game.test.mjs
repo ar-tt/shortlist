@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import finance from '../content/finance.mjs'
+import moreFinance from '../content/finance-next.mjs'
+import famous from '../content/famous.mjs'
 import investors from '../content/investors.mjs'
 import { nameMatcher } from '../content/names.mjs'
 import { profileFor } from '../content/profile.mjs'
@@ -11,7 +13,8 @@ import { archive, play, roster } from '../game.mjs'
 import { STAGES, edition, gameDay, nextReset, offset, shareText, stats } from '../public/rules.mjs'
 import { checkRoundData } from './support.mjs'
 
-const people = [...finance, ...investors]
+const people = [...finance, ...investors, ...moreFinance]
+const allProfiles = [...people, ...famous]
 const today = '2026-12-23'
 const round = (moves) => play(today, moves, today)
 const right = 'jamie-dimon'
@@ -98,8 +101,8 @@ test('every degree stays visible from the opening clue through both early and la
     assert.ok(!pathway(states[0]).includes('Experience'))
     assert.equal(states[2].points, 100)
   }
-  assert.equal(schools, 27)
-  assert.equal(graduateProfiles, 11)
+  assert.equal(schools, 63)
+  assert.ok(graduateProfiles >= 20)
 })
 
 test('a PhD and two earlier degrees at the same university keep separate rows on the first turn', () => {
@@ -121,15 +124,15 @@ test('a PhD and two earlier degrees at the same university keep separate rows on
   assert.equal(profile.photo, undefined)
 })
 
-test('the two-week archive includes each profile once and repeats after fourteen days', () => {
+test('the thirty-day archive includes each profile once before repeating', () => {
   const days = archive(today)
-  assert.equal(days.length, 14)
+  assert.equal(days.length, 30)
   assert.equal(days[0], today)
-  assert.equal(days.at(-1), '2026-12-10')
-  assert.equal(edition(days.at(-1)), 1)
+  assert.equal(days.at(-1), offset(today, -29))
+  assert.equal(edition('2026-12-10'), 1)
   const names = days.map((day) => play(day, Array(STAGES).fill(null), today).answer.name)
   assert.deepEqual(names.sort(), people.map((p) => p.name).sort())
-  for (const day of [offset(today, -14), offset(today, 14)]) {
+  for (const day of [offset(today, -30), offset(today, 30)]) {
     assert.equal(play(day, [right], day).won, true)
     assert.throws(() => play(day, [], today), RangeError)
   }
@@ -337,7 +340,7 @@ test('profile hints use only visible roles and retain no platform fields or cred
 })
 
 test('each portrait has a unique opaque filename and independent source, credit and usage terms', () => {
-  assert.deepEqual(Object.keys(portraits).sort(), people.map((person) => person.id).sort())
+  assert.deepEqual(Object.keys(portraits).sort(), allProfiles.map((person) => person.id).sort())
   const files = new Set()
   for (const [id, photo] of Object.entries(portraits)) {
     assert.match(photo.file, /^[0-9a-f]+\.webp$/, id)
@@ -350,6 +353,15 @@ test('each portrait has a unique opaque filename and independent source, credit 
       const slug = license[1].toLowerCase()
       assert.equal(photo.licenseUrl, `https://creativecommons.org/licenses/${slug}/${license[2]}/`, id)
       if (slug === 'by-sa') assert.ok(photo.changes.includes(photo.license), id + ' crop terms')
+    } else if (id === 'carl-icahn') {
+      assert.equal(photo.license, 'CC0 1.0')
+      assert.equal(photo.licenseUrl, 'https://creativecommons.org/publicdomain/zero/1.0/')
+    } else if (id === 'melinda-gates') {
+      assert.equal(photo.license, 'Government Open Data License – India')
+      assert.equal(new URL(photo.licenseUrl).hostname, 'data.gov.in')
+    } else if (id === 'christine-lagarde') {
+      assert.equal(photo.license, 'European Commission attribution terms')
+      assert.equal(photo.licenseUrl, photo.url + '#Licensing')
     } else {
       assert.equal(photo.license, 'Public domain (U.S.)', id)
       assert.equal(photo.licenseUrl, 'https://creativecommons.org/publicdomain/mark/1.0/', id)
@@ -360,7 +372,7 @@ test('each portrait has a unique opaque filename and independent source, credit 
       assert.doesNotMatch(source.hostname, /(?:^|\.)(?:linkedin|licdn)\.com$/i, id)
     }
   }
-  assert.equal(files.size, people.length)
+  assert.equal(files.size, allProfiles.length)
 })
 
 test('inclusive dates and approximate year spans work across year and month boundaries', () => {

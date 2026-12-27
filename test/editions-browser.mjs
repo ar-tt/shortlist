@@ -57,7 +57,7 @@ try {
   assert.deepEqual(await p.locator('dd').allTextContents(), ['1', '1', '1', '100'])
   await p.tap('dialog [data-close]')
   await p.tap('nav [data-modal=archive]')
-  assert.equal(await p.locator('.dates a[href^="/famous"]').count(), 7)
+  assert.equal(await p.locator('.dates a[href^="/famous"]').count(), 30)
   await p.tap('dialog [data-close]')
   await p.tap('.edition-switch')
   await p.waitForURL(origin + '/play')

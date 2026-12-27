@@ -1,10 +1,11 @@
 import { board, dialogBody, markNotices } from './view.mjs'
 import { icon } from './icons.mjs'
-import { gameDay, gameLink, nextReset, stats, shareText, STAGES } from './rules.mjs'
+import { gameDay, gameLink, recordKey, nextReset, stats, shareText, STAGES } from './rules.mjs'
 
 const $ = (selector) => document.querySelector(selector)
 const { initial, dates, today, practice } = JSON.parse($('#initial').textContent)
 const { day, mode } = initial
+const slot = recordKey(day, mode)
 const main = $('#main')
 const modal = $('dialog')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
@@ -15,7 +16,7 @@ const live = (message) => {
 const animate = () => !reduce.matches && window.gsap
 let records = readRecords()
 let round = initial
-round.guided = !practice && !!records[day]?.guided
+round.guided = !practice && !!records[slot]?.guided
 let busy = false
 let saved = true
 
@@ -25,7 +26,7 @@ function readRecords() {
     return Object.fromEntries(
       Object.entries(data).filter(
         ([d, r]) =>
-          /^\d{4}-\d{2}-\d{2}$/.test(d) &&
+          /^(?:bonus:)?\d{4}-\d{2}-\d{2}$/.test(d) &&
           Array.isArray(r?.moves) &&
           r.moves.length <= STAGES &&
           Number.isInteger(r.points) &&
@@ -39,7 +40,7 @@ function readRecords() {
 }
 function save() {
   const { moves, won, done, points, guided } = round
-  records = { ...records, ...readRecords(), [day]: { moves, won, done, points, guided, daily: day === today } }
+  records = { ...records, ...readRecords(), [slot]: { moves, won, done, points, guided, daily: day === today } }
   try {
     localStorage.setItem(key, JSON.stringify(records))
   } catch {
@@ -131,11 +132,11 @@ async function submit(moves, restoring = false, help = false) {
     if (help) {
       round.candidates = next.candidates
       round.guided = true
-      if (!practice && (readRecords()[day]?.moves.length ?? 0) <= round.moves.length) save()
+      if (!practice && (readRecords()[slot]?.moves.length ?? 0) <= round.moves.length) save()
       showModal('hints')
       return
     }
-    round = { ...next, guided: round.guided || (!practice && !!records[day]?.guided) }
+    round = { ...next, guided: round.guided || (!practice && !!records[slot]?.guided) }
     if (!restoring && !practice) save()
     display()
     if (restoring) return
@@ -424,15 +425,15 @@ document.addEventListener('click', (e) => {
 window.addEventListener('storage', (e) => {
   if (e.key !== key || practice) return
   records = readRecords()
-  if (records[day]?.guided) round.guided = true
-  if (records[day]?.moves.length > round.moves.length) submit(records[day].moves, true)
+  if (records[slot]?.guided) round.guided = true
+  if (records[slot]?.moves.length > round.moves.length) submit(records[slot].moves, true)
 })
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) location.reload()
 })
 setInterval(updateTimer, 1000)
 updateTimer()
-if (!practice && records[day]?.moves.length) await submit(records[day].moves, true)
+if (!practice && records[slot]?.moves.length) await submit(records[slot].moves, true)
 else if (!practice && day === today && stats(records, today).streak) display()
 // Before these handlers exist, a native GET submission would discard the archive date.
 main.querySelectorAll('#guess:not(.last) button, #guess #name').forEach(control => control.disabled = false)

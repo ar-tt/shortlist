@@ -1,5 +1,7 @@
+import additional from './new-portraits.mjs'
 // Source and license data for the portrait credit page. Keep this module on the server.
 export default {
+  ...additional,
   'jamie-dimon': {
     file: 'aacae443357972.webp',
     title: 'Becky Quick and Jamie Dimon',

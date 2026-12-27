@@ -365,8 +365,6 @@ dialog[data-kind=ticket]{width:min(605px,94vw)}
 .hint-list svg{position:absolute;right:12px;top:calc(50% - 9px);color:var(--blue)}
 .banner.personal:after{content:'';position:absolute;inset:0;background:linear-gradient(225deg,#082448e8 0%,#0824489c 27%,transparent 50%);pointer-events:none}
 .cover-caption{position:absolute;z-index:1;top:13%;right:4%;max-width:58%;text-align:right;text-wrap:balance;font:570 clamp(13px,3.5cqw,28px)/1.1 var(--print);color:white;text-shadow:0 1px 4px #102545}
-.signature{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--ink);color:#ffdc82;font:660 clamp(26px,5.5cqw,44px)/1 var(--print);letter-spacing:-.04em;outline:2px solid #efc978;outline-offset:-8px}
-.fact-person .signature{flex:none;width:76px;height:76px;font-size:25px}
 @media(max-width:660px){
  .ways{margin-top:6px}
  .ways #pass,.ways #hints{font-size:13px;min-height:37px}
@@ -394,7 +392,7 @@ dialog[data-kind=fact]{width:min(470px,calc(100% - 20px));max-height:calc(100dvh
 .fact .seal{position:static;float:right;width:56px;margin:-6px -6px 0 7px;animation:none}
 .fact .fact-note{margin:12px 0 14px;padding:13px 16px}
 .fact .fact-note p{font-size:17px;line-height:1.26;max-width:none}
-.fact-person img,.fact-person .signature{width:60px;height:60px;flex-shrink:0}
+.fact-person .portrait{width:60px;height:60px;flex-shrink:0}
 .fact-person p{line-height:1.32}
 .fact .lookup{margin-top:8px}
 .fact .lookup:has([hidden]:only-child){display:none}
@@ -404,7 +402,7 @@ dialog[data-kind=fact]{width:min(470px,calc(100% - 20px));max-height:calc(100dvh
  .fact .ticket-tools{margin-bottom:7px;min-height:35px}
  .fact .fact-score,.fact .save-ticket{font-size:13px}
  .fact .fact-person{gap:10px}
- .fact-person img,.fact-person .signature{width:49px;height:49px;font-size:16px;outline-offset:-5px}
+ .fact-person .portrait{width:49px;height:49px;font-size:16px;outline-offset:-5px}
  .fact-person h3{font-size:21px}
  .fact-person p{font-size:13px}
  .fact .fact-note{margin:9px 0 11px;padding:10px}

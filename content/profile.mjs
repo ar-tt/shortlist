@@ -84,17 +84,17 @@ const profiles = {
 export function profileFor(person, clues, experience = []) {
   const { id } = person
   const n = clues.length
-  const feature = person.feature
-  const [industry, headline, caption, about] = feature
-    ? [feature.field, feature.headline, feature.field, feature.about] : profiles[id]
+  const bio = person.bio
+  const [industry, headline, caption, about] = bio
+    ? [bio.field, bio.headline, bio.caption, bio.about] : profiles[id]
   const final = n === 1 + person.experience.length
   const profile = {
     ...(n>=3 ? { industry } : {}),
-    notes: (feature?.notes || dispatches[id]).slice(0, n),
+    notes: (bio?.notes || dispatches[id]).slice(0, n),
     experience,
     earlierEducation: person.education.slice(1),
   }
-  if (n >= 2) profile.earlyCareerPlace = feature?.place || earlyCareerPlaces[id]
+  if (n >= 2) profile.earlyCareerPlace = bio?.place || earlyCareerPlaces[id]
   if (n >= 3) {
     // Only count visible positions. Returning to the same employer adds no new organization.
     profile.roleCount = experience.reduce((total, group) => total + group.roles.length, 0)
@@ -103,9 +103,9 @@ export function profileFor(person, clues, experience = []) {
   if (final) {
     profile.about = about
     profile.caption = caption
-    if (feature) profile.badge = feature.badge
     profile.headline = headline
-    profile.photo = portraits[id]?.file
+    profile.photo = portraits[id].file
+    if (portraits[id].frame) profile.frame = portraits[id].frame
   }
   return profile
 }

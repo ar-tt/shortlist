@@ -1,4 +1,6 @@
-# Famous edition reference notes
+# Original Famous edition reference notes
+
+See the [full roster and current sources](rotation.md) for the 30 expanded Famous biographies.
 
 Reviewed December 2026. These are short puzzles about public milestones. A year can refer to a specific school year, assignment, release or competition. It does not imply uninterrupted employment, graduation or a complete résumé. The details and end-of-round anecdotes below give away answers.
 

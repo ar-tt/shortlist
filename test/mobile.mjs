@@ -1,6 +1,6 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
-import { gameDay } from '../public/rules.mjs'
+import { gameDay, gameLink } from '../public/rules.mjs'
 import { archive } from '../game.mjs'
 import { origin } from './support.mjs'
 
@@ -14,8 +14,8 @@ try {
   })
   let count = 0
   page.setDefaultTimeout(7000)
-  for (const day of archive(gameDay())) {
-    await page.goto(origin + '/?day=' + day)
+  for (const mode of ['finance', 'famous']) for (const day of archive(gameDay(), mode)) {
+    await page.goto(origin + gameLink(mode, day))
     for (let clue = 2; clue <= 5; clue++) {
       await page.click('#pass')
       await page

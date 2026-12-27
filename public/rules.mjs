@@ -7,6 +7,12 @@ export const gameDay = (time = new Date()) => calendar.format(time)
 export const dayNumber = (date) => Math.floor(Date.parse(date + 'T00:00Z') / 86400000)
 export const offset = (date, days) => new Date((dayNumber(date) + days) * 86400000).toISOString().slice(0, 10)
 export const edition = (day) => dayNumber(day) - dayNumber('2026-12-10') + 1
+// Older newly playable slots are bonus puzzles. Avoid overwriting a
+// previously expired daily result that happened to have the same date.
+export const isBonus = (day, mode) => day < (mode === 'famous' ? '2026-12-21' : '2026-12-14')
+export const recordKey = (day, mode) => isBonus(day, mode) ? 'bonus:' + day : day
+export const issue = (day, mode) =>
+  isBonus(day, mode) ? 'B' + (dayNumber(day) - dayNumber('2026-11-27')) : edition(day)
 export const gameLink = (mode, day, practice = false) => {
   const base = mode === 'famous' ? '/famous' : day ? '/' : '/play'
   return base + (day ? '?day=' + day + (practice ? '&practice=1' : '') : '')
@@ -45,5 +51,5 @@ export function shareText(round, origin) {
   )
   while (marks.length < STAGES) marks.push('⬜')
   const name = round.mode === 'famous' ? 'Shortlist Famous' : 'Shortlist'
-  return `${name} #${edition(round.day)} · ${round.points}/100${round.guided ? ' · Name hints' : ''}\n${marks.join('')}\n${origin}${gameLink(round.mode, round.day)}`
+  return `${name} #${issue(round.day, round.mode)} · ${round.points}/100${round.guided ? ' · Name hints' : ''}\n${marks.join('')}\n${origin}${gameLink(round.mode, round.day)}`
 }

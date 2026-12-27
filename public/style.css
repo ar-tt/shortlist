@@ -1247,7 +1247,7 @@ h1[tabindex='-1']:focus {
   align-items: center;
   gap: 16px;
 }
-.fact-person img {
+.fact-person .portrait {
   border-radius: 50%;
   object-fit: cover;
   background: #eef3f8;
@@ -1337,7 +1337,20 @@ h1[tabindex='-1']:focus {
   border-radius: 14px;
   padding: 28px;
 }
-.credit-portrait {
+.portrait {
+  display: block;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.portrait-credit {
+  width: 108px;
+  height: 108px;
   margin-bottom: 18px;
   border-radius: 50%;
 }
@@ -1383,7 +1396,7 @@ h1[tabindex='-1']:focus {
     display: grid;
     grid-template-columns: 1fr;
   }
-  .fact-person img {
+  .fact-person .portrait {
     width: 64px;
     height: 64px;
   }
@@ -1408,3 +1421,19 @@ h1[tabindex='-1']:focus {
     display: none;
   }
 }
+
+/* The portrait is a static photo. Keep the eyes within the circle on
+   taller photographs and frame wider editorial shots around the face. */
+:is(.avatar, .portrait) img {
+  object-position: 50% 4%;
+}
+.frame-close img { transform: scale(1.35); transform-origin: 50% 8%; }
+.frame-medium img { transform: scale(1.65); transform-origin: 50% 6%; }
+.frame-upper img { transform: scale(1.9); transform-origin: 50% 21%; }
+.frame-mid-left img { transform: scale(1.55); transform-origin: 33% 43%; }
+.frame-mid-right img { transform: scale(1.55); transform-origin: 68% 30%; }
+.frame-raised img { object-position: 50% 38%; }
+.frame-right img { transform: scale(1.7); transform-origin: 70% 12%; }
+.frame-left img { transform: scale(1.55); transform-origin: 38% 15%; }
+.frame-athlete img { object-position: 50% 0%; transform: scale(1.75); transform-origin: 53% 1%; }
+.frame-high img { transform: scale(1.4); transform-origin: 50% 55%; }

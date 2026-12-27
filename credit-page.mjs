@@ -5,7 +5,7 @@ import { footer } from './notices.mjs'
 const escape = (value) =>
   value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
-export function creditPage({ file, title, author, url, license, licenseUrl, originalUrl, changes }) {
+export function creditPage({ file, frame = '', title, author, url, license, licenseUrl, originalUrl, changes }) {
   const link = (href, label) =>
     `<a href="${escape(href)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`
   return `<!doctype html>
@@ -25,7 +25,7 @@ export function creditPage({ file, title, author, url, license, licenseUrl, orig
   <main class="credit-page">
     <a class="brand" href="/"><img src="/assets/mark.svg" alt="" width="34" height="34">Shortlist</a>
     <section class="sheet">
-      <img class="credit-portrait" src="/assets/portraits/${file}" alt="" width="108" height="108">
+      <span class="portrait portrait-credit ${frame}"><img class="credit-portrait" src="/assets/portraits/${file}" alt="" width="108" height="108"></span>
       <h1>Portrait credit</h1>
       <h2>${link(url, title)}</h2>
       <p>${escape(author)}${originalUrl ? ' · ' + link(originalUrl, 'Original source') : ''}</p>

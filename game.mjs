@@ -3,25 +3,29 @@ import { revealWork } from './content/experience.mjs'
 import { nameMatcher } from './content/names.mjs'
 import finance from './content/finance.mjs'
 import investors from './content/investors.mjs'
+import moreFinance from './content/finance-next.mjs'
 import famous from './content/famous.mjs'
 import { guide, primary } from './content/guide.mjs'
 import { gameDay, offset, edition, STAGES, value } from './public/rules.mjs'
 
-const people = [...finance, ...investors].sort((a, b) => a.name.localeCompare(b.name))
+const original = [...finance, ...investors].sort((a, b) => a.name.localeCompare(b.name))
+const people = [...original, ...moreFinance].sort((a, b) => a.name.localeCompare(b.name))
 export const roster = people.map(({ id, name, aliases }) => ({ id, name, aliases }))
-// Never turn pasted job or employer words into a correct surname. Use the
-// whole roster to keep spelling correction independent of the hidden identity.
-const vocabulary = people
-  .flatMap((p) => [...p.education, ...p.experience.flat()])
-  .flatMap((r) => [r.title, r.org, r.detail].join(' ').match(/\p{L}+/gu) ?? [])
-const match = nameMatcher(roster, vocabulary)
-const matchFamous = nameMatcher(
-  famous,
-  famous.flatMap((p) => p.feature.notes.join(' ').match(/\p{L}+/gu)),
-)
 
-// Editorial rotation. All players get the same profile. Keep past slots stable.
-const rotation = [
+// Compare against all possible names for an edition. Don't turn a clue
+// pasted from a school, job or headline into an accidental winning guess.
+function matcher(pool) {
+  const vocabulary = pool
+    .flatMap((p) => [
+      ...p.education,
+      ...p.experience.flat(),
+      ...(p.bio?.notes ?? []).map((detail) => ({ detail })),
+    ])
+    .flatMap((r) => [r.title, r.org, r.detail].join(' ').match(/\p{L}+/gu) ?? [])
+  return nameMatcher(pool, vocabulary)
+}
+
+const originalOrder = [
   'jane-fraser',
   'peter-thiel',
   'sallie-krawcheck',
@@ -37,8 +41,40 @@ const rotation = [
   'warren-buffett',
   'jamie-dimon',
 ].map((id) => people.find((p) => p.id === id))
-export const archive = (today, mode = 'finance') =>
-  (mode === 'famous' ? famous : rotation).map((_, i) => offset(today, -i))
+// Launch with new faces on December 28. The previous 14 and 7 slots, in
+// chronological order, stay at the end of their decks. This also fills the
+// extended archive with a different playable person on every date.
+function collection(pool, oldPool, additions, previous) {
+  const deck = [...additions, ...previous.slice(4), ...previous.slice(0, 4)]
+  return { deck, pool, oldPool, match: matcher(pool), replay: matcher(oldPool) }
+}
+const editions = {
+  finance: collection(
+    people,
+    original,
+    [
+      'janet-yellen',
+      'ken-griffin',
+      'christine-lagarde',
+      'charlie-munger',
+      'jack-dorsey',
+      'jerome-powell',
+      'mary-meeker',
+      'steve-schwarzman',
+      'timothy-geithner',
+      'george-soros',
+      'melinda-gates',
+      'carl-icahn',
+      'ben-bernanke',
+      'masayoshi-son',
+      'bill-ackman',
+      'henry-paulson',
+    ].map((id) => moreFinance.find((p) => p.id === id)),
+    originalOrder,
+  ),
+  famous: collection(famous, famous.slice(0, 7), famous.slice(7), famous.slice(0, 7)),
+}
+export const archive = (today, mode = 'finance') => editions[mode].deck.map((_, i) => offset(today, -i))
 
 // Keep people from similar fields in contention to the last clue.
 // The public order is always alphabetical, independent of how close the match is.
@@ -55,11 +91,27 @@ const peers = [
   ['david-rubenstein', 'warren-buffett', 'ray-dalio'],
   ['marc-andreessen', 'peter-thiel', 'reid-hoffman'],
 ]
-function finalists(person, moves, seed, limit = 3) {
-  const pool = person.feature ? famous : roster
-  const related = (seed >= 17 ? peers : fields).find((field) => field.includes(person.id))
-  const sector = fields.find((field) => field.includes(person.id))
-  const modern = seed >= 17
+const groups = [
+  ['jamie-dimon', 'david-solomon', 'michael-bloomberg', 'larry-fink', 'henry-paulson', 'steve-schwarzman'],
+  ['jane-fraser', 'sallie-krawcheck', 'abigail-johnson', 'cathie-wood', 'mary-meeker', 'melinda-gates'],
+  ['janet-yellen', 'jerome-powell', 'christine-lagarde', 'ben-bernanke', 'timothy-geithner', 'henry-paulson'],
+  ['warren-buffett', 'charlie-munger', 'george-soros', 'carl-icahn', 'ray-dalio', 'david-rubenstein'],
+  ['ken-griffin', 'bill-ackman', 'david-rubenstein', 'larry-fink', 'steve-schwarzman'],
+  ['marc-andreessen', 'peter-thiel', 'reid-hoffman', 'masayoshi-son', 'jack-dorsey'],
+  ['john-kennedy', 'barack-obama', 'ronald-reagan', 'bill-clinton', 'jimmy-carter', 'nelson-mandela'],
+  ['michelle-obama', 'oprah-winfrey', 'malala-yousafzai', 'emma-watson', 'serena-williams'],
+  ['michael-jordan', 'lebron-james', 'usain-bolt', 'dwayne-johnson', 'lionel-messi', 'cristiano-ronaldo'],
+  ['simone-biles', 'serena-williams', 'michael-jordan', 'lebron-james', 'usain-bolt'],
+  ['beyonce', 'adele', 'rihanna', 'ariana-grande', 'taylor-swift', 'lady-gaga', 'dolly-parton'],
+  ['tom-hanks', 'leonardo-dicaprio', 'steven-spielberg', 'dwayne-johnson', 'elvis-presley'],
+  ['zendaya', 'emma-watson', 'ariana-grande', 'lady-gaga', 'rihanna'],
+]
+
+function finalists({ person, pool, legacy, mode }, moves, seed, limit = 3) {
+  const related = legacy ? (seed >= 17 ? peers : fields) : groups
+  const closest = related.find((group) => group.includes(person.id)) ?? []
+  const sector = fields.find((group) => group.includes(person.id)) ?? []
+  const modern = legacy && seed >= 17
   const ranked = pool.slice()
   // Keep the original edition shuffle so existing saves still get the same three.
   for (let i = ranked.length - 1; i > 0; i--) {
@@ -70,9 +122,9 @@ function finalists(person, moves, seed, limit = 3) {
   const priority = ({ id }) =>
     id === person.id
       ? 4
-      : person.feature
+      : legacy && mode === 'famous'
         ? 0
-        : 2 * Number(related.includes(id)) + Number(modern && sector.includes(id))
+        : 2 * Number(closest.includes(id)) + Number(modern && sector.includes(id))
   return ranked
     .filter(({ name }) => !moves.includes(name))
     .sort((a, b) => priority(b) - priority(a))
@@ -85,9 +137,12 @@ export function play(day, guesses, today = gameDay(), mode = 'finance', help = f
   if (mode !== 'finance' && mode !== 'famous') throw new RangeError('Invalid edition.')
   if (!archive(today, mode).includes(day)) throw new RangeError('This puzzle is outside the archive.')
   if (!Array.isArray(guesses) || guesses.length > STAGES) throw new RangeError('Invalid round.')
-  const n = edition(day) - 1
-  const deck = mode === 'famous' ? famous : rotation
-  const person = deck[((n % deck.length) + deck.length) % deck.length]
+  const seed = edition(day)
+  const { deck, pool, oldPool, match, replay } = editions[mode]
+  const fromLaunch = seed - edition('2026-12-28')
+  const person = deck[((fromLaunch % deck.length) + deck.length) % deck.length]
+  const legacy = fromLaunch < 0 && fromLaunch >= -oldPool.length
+  const context = { person, mode, legacy, pool: legacy ? oldPool : pool }
   const moves = []
   const seen = new Set()
   let won = false
@@ -103,10 +158,10 @@ export function play(day, guesses, today = gameDay(), mode = 'finance', help = f
     // or its original slug is valid. No fuzzy matching for a radio selection.
     if (
       moves.length === STAGES - 1 &&
-      !finalists(person, moves, n + 1).some(({ id, name }) => guess === id || guess === name)
+      !finalists(context, moves, seed).some(({ id, name }) => guess === id || guess === name)
     )
       throw new RangeError('Choose one of the three finalists.')
-    const result = (person.feature ? matchFamous : match)(guess)
+    const result = (legacy ? replay : match)(guess)
     if (seen.has(result.key)) throw new RangeError('You already guessed that person. Try another name.')
     seen.add(result.key)
     moves.push(result.name)
@@ -115,7 +170,7 @@ export function play(day, guesses, today = gameDay(), mode = 'finance', help = f
   }
   const done = won || moves.length === STAGES
   const choices =
-    !done && moves.length === STAGES - 1 ? finalists(person, moves, n + 1).map(({ name }) => name) : []
+    !done && moves.length === STAGES - 1 ? finalists(context, moves, seed).map(({ name }) => name) : []
   const points = won ? value(moves.length - 1) : value(moves.length)
   // All schools share one turn. The most recent school anchors the profile header.
   const { jobs, groups } = revealWork(
@@ -123,20 +178,20 @@ export function play(day, guesses, today = gameDay(), mode = 'finance', help = f
     done ? STAGES - 1 : moves.length,
     day,
     done,
-    primary[person.id],
+    person.bio?.primary ?? primary[person.id],
   )
   const clues = [person.education[0], ...jobs]
   const { name, role, note } = person
   const answer = done ? { name, role, note } : undefined
   return {
-    ...(person.feature ? { mode } : {}),
+    ...(mode === 'famous' ? { mode } : {}),
     ...(help === true && !done && !choices.length
       ? {
-          candidates: finalists(person, [], n + 1, 5)
+          candidates: finalists(context, [], seed, 5)
             .filter((candidate) => !moves.includes(candidate.name))
-            .map(({ id, name }) => ({
+            .map(({ id, name, bio, role }) => ({
               name,
-              hint: moves.length ? guide[id] : deck.find((candidate) => candidate.id === id).role,
+              hint: moves.length ? (bio?.hint ?? guide[id]) : role,
             })),
         }
       : {}),

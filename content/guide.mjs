@@ -15,13 +15,6 @@ export const guide = {
   'peter-thiel': 'A Stanford law graduate who ran PayPal and helped start Palantir.',
   'michael-bloomberg': 'An electrical engineer who built financial terminals and became New York’s mayor.',
   'cathie-wood': 'Studied economics at USC. Built ARK Invest around emerging technology.',
-  'barack-obama': 'Chicago organizer, Illinois senator and two-term U.S. president.',
-  'john-kennedy': 'World War II naval officer and U.S. president from Massachusetts.',
-  'taylor-swift': 'A Pennsylvania singer who made the leap from country music to pop.',
-  'oprah-winfrey': 'A radio newsreader who built a national daytime television audience.',
-  'michael-jordan': 'North Carolina basketball star who went on to win six NBA titles.',
-  'simone-biles': 'A gymnast from Texas with gold medals from Rio and Paris.',
-  'dwayne-johnson': 'College football player turned wrestler and action star.',
 }
 
 // A secondary board seat should not displace the main employer in the header.

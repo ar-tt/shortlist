@@ -95,7 +95,7 @@ export function prepareProfile({ id, name, expected, sources, media, education, 
       const result = row(role, at, ['start', 'end', 'companyStart', 'companyEnd'])
       if (result.period) {
         assert(
-          !result.start && !result.end && /\b(?:19|20)\d\d\b/.test(result.period),
+          !result.start && !result.end && /\b(?:19|20)\d(?:\d|0s)\b/.test(result.period),
           `${at} needs a dated period or a range`,
         )
       } else checkDates(result, at)
@@ -156,10 +156,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (mode === '--compare') {
       const { default: finance } = await import('../content/finance.mjs')
       const { default: investors } = await import('../content/investors.mjs')
+      const { default: moreFinance } = await import('../content/finance-next.mjs')
+      const { default: famous } = await import('../content/famous.mjs')
       const { default: portraits } = await import('../content/portraits.mjs')
       compareProfile(
         profile,
-        [...finance, ...investors].find((person) => person.id === profile.id),
+        [...finance, ...investors, ...moreFinance, ...famous].find((person) => person.id === profile.id),
       )
       const photo = portraits[profile.id]?.file
       if (photo)

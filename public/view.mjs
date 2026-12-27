@@ -1,6 +1,6 @@
 import { icon, orgMark } from './icons.mjs'
 import { markFile } from './marks.mjs'
-import { STAGES, edition, COST, gameLink } from './rules.mjs'
+import { STAGES, issue, recordKey, isBonus, COST, gameLink } from './rules.mjs'
 
 const formatDay = (day) =>
   new Date(day + 'T12:00Z').toLocaleDateString('en-US', {
@@ -33,13 +33,9 @@ function photoNotice(round) {
   return `<a class="photo-credit" href="/credits/${round.profile.photo}" target="_blank" rel="noopener noreferrer">Portrait credit ${icon('ext', 14)}</a>`
 }
 
-function badge(p) {
-  return `<span class="signature"><span class="sr">Career number </span>${escapeText(p.badge)}</span>`
-}
-
 function ticket(round, popup = false) {
   const label = round.mode === 'famous' ? 'Famous' : 'Finance'
-  const number = edition(round.day)
+  const number = issue(round.day, round.mode)
   const score = round.points
   const bursts = popup && score >= 80 ? Array.from({ length: score === 100 ? 18 : 8 },
     (_, i) => `<i style="--angle:${(i % 9 - 4) * 21}deg;--delay:${(i * 31) % 105}ms;--side:${i % 2 ? 1 : -1}"></i>`).join('') : ''
@@ -58,7 +54,7 @@ function fact(round) {
   const { answer, corrected, profile } = round
   return `<div class="fact">
   ${ticket(round, true)}
-  <div class="fact-person">${profile.badge ? badge(profile) : `<img width="76" height="76" alt="" src="/assets/portraits/${profile.photo}">`}<div><h3>${answer.name}</h3><p>${profile.headline}</p></div></div>
+  <div class="fact-person"><span class="portrait${profile.frame ? ' ' + profile.frame : ''}"><img width="76" height="76" alt="" src="/assets/portraits/${profile.photo}"></span><div><h3>${answer.name}</h3><p>${profile.headline}</p></div></div>
   ${corrected ? '<p class="fixed-name">Spelling corrected automatically.</p>' : ''}
   <section class="fact-note">
     <svg class="seal" aria-hidden="true" viewBox="0 0 90 90">
@@ -66,7 +62,7 @@ function fact(round) {
       <path d="M21 47a24 24 0 1 1 48 0" id="seal-curve" stroke="none"/>
       <text><textPath href="#seal-curve" startOffset="50%">SHORTLIST</textPath></text>
       <path d="M29 63h32M16 48h5M69 48h5"/>
-      <text x="45" y="56" class="seal-issue">#${edition(round.day)}</text>
+      <text x="45" y="56" class="seal-issue">#${issue(round.day, round.mode)}</text>
     </svg>
     <h3>Fun fact</h3><p>${answer.note}</p></section>
   <div class="fact-actions"><button data-close class="ts-button">See result</button>${copyName()}</div>
@@ -105,16 +101,17 @@ function profileHeader(round) {
     : schoolsFor(round)
         .map((school, i) => affiliation(schoolAnchor(i), school.org, true))
         .join('')
-  const counts = p.roleCount
-    ? `<a class="career-counts" href="#experience">${p.roleCount} ${p.roleCount === 1 ? 'role' : 'roles'} · ${p.employerCount} ${p.employerCount === 1 ? 'organization' : 'organizations'}</a>`
-    : ''
+  const counts = !p.roleCount ? ''
+    : round.mode === 'famous'
+    ? `<a class="career-counts" href="#experience">${p.roleCount} career milestones</a>`
+    : `<a class="career-counts" href="#experience">${p.roleCount} ${p.roleCount === 1 ? 'role' : 'roles'} · ${p.employerCount} ${p.employerCount === 1 ? 'organization' : 'organizations'}</a>`
   const avatar = p.photo ? 'portraits/' + p.photo : 'mystery.svg'
   return `<section aria-labelledby="who" class="sheet profile ${final ? 'final' : ''}">
   <div class="banner${p.caption ? ' personal' : ''}">
     <img class="cover" src="/assets/skyline-1540.webp" srcset="/assets/skyline-880.webp 880w, /assets/skyline-1540.webp 1540w" sizes="(max-width: 850px) 100vw, 792px" alt="" width="792" height="198" fetchpriority="high">
     ${p.caption ? `<span class="cover-caption">${escapeText(p.caption)}</span>` : ''}
   </div>
-  <div class="avatar">${p.badge ? badge(p) : `<img src="/assets/${avatar}" width="152" height="152" alt="${p.photo ? 'Executive portrait' : ''}">`}</div>
+  <div class="avatar${p.frame ? ' ' + p.frame : ''}"><img src="/assets/${avatar}" width="152" height="152" alt="${p.photo ? (round.mode === 'famous' ? 'Portrait' : 'Executive portrait') : ''}"></div>
   <div class="profile-tools">
     ${photoNotice(round)}
     <button class="options" data-modal="more" aria-label="More profile and puzzle options" aria-haspopup="dialog">•••</button>
@@ -137,7 +134,7 @@ function profileHeader(round) {
 function education(round) {
   const schools = schoolsFor(round)
   const first = round.clues.length === 1 ? 'milestone newest' : 'milestone'
-  return `<section class="sheet resume education"><h2>${round.mode === 'famous' ? 'Early years' : 'Education'}</h2>
+  return `<section class="sheet resume education"><h2>${round.mode === 'famous' ? 'Education &amp; training' : 'Education'}</h2>
     <ul>${schools
       .map(
         (school, i) => `<li class="position">${orgMark(school.org, true)}
@@ -157,7 +154,7 @@ function experience({ clues, profile, mode }) {
   function company({ org, duration, roles }) {
     const grouped = roles.length > 1
     const heading = grouped
-      ? `<h3 class="employer">${org}</h3><p class="tenure">${duration || roles.length + ' positions'}</p>`
+      ? `<h3 class="employer">${org}</h3><p class="tenure">${duration || roles.length + (mode === 'famous' ? ' milestones' : ' positions')}</p>`
       : ''
     function position({ title, period, detail, step, noteStep }) {
       const anchor = step ? `id="step-${step}" tabindex="-1"` : noteStep ? `id="note-${noteStep}" tabindex="-1"` : ''
@@ -263,7 +260,7 @@ function clueFile(round) {
   const evidence=new Set(round.profile.experience.flatMap(group=>group.roles.map(job=>job.noteStep)))
   const target = i => i===4 ? 'who' : (evidence.has(i)?'note-':'step-')+i
   const notes=[...round.profile.notes]
-  if(n===STAGES)notes.push(famous ? round.profile.about : 'Which name belongs on this profile? Try a name, then confirm your pick.')
+  if(n===STAGES)notes.push('Which name belongs on this profile? Try a name, then confirm your pick.')
   return `<section class="file" aria-label="Unlocked clues">
     <div class="path-head"><span>Clue ${n} of ${STAGES}</span>
       <div class="punches" role="group" aria-label="Review unlocked clues"><img class="clue-boat" src="/assets/ferry.svg" alt="" width="160" height="56" draggable="false">${labels.map((title,i)=>`<button type="button" data-leaf="${i}" aria-label="${i+1}. ${i<n?title:'Locked'}" aria-pressed="${n===i+1}" ${i>=n?'disabled':''}>${i<n?i+1:icon('lock',14)}</button>`).join('')}</div>
@@ -271,7 +268,7 @@ function clueFile(round) {
     <div class="leaves" aria-live="polite">${notes.map((text,i)=>`<div class="leaf" ${i===n-1?'':'hidden'}>
       <div class="kicker">${icon(i===0?'cap':i===4?'search':'job',18)} ${labels[i]}</div>
       <p>${escapeText(text)}</p>
-      <a href="#${target(i)}">${i===0 ? (famous ? 'See early years' : 'See education') : i===4 ? (famous ? 'See profile' : 'See portrait') : (famous ? 'See milestone' : 'See position')} ${icon('right',16)}</a>
+      <a href="#${target(i)}">${i===0 ? (famous ? 'See early years' : 'See education') : i===4 ? 'See portrait' : (famous ? 'See milestone' : 'See position')} ${icon('right',16)}</a>
     </div>`).join('')}</div>
   </section>`
 }
@@ -323,7 +320,7 @@ export function board(round, today, streak, practice = false, ready = true) {
   </article>
   <aside aria-label="Puzzle">
     <section class="sheet game">
-      <div class="datebar"><h2>${practice ? 'Practice' : round.mode === 'famous' ? (daily ? 'Famous' : 'Famous archive') : daily ? 'Daily' : 'Archive'} #${edition(day)}</h2><strong class="points">${points} pts</strong></div>
+      <div class="datebar"><h2>${practice ? 'Practice' : round.mode === 'famous' ? (daily ? 'Famous' : 'Famous archive') : daily ? 'Daily' : 'Archive'} #${issue(day, round.mode)}</h2><strong class="points">${points} pts</strong></div>
       <div class="date"><time datetime="${day}">${formatDay(day)}</time>
        ${practice ? '<a href="' + gameLink(round.mode,day) + '">Exit practice</a>' : daily ? `<span class="streak">${icon('flame', 16)} ${streak} day streak</span>` : `<a href="${gameLink(round.mode)}">Today’s puzzle</a>`}</div>
       ${done ? '' : clueFile(round)}
@@ -368,9 +365,9 @@ export function dialogBody(kind, dates, records, stats, day, round) {
     body=ticket(round)
   }
   else if (kind === 'info') {
-    body = famous ? '<p>Famous uses selected moments from public biographies. The first clue can be a school, training or childhood milestone. The number on the final profile marks a career detail. Each edition has a separate streak.</p>' : `<p>Shortlist builds each career from public biographies, filings and interviews. This reconstruction may differ from the executive’s LinkedIn® page. Roles may be missing or have changed since our review.</p>
+    body = `<p>${famous ? 'Famous draws on public biographies, interviews and career records. The first clue can be a school, training or childhood milestone. Single dates may mark releases, performances or events.' : 'Shortlist builds each career from public biographies, filings and interviews. This reconstruction may differ from the executive’s LinkedIn® page. Roles may be missing or have changed since our review.'}</p>
       <p>“Estimated” marks dates inferred from known events. Year-only durations are approximate. Overlapping roles count once toward the time at each organization.</p>
-      <p>The location identifies an early workplace. The counts cover only the roles and organizations you’ve uncovered so far.</p>
+      <p>The location identifies an early career setting. The counts cover only the entries you’ve uncovered so far.</p>
       <p>Logos help identify schools and employers. Some show a parent organization or a design from another year. All marks belong to their respective owners.</p>
       ${round.profile.photo ? photoNotice(round) : '<p>The last clue adds a portrait and three possible names.</p>'}
       <p class="fine">Read the <a href="/legal" target="_blank" rel="noopener noreferrer">profile disclosure</a> for what we leave out and why.</p>`
@@ -380,10 +377,10 @@ export function dialogBody(kind, dates, records, stats, day, round) {
       (round.done ? '<a href="' + escapeText(gameLink(round.mode,day,true)) + '">Replay for practice</a>' : '') +
       '</div>'
   } else if (kind === 'archive') {
-    body = `<p>Play any of the last ${dates.length} ${famous ? 'Famous' : 'finance'} puzzles. Only today’s puzzle counts toward this streak.</p>
+    body = `<p>${dates.length} ${famous ? 'Famous' : 'Finance'} puzzles, each with a different person. Only today’s puzzle counts toward this streak.</p>
       <ul class="dates">${dates
         .map((date, i) => {
-          const r = records[date]
+          const r = records[recordKey(date, round.mode)]
           const status = r?.done
             ? r.won
               ? `${r.points} pts`
@@ -392,9 +389,9 @@ export function dialogBody(kind, dates, records, stats, day, round) {
               ? 'Resume'
               : 'Play'
           return `<li><a href="${gameLink(round.mode, i ? date : undefined)}" ${day === date ? 'aria-current="page"' : ''}>
-          <b>#${edition(date)}</b><span>${i ? formatDay(date) : 'Today'}</span>
+          <b>#${issue(date, round.mode)}</b><span>${i ? formatDay(date) : 'Today'}</span>
           ${scoreStrip(r,true)}
-          <span>${day === date ? 'Open' : status} ${icon(day === date ? 'check' : 'right', 16)}</span>
+          <span>${day === date ? 'Open' : status === 'Play' && isBonus(date, round.mode) ? 'Bonus' : status} ${icon(day === date ? 'check' : 'right', 16)}</span>
         </a></li>`
         })
         .join('')}</ul>`
@@ -416,7 +413,7 @@ export function dialogBody(kind, dates, records, stats, day, round) {
   } else {
     body = `<p>Name the ${famous ? 'famous person' : 'finance leader'} in five clues or fewer. Tap <b>Name hints</b> for a free list of candidates and what they’re known for.</p>
       <ol class="rules">
-        <li>${icon('cap', 25)}<span><b>Start with ${famous ? 'the early years' : 'education'}.</b> The next four clues reveal career milestones. Select a numbered clue to reread it. Each employer’s newest position appears first.</span></li>
+        <li>${icon('cap', 25)}<span><b>Start with ${famous ? 'the early years' : 'education'}.</b> The next four clues reveal career milestones. Select a numbered clue to reread it. ${famous ? 'The newest milestone appears' : 'Each employer’s newest position appears'} first.</span></li>
         <li>${icon('search', 24)}<span><b>Make a guess.</b> Enter a full name or surname. Press Guess to submit. We check for up to two typos after you submit. Each miss or skip reveals more of the career. The final clue adds ${famous ? '' : 'a portrait and '}three choices.</span></li>
         <li>${icon('coin', 25)}<span><b>Keep your points.</b> Start at 100. Each miss or skip costs 20. Solve before you run out.</span></li>
       </ol><p>New puzzle at midnight in New York. Solve on consecutive days to build a streak.</p>

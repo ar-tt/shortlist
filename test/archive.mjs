@@ -1,12 +1,13 @@
 import { chromium } from 'playwright'
 import { archive, play } from '../game.mjs'
-import { gameDay } from '../public/rules.mjs'
+import { gameDay, gameLink } from '../public/rules.mjs'
 import { marks, markFile } from '../public/marks.mjs'
 import portraits from '../content/portraits.mjs'
 import { localOnly, origin as root } from './support.mjs'
 import assert from 'node:assert/strict'
 
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
+const mode = process.env.EDITION || 'finance'
 const errors = []
 const seen = new Set()
 async function checkMarks(page) {
@@ -51,9 +52,11 @@ async function checkCredit(page, file) {
 
 async function checkActions(container) {
   const destination = container.locator('.destination')
-  assert.equal(await destination.getAttribute('href'), 'https://www.linkedin.com/')
-  assert.equal(await destination.getAttribute('target'), '_blank')
-  assert.match(await destination.getAttribute('rel'), /\bnoreferrer\b/)
+  if (mode === 'finance') {
+    assert.equal(await destination.getAttribute('href'), 'https://www.linkedin.com/')
+    assert.equal(await destination.getAttribute('target'), '_blank')
+    assert.match(await destination.getAttribute('rel'), /\bnoreferrer\b/)
+  } else assert.equal(await destination.count(), 0)
   assert.ok(await container.locator('[data-copy-name]').isVisible())
   assert.equal(await container.locator('[data-name-field][hidden]').count(), 1)
 }
@@ -84,16 +87,16 @@ try {
     assert.equal(await page.locator('.credit-portrait').getAttribute('src'), '/assets/portraits/' + file)
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), file)
   }
-  const dates = archive(gameDay())
+  const dates = archive(gameDay(), mode)
   let total = 0
   for (const day of dates) {
-    const { answer, clues, profile } = play(day, Array(5).fill(null))
+    const { answer, clues, profile } = play(day, Array(5).fill(null), gameDay(), mode)
     const education = [clues[0], ...profile.earlierEducation].map(({ org, title, year, period }) => [
       org,
       title,
       period || year,
     ])
-    const res = await page.goto(root + '/?day=' + day)
+    const res = await page.goto(root + gameLink(mode, day))
     assert.equal(res.status(), 200)
     for (let i = 0; i < 5; i++) {
       await page.getByText('Clue ' + (i + 1) + ' of 5', { exact: true }).waitFor()
@@ -109,7 +112,7 @@ try {
         )
       assert.deepEqual(schools, education)
       assert.equal(await page.locator('.experience .milestone').count(), i)
-      const state = play(day, Array(i).fill(null))
+      const state = play(day, Array(i).fill(null), gameDay(), mode)
       assert.equal(await page.locator('.destination, [data-copy-name], a[href*="linkedin.com"]').count(), 0)
       assert.equal(
         await page
@@ -130,7 +133,9 @@ try {
         assert.equal(await counts.getAttribute('href'), '#experience')
         assert.equal(await page.locator('#experience').count(), 1)
         const numbers = (await counts.innerText()).match(/\d+/g).map(Number)
-        assert.deepEqual(numbers, [state.profile.roleCount, state.profile.employerCount])
+        assert.deepEqual(numbers, mode === 'famous'
+          ? [state.profile.roleCount]
+          : [state.profile.roleCount, state.profile.employerCount])
       } else assert.equal(await counts.count(), 0)
       const actualWork = await page.locator('.experience .position').evaluateAll((nodes) =>
         nodes.map((node) => ({
@@ -146,7 +151,7 @@ try {
         actualWork,
         state.profile.experience.map(({ org, duration, roles }) => ({
           org,
-          total: duration || (roles.length > 1 ? roles.length + ' positions' : null),
+          total: duration || (roles.length > 1 ? roles.length + (mode === 'famous' ? ' milestones' : ' positions') : null),
           rows: roles.map(({ title, period }) => [title, period]),
         })),
       )
@@ -287,18 +292,18 @@ try {
     await page.locator('dialog [data-close]').tap()
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
-  assert.deepEqual(seen, new Set(Object.values(marks)))
+  if (mode === 'finance') assert.deepEqual(seen, new Set(Object.values(marks)))
   console.log('Checked all', seen.size, 'restored marks in the archive')
   const firstExpired = new Date(dates.at(-1))
   firstExpired.setUTCDate(firstExpired.getUTCDate() - 1)
-  const response = await page.goto(root + '/?day=' + firstExpired.toISOString().slice(0, 10))
+  const response = await page.goto(root + gameLink(mode, firstExpired.toISOString().slice(0, 10)))
   assert.equal(response.status(), 404)
   assert.match(await page.locator('.missing p').innerText(), /outside the archive/)
   await page.locator('.ts-button').tap()
   await page.locator('.verdict').waitFor()
   assert.deepEqual(errors, [])
   console.log(
-    `Passed ${dates.length} portrait credits and mobile rounds, ${total} clues, all final shortlists and an expired-link recovery`,
+    `Passed ${Object.keys(portraits).length} portrait credits and ${dates.length} ${mode} mobile rounds, ${total} clues, all final shortlists and an expired-link recovery`,
   )
 } finally {
   await browser.close()

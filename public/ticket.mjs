@@ -1,4 +1,4 @@
-import { edition, STAGES } from './rules.mjs'
+import { issue, STAGES } from './rules.mjs'
 
 const ink = '#102b51', cream = '#fff9eb', blue = '#164ebc', gold = '#ffbf37', red = '#b93721'
 const display = 'Fraunces, Georgia, serif', sans = '"Instrument Sans", system-ui, sans-serif'
@@ -99,7 +99,7 @@ export async function drawTicket(canvas, round) {
   rule(48, 146, 788)
   rule(48, 154, 788, 1)
   rule(425, 48, 2, 98)
-  label((round.mode === 'famous' ? 'FAMOUS #' : 'PUZZLE #') + edition(round.day), 237, 113, 41, 327, sans, blue, 1)
+  label((round.mode === 'famous' ? 'FAMOUS #' : 'PUZZLE #') + issue(round.day, round.mode), 237, 113, 41, 327, sans, blue, 1)
   label(date.toUpperCase(), 630, 113, 41, 364, sans, ink, 1)
   label('Shortlist', 442, 302, 160, 715, display, ink, -7)
   ctx.fillStyle = gold

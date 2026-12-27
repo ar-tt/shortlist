@@ -29,10 +29,14 @@ export function nameMatcher(roster, vocabulary = []) {
   // These common misspellings were accepted as aliases in the original game.
   // Match them through the typo rule so they don't get *another* two free edits.
   const misspellings = new Set(['buffet', 'warrenbuffet', 'andreesen', 'marcandreesen', 'markandreessen'])
+  // A surname can be unique in an older edition and shared in the expanded
+  // one. Ask for a full name before scoring, regardless of the hidden answer.
+  const surnames = roster.map(({ name }) => key(name.split(' ').at(-1)))
+  const shared = new Set(surnames.filter((name, i) => surnames.indexOf(name) !== i))
   const spellings = roster.flatMap(({ name, aliases }) =>
     [name, ...aliases]
       .map((alias) => ({ name, text: key(alias), single: !alias.includes(' ') }))
-      .filter(({ text }) => !misspellings.has(text)),
+      .filter(({ text }) => !misspellings.has(text) && !shared.has(text)),
   )
   const exact = new Map(spellings.map(({ text, name }) => [text, name]))
   const given = new Set(roster.map(({ name }) => key(name.split(' ')[0])))
@@ -47,6 +51,7 @@ export function nameMatcher(roster, vocabulary = []) {
       throw new RangeError('Enter a name using letters and name punctuation.')
     const display = input.trim().replace(/\p{Zs}+/gu, ' ')
     const query = key(display)
+    if (shared.has(query)) throw new RangeError('More than one person has this surname. Enter a full name.')
     let name = exact.get(query)
 
     // Compare with the entire roster, independent of today's identity. An exact

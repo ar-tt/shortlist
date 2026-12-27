@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import additional from '../content/finance-next.mjs'
+import famous from '../content/famous.mjs'
 import finance from '../content/finance.mjs'
 import investors from '../content/investors.mjs'
 import { revealWork } from '../content/experience.mjs'
@@ -67,9 +69,9 @@ test('roster comparison detects changes to name, school, title, date precision o
   }
 })
 
-test('existing V8 timelines round-trip without changing school, title or date fields', () => {
+test('all Finance and Famous timelines round-trip without changing school, title or date fields', () => {
   // Exercise field compatibility only. These references are fixtures, not a fresh source audit.
-  for (const person of [...finance, ...investors]) {
+  for (const person of [...finance, ...investors, ...additional, ...famous]) {
     const withSource = ({ revealedOrg, ...row }) => ({
       ...row,
       ...(revealedOrg ? { org: revealedOrg, clueOrg: row.org } : {}),

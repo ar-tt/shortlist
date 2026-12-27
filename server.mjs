@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { archive, play } from './game.mjs'
-import { gameDay, gameLink, edition, nextReset } from './public/rules.mjs'
+import { gameDay, gameLink, edition, issue, nextReset } from './public/rules.mjs'
 import { board, header, markNotices } from './public/view.mjs'
 import { marks } from './public/marks.mjs'
 import portraits from './content/portraits.mjs'
@@ -182,7 +182,7 @@ export async function handleRequest(req, res) {
         const dated = url.searchParams.has('day')
         const canonical = origin + gameLink(mode, dated ? day : undefined)
         const title = famous ? 'Shortlist Famous | Daily celebrity and president quiz' + (dated ? ' for ' + day : '') : dated
-          ? 'Shortlist #' + edition(day) + ' | Finance puzzle for ' + day
+          ? 'Shortlist #' + issue(day, mode) + ' | Finance puzzle for ' + day
           : 'Shortlist | The daily finance résumé game'
         const description = famous ? 'Guess a president, musician, athlete or screen star from five clues. Try the free name hints whenever you get stuck.' : dated
           ? 'Play Shortlist for ' +
@@ -235,7 +235,7 @@ export async function handleRequest(req, res) {
     const page = expired ? missing.replaceAll('Page unavailable', 'Puzzle unavailable')
       .replace('We couldn’t find this page.', 'This puzzle is outside the archive.') : missing
     const recovery = famous ? page.replaceAll('/play#', '/famous#')
-      .replace('last 14 editions', 'last 7 Famous puzzles')
+      .replace('last 30 editions', 'last 30 Famous puzzles')
       .replace('executive or play a recent finance puzzle', 'famous person or play a recent puzzle') : page
     return send(404, recovery.replaceAll('%ORIGIN%', origin).replace('%FOOTER%', footer()))
   } catch (error) {
