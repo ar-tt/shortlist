@@ -251,3 +251,22 @@ dialog[data-kind=ticket]{width:min(605px,94vw)}
   .game .last .ts-button:hover,.game .last .finalists label:hover{transform:none}
   .game .last .finalists label:hover:not(:has(:checked)){background-color:#fffdf7;border-color:#b7b5a9}
 }
+
+/* Make the commitment explicit, and keep the sheet still as names change. */
+#guess.last .actions{grid-template-columns:minmax(0,1fr)}
+#guess.last button[type=submit]{height:42px;min-width:0;padding-inline:5px;font-size:clamp(14px,4vw,16px);white-space:nowrap}
+#guess.last .ts-button:disabled{cursor:default;color:#47566a;background:#e6e7e4;box-shadow:none;border-color:#c8cec9;transform:none}
+.more-links,.preview-ticket{display:none}
+.ticket-button>span{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+@media(max-width:660px){
+  .profile .more-links{display:inline-flex;align-items:center;gap:5px;margin:3px var(--pad) 0;color:var(--blue);font-size:14px;font-weight:620;min-height:44px}
+  .more-links[aria-expanded=true] svg{transform:rotate(180deg)}
+  .more-links[aria-expanded=false] ~ :is(.profile-actions,.lookup,#copy){display:none!important}
+  .game .result .result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:6px 10px;margin-top:8px}
+  .result .result-actions .ticket-button{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:0;padding:0;background:var(--blue);color:white;overflow:hidden;border:0;box-shadow:0 3px 0 #102b51}
+  .ticket-button .preview-ticket.printed{display:block;width:100%;height:auto;background:#fff9eb}
+  .ticket-button>span{min-height:44px}
+  .result:has(.printed) .round-strip,.result>p{display:none}
+  .result .result-actions :is(.ts-button,.link){display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.2;color:var(--blue);background:transparent;box-shadow:none;border:none;min-height:44px;padding:4px 0}
+  .result .result-actions :is(.ts-button,.link):hover{text-decoration:underline}
+}

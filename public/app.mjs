@@ -69,6 +69,13 @@ function updateTimer() {
 
 function display() {
   main.innerHTML = board(round, today, stats(records, today).streak, practice)
+  if(round.done && matchMedia('(max-width:660px)').matches) {
+    const ticket = main.querySelector('.preview-ticket')
+    const finished = round
+    import('./ticket.mjs').then(m=>m.drawTicket(ticket,finished)).then(()=>{
+      ticket.classList.add('printed')
+    }).catch(()=>ticket.hidden=true)
+  }
   updateShortcut()
   updateTimer()
 }
@@ -105,7 +112,7 @@ async function submit(moves, restoring = false) {
   }
   busy = true
   const keyboard = restoring ? false : document.activeElement?.matches(':focus-visible')
-  const buttons = main.querySelectorAll('#guess button')
+  const buttons = main.querySelectorAll('#guess button:enabled, #guess input[type=radio]:enabled')
   buttons.forEach(button => button.disabled = true)
   main.setAttribute('aria-busy', 'true')
   try {
@@ -192,6 +199,8 @@ main.addEventListener('input', (e) => {
     pick.textContent = e.target.value
     if(animate()) gsap.fromTo(pick,{opacity:0,y:6,rotate:-3},{opacity:1,y:0,rotate:-1,duration:.32,ease:'back.out(1.6)',overwrite:true})
     const confirm = $('#guess button[type=submit]')
+    confirm.disabled = false
+    confirm.querySelector('.guess-text').textContent = 'Confirm ' + e.target.value
     if(matchMedia('(max-width:660px)').matches && confirm.getBoundingClientRect().bottom > innerHeight-10)
       confirm.scrollIntoView({block:'nearest',behavior:reduce.matches?'instant':'smooth'})
   }
@@ -292,6 +301,10 @@ document.addEventListener('click', (e) => {
   }
   const btn = target.closest('button')
   if (!btn) return
+  if (btn.matches('.more-links')) {
+    btn.setAttribute('aria-expanded', String(btn.getAttribute('aria-expanded')!=='true'))
+    return
+  }
   if (btn.dataset.modal) return showModal(btn.dataset.modal)
   if(btn.hasAttribute('data-leaf')){
     const index=Number(btn.dataset.leaf)
@@ -332,7 +345,7 @@ updateTimer()
 if (!practice && records[day]?.moves.length) await submit(records[day].moves, true)
 else if (!practice && day === today && stats(records, today).streak) display()
 // Before these handlers exist, a native GET submission would discard the archive date.
-main.querySelectorAll('#guess button, #guess #name').forEach(control => control.disabled = false)
+main.querySelectorAll('#guess:not(.last) button, #guess #name').forEach(control => control.disabled = false)
 
 // The cover and avatar stay in place when returning from an expired link.
 if (location.hash === '#daily') {
@@ -355,7 +368,8 @@ if(arrival && animate() && !records[day]) {
   const overlay=cover.cloneNode()
   overlay.className='arrival'
   document.body.append(overlay)
-  gsap.fromTo(overlay,{x:0,y:0,width:innerWidth,height:innerHeight},
+  const initialCrop=innerWidth<=660 ? {x:bounds.left,y:bounds.top+22,width:bounds.width,height:bounds.width*.36} : {x:0,y:0,width:innerWidth,height:innerHeight}
+  gsap.fromTo(overlay,initialCrop,
     {x:bounds.left,y:bounds.top,width:bounds.width,height:bounds.height,duration:.44,ease:'power3.out',onComplete:()=>overlay.remove()})
 }
 if(['#archive','#stats'].includes(location.hash)){

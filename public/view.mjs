@@ -19,8 +19,8 @@ const escapeText = (str) =>
 function copyName() {
   return `<button class="secondary" data-copy-name>${icon('copy', 16)}<span>Copy name</span></button>`
 }
-function lookup() {
-  return `<div class="lookup">
+function lookup(inProfile = false) {
+  return `<div class="lookup"${inProfile ? ' id="search-links"' : ''}>
     <input hidden readonly data-name-field aria-label="Copy the executive’s name">
     <a class="destination" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">Open LinkedIn® homepage ${icon('ext', 15)}</a>
   </div>`
@@ -106,8 +106,8 @@ function profileHeader(round) {
     </div>
     <div class="affiliations">${affiliations}</div>
   </div>
-  ${done ? `<div class="profile-actions"><button class="ts-button" id="share">${icon('share',17)}<span>Copy result</span></button>${copyName()}</div>` : ''}
-  ${done ? lookup() + '<textarea id="copy" aria-label="Copy this result" rows="3" readonly hidden></textarea>' : ''}
+  ${done ? `<button class="more-links" aria-expanded="false" aria-controls="copy-options search-links copy">Copy or look up ${icon('down',16)}</button><div class="profile-actions" id="copy-options"><button class="ts-button" id="share">${icon('share',17)}<span>Copy result</span></button>${copyName()}</div>` : ''}
+  ${done ? lookup(true) + '<textarea id="copy" aria-label="Copy this result" rows="3" readonly hidden></textarea>' : ''}
  </section>`
 }
 
@@ -199,7 +199,7 @@ function controls(round, ready) {
      <input id="name" placeholder="Full name or surname" aria-describedby="guess-hint error" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="go" ${ready ? '' : 'disabled'}>
     </div>`
     }
-    <button type="submit" class="ts-button" ${ready ? '' : 'disabled'}><span class="guess-text">${final ? 'Confirm guess' : 'Guess'}</span></button>
+    <button type="submit" class="ts-button" ${ready && !final ? '' : 'disabled'}><span class="guess-text">${final ? 'Choose a name first' : 'Guess'}</span></button>
    </div>
    <button type="button" id="pass" class="skip-clue" ${ready ? '' : 'disabled'}>${final ? 'Give up' : 'Skip clue · −' + COST + ' pts ' + icon('next',16)}</button>
    <p id="error" class="warning" role="alert" hidden></p>
@@ -252,7 +252,7 @@ function result(round, today) {
     <h2 class="verdict">${won ? `Solved in ${moves.length} clue${moves.length === 1 ? '' : 's'}!` : 'Better luck next time'}</h2>
     <p>${round.answer.name} · ${round.answer.role}</p><button type="button" class="link reopen-fact" data-modal="fact">Read the fun fact ${icon('right', 16)}</button>
     <div class="result-actions">
-    <button class="ticket-button" data-modal="ticket" aria-haspopup="dialog">${icon('share',17)} Get my scorecard</button>
+    <button class="ticket-button" data-modal="ticket" aria-haspopup="dialog"><canvas class="preview-ticket" width="1200" height="780" aria-hidden="true"></canvas><span>${icon('share',17)} Get my scorecard</span></button>
     ${today === round.day ? '<button class="ts-button" data-modal="archive">Play another puzzle</button>' : '<a class="ts-button" href="/play">Play today’s puzzle</a>'}
     <a class="link" href="/?day=${round.day}&amp;practice=1">Replay for practice</a></div>
    </div>`

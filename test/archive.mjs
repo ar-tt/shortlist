@@ -243,6 +243,7 @@ try {
     assert.ok(await page.locator('dialog').evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
     assert.equal(await page.locator('.sources,.credits').count(), 0)
     await page.locator('.fact-actions [data-close]').tap()
+    await page.locator('.more-links').tap()
     await checkActions(page.locator('.profile'))
     assert.equal(await page.locator('.job').count(), profile.experience.flatMap((g) => g.roles).length)
     await page.waitForFunction(() =>

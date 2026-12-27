@@ -23,6 +23,7 @@ try {
         .filter({ hasText: 'Clue ' + clue + ' of 5' })
         .waitFor()
     }
+    assert.ok(await page.locator('#guess button[type=submit]').isDisabled())
     for (const [width, height] of [
       [390, 844],
       [320, 640],
@@ -37,14 +38,18 @@ try {
       for (const index of [0, 1, 2]) {
         const control = page.locator('.finalists label').nth(index)
         await control.tap()
+        assert.ok(await button.isEnabled())
+        assert.equal(await button.innerText(), 'Confirm ' + await control.locator('span').innerText())
         const outcome = await page.evaluate(() => {
-          const btn = document.querySelector('#guess button[type=submit]').getBoundingClientRect()
+          const submit = document.querySelector('#guess button[type=submit]')
+          const btn = submit.getBoundingClientRect()
           const name = document.querySelector('#who')
           return {
             visible: btn.bottom <= innerHeight + 0.5 && btn.top >= 0,
             bottom: btn.bottom + scrollY,
             overflow:
-              name.scrollWidth > name.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth,
+              name.scrollWidth > name.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth ||
+              submit.scrollWidth > submit.clientWidth + 1,
           }
         })
         assert.equal(outcome.overflow, false, day + ' name overflow at ' + width)
