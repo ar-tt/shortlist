@@ -204,10 +204,7 @@ main.missing{margin:0 auto;padding:0;min-height:0}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 
-/* Slot a chosen name into the redaction before committing the answer. */
-#who:has(.picked:not(:empty)) .hidden-name{display:none}
-.picked:not(:empty){display:inline-block;position:relative;transform:rotate(-1deg);line-height:1.2;color:#194685;background:linear-gradient(174deg,transparent 0 60%,#ffe29388 61% 91%,transparent 93%)}
-.picked:not(:empty):before{display:block;content:'Your pick';font:700 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+/* Keep the proposed name with the choices, separate from the real portrait. */
 .finalists label{position:relative;isolation:isolate;font:580 19px/1.25 var(--print);letter-spacing:-.02em;background:linear-gradient(#fffdf7db,#fffdf7db),url(/assets/print.webp);padding:0 12px 0 0;gap:13px;min-height:48px;overflow:hidden;border-color:#b7b5a9;box-shadow:0 2px 0 #c7c3b755;transition:transform .18s var(--settle),box-shadow .16s}
 .finalists label b{display:grid;place-items:center;width:43px;align-self:stretch;flex:none;font:700 15px/1 var(--mono);border-right:1px dashed #bfb7a8;letter-spacing:.04em;color:#4b607c;background:#f4eedf}
 .finalists label span{flex:1;padding-block:4px}
@@ -231,20 +228,14 @@ dialog[data-kind=ticket]{width:min(605px,94vw)}
 [data-kind=archive] .dialog-body{padding-bottom:0}
 [data-kind=archive] .oldest{flex-shrink:0;background:#faf5e8}
 @media(max-width:660px){
-  .profile.final:has(.picked) .banner{width:100%;height:clamp(62px,20cqw,108px)}
-  .profile.final:has(.picked) .avatar{top:calc(clamp(62px,20cqw,108px) - 16px)}
-  .profile.final:has(.picked) #who{display:flex;align-items:center;min-height:31px;font-size:clamp(19px,6.15vw,25px)}
-  #who .picked:not(:empty){display:inline-flex;gap:10px;align-items:center;line-height:1.1}
-  #who .picked:not(:empty):before{order:2;font-size:10px;letter-spacing:.045em;white-space:nowrap;color:var(--blue);background:#ebf1fd;border-radius:4px;padding:5px 6px}
+  .profile.final:has(.hidden-name) .banner{width:100%;height:clamp(62px,20cqw,108px)}
+  .profile.final:has(.hidden-name) .avatar{top:calc(clamp(62px,20cqw,108px) - 16px)}
+  .profile.final:has(.hidden-name) #who{display:flex;align-items:center;min-height:31px;font-size:clamp(19px,6.15vw,25px)}
   .game:has(.last) .leaf p{font-size:17px;line-height:1.22}
   .game:has(.last) #guess{padding-top:10px;margin-top:12px}
   .game .last .finalists{gap:7px;margin-bottom:10px}
   .game .last button[type=submit]{scroll-margin-bottom:14px}
   .game .last .skip-clue{margin-bottom:0}
-}
-@media(max-width:355px){
-  #who .picked:not(:empty){gap:5px}
-  #who .picked:not(:empty):before{font-size:9px;padding:4px}
 }
 @media(max-width:480px){[data-kind=ticket] .dialog-body{padding:12px}}
 @media(hover:none) and (pointer:coarse){
@@ -318,4 +309,39 @@ dialog[data-kind=ticket]{width:min(605px,94vw)}
 .landings a:hover b{text-decoration:underline}
 @media(prefers-reduced-motion:reduce){.route-boat{transition:none}}
 @media(max-width:899px){.crossing{order:2}}
-@media(max-width:660px){header+main:has(.profile .cover){animation:none}}
+
+/* Each unlocked clue is a stop. Move through the evidence without spending a guess. */
+.last legend{display:flex;align-items:center;min-height:24px;line-height:1.2}
+.last legend:has(.picked:not(:empty))>span:first-child{display:none}
+.picked:not(:empty){display:inline-flex;gap:8px;align-items:center;font:640 16px/1.2 var(--print);color:var(--ink);background:linear-gradient(176deg,transparent 0 69%,#ffe69b 70% 94%,transparent 95%)}
+.picked:not(:empty):before{content:'Your pick';font:700 11px/1.15 var(--mono);letter-spacing:.035em;text-transform:uppercase;color:var(--blue)}
+@media(max-width:355px){.picked:not(:empty){font-size:14px;gap:5px}.picked:not(:empty):before{font-size:10px}}
+.punches{position:relative;gap:10px;isolation:isolate;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;padding-top:17px}
+.punches:before{content:'';position:absolute;left:7%;right:7%;bottom:16px;z-index:-1;border-bottom:1px dashed #6480a6}
+.punches button:disabled{background:#fffdf6}
+.clue-boat{position:absolute;top:0;left:8%;width:44px;height:auto;translate:-50% 0;pointer-events:none;transition:left .34s var(--settle)}
+.punches:has([data-leaf="1"][aria-pressed=true]) .clue-boat{left:29%}
+.punches:has([data-leaf="2"][aria-pressed=true]) .clue-boat{left:50%}
+.punches:has([data-leaf="3"][aria-pressed=true]) .clue-boat{left:71%}
+.punches:has([data-leaf="4"][aria-pressed=true]) .clue-boat{left:92%}
+.path-head{margin-top:8px}
+.path-head>span{white-space:nowrap;align-self:flex-end;margin-bottom:9px}
+.journey{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:6px;font-weight:640;font-size:14px;background:#ffefc5;color:var(--ink);margin:0 0 10px}
+.journey img{width:48px;height:auto;transition:transform .33s var(--settle)}
+.journey:hover{background:#ffe097;text-decoration:none}
+.journey:hover img{transform:translateX(4px) rotate(-5deg)}
+.result .reopen-fact{margin-bottom:6px;min-height:32px}
+@media(min-width:900px) and (max-width:1100px),(max-width:380px){
+  .punches{gap:5px}
+  .punches button{width:29px;height:29px}
+  .path-head>span{font-size:11px;letter-spacing:.018em;margin-bottom:7px}
+  .punches:before{bottom:14px}
+  .clue-boat{width:39px}
+}
+@media(prefers-reduced-motion:reduce){.clue-boat,.journey img{transition:none}}
+@media(min-width:661px){
+  .profile .more-links{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:640;margin:5px var(--pad) 0;color:var(--blue);min-height:36px}
+  .more-links[aria-expanded=true] svg{transform:rotate(180deg)}
+  .more-links[aria-expanded=false] ~ :is(.profile-actions,.lookup,#copy){display:none!important}
+  .profile-tools button:hover,.profile .more-links:hover{transform:translateY(-2px);text-decoration:underline}
+}

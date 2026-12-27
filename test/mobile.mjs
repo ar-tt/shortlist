@@ -43,7 +43,7 @@ try {
         const outcome = await page.evaluate(() => {
           const submit = document.querySelector('#guess button[type=submit]')
           const btn = submit.getBoundingClientRect()
-          const name = document.querySelector('#who')
+          const name = document.querySelector('.last legend')
           return {
             visible: btn.bottom <= innerHeight + 0.5 && btn.top >= 0,
             bottom: btn.bottom + scrollY,

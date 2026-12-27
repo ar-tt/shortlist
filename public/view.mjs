@@ -99,7 +99,7 @@ function profileHeader(round) {
   </div>
   <div class="identity">
     <div class="intro">
-      <h1 tabindex="-1" id="who">${done ? answer.name : final ? '<span class="sr">Name hidden</span><span class="hidden-name" aria-hidden="true"></span><span class="picked" aria-live="polite"></span>' : 'Mystery executive'}</h1>
+      <h1 tabindex="-1" id="who">${done ? answer.name : final ? '<span class="sr">Name hidden</span><span class="hidden-name" aria-hidden="true"></span>' : 'Mystery executive'}</h1>
       ${p.headline || p.industry ? `<p class="headline">${p.headline || p.industry}</p>` : ''}
       <p class="geo">${p.earlyCareerPlace ? 'Early career in ' + p.earlyCareerPlace : 'The first clue is in the education history.'}</p>
       ${counts}
@@ -188,7 +188,7 @@ function highlights(round) {
   if (steps.length !== STAGES || steps.some(s => !s.year)) return ''
   steps.sort((a, b) => Number(a.year) - Number(b.year))
   return `<section class="sheet crossing" aria-labelledby="highlights">
-    <h2 id="highlights">Career highlights</h2>
+    <h2 id="highlights" tabindex="-1">Career highlights</h2>
     <p>Tap a year or drag the ferry.</p>
     <div class="route" role="group" aria-label="Career highlights by year">
       <img class="route-boat" src="/assets/ferry.svg" width="160" height="56" alt="" draggable="false">
@@ -214,7 +214,7 @@ function controls(round, ready) {
   return `<form id="guess" autocomplete="off" class="${final ? 'last' : ''}">
    ${
      final
-       ? `<fieldset><legend>Final shortlist</legend>
+       ? `<fieldset><legend><span>Final shortlist</span><span class="picked" aria-live="polite"></span></legend>
     <div class="finalists">${round.choices.map((name,i) => `<label><input type="radio" name="finalist" value="${escapeText(name)}" required><b aria-hidden="true">${'ABC'[i]}</b><span>${escapeText(name)}</span>${icon('check',18)}</label>`).join('')}</div>
    </fieldset>`
        : '<label for="name">Your guess</label>'
@@ -243,7 +243,7 @@ function clueFile(round) {
   if(n===STAGES)notes.push('Which name belongs on this profile? Try a name, then confirm your pick.')
   return `<section class="file" aria-label="Unlocked clues">
     <div class="path-head"><span>Clue ${n} of ${STAGES}</span>
-      <div class="punches">${labels.map((title,i)=>`<button type="button" data-leaf="${i}" aria-label="${i+1}. ${i<n?title:'Locked'}" aria-pressed="${n===i+1}" ${i>=n?'disabled':''}>${i<n?i+1:icon('lock',14)}</button>`).join('')}</div>
+      <div class="punches" role="group" aria-label="Review unlocked clues"><img class="clue-boat" src="/assets/ferry.svg" alt="" width="160" height="56" draggable="false">${labels.map((title,i)=>`<button type="button" data-leaf="${i}" aria-label="${i+1}. ${i<n?title:'Locked'}" aria-pressed="${n===i+1}" ${i>=n?'disabled':''}>${i<n?i+1:icon('lock',14)}</button>`).join('')}</div>
     </div>
     <div class="leaves" aria-live="polite">${notes.map((text,i)=>`<div class="leaf" ${i===n-1?'':'hidden'}>
       <div class="kicker">${icon(i===0?'cap':i===4?'search':'job',18)} ${labels[i]}</div>
@@ -279,6 +279,7 @@ function result(round, today) {
     ${scoreStrip(round)}
     <h2 class="verdict">${won ? `Solved in ${moves.length} clue${moves.length === 1 ? '' : 's'}!` : 'Better luck next time'}</h2>
     <p>${round.answer.name} · ${round.answer.role}</p><button type="button" class="link reopen-fact" data-modal="fact">Read the fun fact ${icon('right', 16)}</button>
+    <a class="journey" href="#highlights"><img src="/assets/ferry.svg" alt="" width="160" height="56">Explore career highlights ${icon('down',16)}</a>
     <div class="result-actions">
     <button class="ticket-button" data-modal="ticket" aria-haspopup="dialog"><canvas class="preview-ticket" width="1200" height="780" aria-hidden="true"></canvas><span>${icon('share',17)} Get my scorecard</span></button>
     ${today === round.day ? '<button class="ts-button" data-modal="archive">Play another puzzle</button>' : '<a class="ts-button" href="/play">Play today’s puzzle</a>'}
@@ -292,7 +293,7 @@ export function board(round, today, streak, practice = false, ready = true) {
   return `<div class="layout">
   <article class="feed">
     ${profileHeader(round)}
-    ${round.profile.about ? `<section class="sheet resume about"><h2>About</h2><p>${round.profile.about}</p></section>` : ''}
+    ${round.profile.about ? `<section class="sheet resume about"><h2>About</h2><p>${done ? round.profile.about.replace('this executive', round.answer.name) : round.profile.about}</p></section>` : ''}
     ${done ? highlights(round) : ''}
     ${pathway(round)}
     ${n > 1 ? `<a class="sheet return-puzzle" href="#${done ? 'who' : n === STAGES ? 'guess' : 'name'}"><span aria-hidden="true">↑</span> ${done ? 'Back to profile' : n === STAGES ? 'Back to the three choices' : 'Back to your guess'}</a>` : ''}

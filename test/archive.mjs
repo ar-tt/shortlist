@@ -293,6 +293,7 @@ try {
   firstExpired.setUTCDate(firstExpired.getUTCDate() - 1)
   const response = await page.goto(root + '/?day=' + firstExpired.toISOString().slice(0, 10))
   assert.equal(response.status(), 404)
+  assert.match(await page.locator('.missing p').innerText(), /outside the archive/)
   await page.locator('.ts-button').tap()
   await page.locator('.verdict').waitFor()
   assert.deepEqual(errors, [])

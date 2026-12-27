@@ -96,6 +96,8 @@ function playReveal() {
   if(round.done) return
   gsap.from('.leaf:not([hidden])',{x:26,rotation:1.5,opacity:0,duration:.37,ease:'power3.out',clearProps:'transform,opacity'})
   gsap.from('.newest',{x:-8,opacity:.25,duration:.45,clearProps:'transform,opacity',ease:'power3.out'})
+  const boat=$('.clue-boat')
+  gsap.from(boat,{x:-boat.parentElement.clientWidth/5,rotation:-7,duration:.48,ease:'power2.out',clearProps:'transform'})
   gsap.from('.punches [aria-pressed=true]',{scale:.65,duration:.27,clearProps:'transform',ease:'back.out(1.5)'})
 }
 function warning(text) {
@@ -195,7 +197,6 @@ main.addEventListener('input', (e) => {
   if (e.target.id === 'name') warning('')
   if (e.target.name === 'finalist') {
     const pick = $('.picked')
-    $('.hidden-name').hidden = true
     pick.textContent = e.target.value
     if(animate()) gsap.fromTo(pick,{opacity:0,y:6,rotate:-3},{opacity:1,y:0,rotate:-1,duration:.32,ease:'back.out(1.6)',overwrite:true})
     const confirm = $('#guess button[type=submit]')
@@ -297,14 +298,19 @@ function showStop(route, index) {
 
 // Scrub horizontally while leaving vertical page scrolling native.
 main.addEventListener('pointerdown', e => {
-  const route = e.target.closest('.route')
+  const route = e.target.closest('.route, .punches')
   if (!route || !e.isPrimary || e.button !== 0) return
   const {left, width} = route.getBoundingClientRect()
-  const stops = route.querySelectorAll('[data-stop]').length
+  const clues = route.matches('.punches')
+  const buttons = route.querySelectorAll('button')
+  const stops = buttons.length
   const move = event => {
     if (event.pointerId !== e.pointerId) return
     const fraction = Math.min(.999, Math.max(0, (event.clientX - left) / width))
-    showStop(route, Math.floor(fraction * stops))
+    const i = Math.floor(fraction * stops)
+    if (clues) {
+      if (buttons[i].getAttribute('aria-pressed') !== 'true') buttons[i].click()
+    } else showStop(route,i)
   }
   route.setPointerCapture(e.pointerId)
   route.addEventListener('pointermove',move)
@@ -312,8 +318,8 @@ main.addEventListener('pointerdown', e => {
   move(e)
 })
 main.addEventListener('keydown', e => {
-  if (!e.target.matches('[data-stop]')) return
-  const stops = [...e.target.parentElement.querySelectorAll('[data-stop]')]
+  if (!e.target.matches('[data-stop],[data-leaf]')) return
+  const stops = [...e.target.parentElement.querySelectorAll('button:enabled')]
   const i = stops.indexOf(e.target)
   const index = {ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:stops.length-1}[e.key]
   if (index == null) return

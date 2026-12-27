@@ -212,7 +212,12 @@ export async function handleRequest(req, res) {
       }
     }
     const missing = await readFile(new URL('404.html', base), 'utf8')
-    return send(404, missing.replaceAll('%ORIGIN%', origin))
+    const date = url.searchParams.get('day')
+    const expired = (home || path === '/play') && /^\d{4}-\d{2}-\d{2}$/.test(date)
+      && new Date(date).toJSON()?.slice(0,10) === date && date < archive(today).at(-1)
+    const page = expired ? missing.replaceAll('Page unavailable', 'Puzzle unavailable')
+      .replace('We couldn’t find this page.', 'This puzzle is outside the archive.') : missing
+    return send(404, page.replaceAll('%ORIGIN%', origin))
   } catch (error) {
     if (error instanceof SyntaxError || error instanceof RangeError)
       return send(400, 'Invalid round.', 'text/plain')
