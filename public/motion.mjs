@@ -20,8 +20,15 @@ export function handoff(link, focus, start) {
     gsap.set(stage,{left,top,width,height,rotation:-4,opacity:0,scale:.58})
     const reveal = Math.max(innerWidth/width,innerHeight/height)*1.12
     const phone=innerWidth<=660
+    if (phone) {
+      const seal = document.createElement('img')
+      seal.src = '/assets/mystery.svg'
+      seal.className = 'handoff-seal'
+      seal.alt = ''
+      stage.append(seal)
+    }
     const destination=phone
-      ? {x:11-left,y:89-top,width:innerWidth-22,height:(innerWidth-22)*.36,rotation:0,scale:1}
+      ? {x:11-left,y:79-top,width:innerWidth-22,height:(innerWidth-22)*.30,rotation:0,scale:1}
       : {x:innerWidth*.5-left-width*.5,y:innerHeight*.5-top-height*.5,rotation:0,scale:reveal}
     const depart=()=>{
       try{ sessionStorage.setItem('shortlist:arrival',Date.now()) }catch{}

@@ -280,6 +280,48 @@ async function copy(btn) {
     live(nameOnly ? 'Copy the selected name.' : 'Copy the selected result.')
   }
 }
+function showStop(route, index) {
+  const stops = [...route.querySelectorAll('[data-stop]')]
+  const active = stops[index]
+  if (!active || active.getAttribute('aria-pressed') === 'true') return
+  stops.forEach((stop, i) => stop.setAttribute('aria-pressed', String(i === index)))
+  const entries = route.nextElementSibling.children
+  for (const entry of entries) entry.hidden = entry !== entries[index]
+  const boat = route.querySelector('.route-boat')
+  boat.style.left = (index + .5) * 100 / stops.length + '%'
+  if (animate()) {
+    gsap.fromTo(boat,{rotation:-4},{rotation:0,duration:.52,ease:'elastic.out(1,.42)',overwrite:true})
+    gsap.fromTo(entries[index],{opacity:.45,y:5},{opacity:1,y:0,duration:.21,clearProps:'transform,opacity',overwrite:true})
+  }
+}
+
+// Scrub horizontally while leaving vertical page scrolling native.
+main.addEventListener('pointerdown', e => {
+  const route = e.target.closest('.route')
+  if (!route || !e.isPrimary || e.button !== 0) return
+  const {left, width} = route.getBoundingClientRect()
+  const stops = route.querySelectorAll('[data-stop]').length
+  const move = event => {
+    if (event.pointerId !== e.pointerId) return
+    const fraction = Math.min(.999, Math.max(0, (event.clientX - left) / width))
+    showStop(route, Math.floor(fraction * stops))
+  }
+  route.setPointerCapture(e.pointerId)
+  route.addEventListener('pointermove',move)
+  route.addEventListener('lostpointercapture',()=>route.removeEventListener('pointermove',move),{once:true})
+  move(e)
+})
+main.addEventListener('keydown', e => {
+  if (!e.target.matches('[data-stop]')) return
+  const stops = [...e.target.parentElement.querySelectorAll('[data-stop]')]
+  const i = stops.indexOf(e.target)
+  const index = {ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:stops.length-1}[e.key]
+  if (index == null) return
+  e.preventDefault()
+  stops[index]?.focus()
+  stops[index]?.click()
+})
+
 document.addEventListener('click', (e) => {
   const target = e.target
   if (target === modal) {
@@ -301,6 +343,7 @@ document.addEventListener('click', (e) => {
   }
   const btn = target.closest('button')
   if (!btn) return
+  if (btn.matches('[data-stop]')) return showStop(btn.closest('.route'),Number(btn.dataset.stop))
   if (btn.matches('.more-links')) {
     btn.setAttribute('aria-expanded', String(btn.getAttribute('aria-expanded')!=='true'))
     return
@@ -365,12 +408,17 @@ if (location.hash === '#daily') {
 if(arrival && animate() && !records[day]) {
   const cover=$('.profile .cover')
   const bounds=cover.getBoundingClientRect()
-  const overlay=cover.cloneNode()
-  overlay.className='arrival'
-  document.body.append(overlay)
-  const initialCrop=innerWidth<=660 ? {x:bounds.left,y:bounds.top+22,width:bounds.width,height:bounds.width*.36} : {x:0,y:0,width:innerWidth,height:innerHeight}
-  gsap.fromTo(overlay,initialCrop,
-    {x:bounds.left,y:bounds.top,width:bounds.width,height:bounds.height,duration:.44,ease:'power3.out',onComplete:()=>overlay.remove()})
+  const phone = innerWidth<=660
+  if (phone) {
+    // Keep the silhouette in front as the skyline settles into its frame.
+    gsap.from(cover,{scale:1.10,duration:.42,ease:'power3.out',clearProps:'transform'})
+  } else {
+    const overlay=cover.cloneNode()
+    overlay.className='arrival'
+    document.body.append(overlay)
+    gsap.fromTo(overlay,{x:0,y:0,width:innerWidth,height:innerHeight},
+      {x:bounds.left,y:bounds.top,width:bounds.width,height:bounds.height,duration:.44,ease:'power3.out',onComplete:()=>overlay.remove()})
+  }
 }
 if(['#archive','#stats'].includes(location.hash)){
   const kind=location.hash.slice(1)

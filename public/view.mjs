@@ -57,7 +57,7 @@ export function header(daily = true) {
   const nav = [
     ['archive', 'Archive'],
     ['stats', 'My stats'],
-    ['help', 'How to play'],
+    ['help', 'Rules'],
   ]
   return `<header><div class="mast">
    <a href="/" class="brand" aria-label="Shortlist home"><img src="/assets/mark.svg" alt="" width="34" height="34"><span>Shortlist</span></a><span class="tagline">Daily career puzzle</span>
@@ -175,6 +175,34 @@ function markNotices(experience) {
   return notices.join(' ')
 }
 
+// A career can start before graduate school. Order the stops by year and keep
+// each original anchor, including the earliest school on the résumé.
+function highlights(round) {
+  const schools = schoolsFor(round)
+  const start = schools.length - 1
+  const steps = [schools[start], ...round.clues.slice(1)].map((entry, i) => {
+    const year = i ? entry.period.match(/\b(?:19|20)\d\d\b/)?.[0] : entry.year
+    const estimated = entry.period?.includes('Estimated')
+    return { ...entry, year, estimated, target: i ? 'step-' + i : schoolAnchor(start), school: !i }
+  })
+  if (steps.length !== STAGES || steps.some(s => !s.year)) return ''
+  steps.sort((a, b) => Number(a.year) - Number(b.year))
+  return `<section class="sheet crossing" aria-labelledby="highlights">
+    <h2 id="highlights">Career highlights</h2>
+    <p>Tap a year or drag the ferry.</p>
+    <div class="route" role="group" aria-label="Career highlights by year">
+      <img class="route-boat" src="/assets/ferry.svg" width="160" height="56" alt="" draggable="false">
+      ${steps.map(({ year, org, estimated }, i) =>
+        `<button type="button" data-stop="${i}" aria-pressed="${i === 0}" aria-label="${estimated ? 'Estimated ' : ''}${year}, ${escapeText(org)}">${estimated ? '≈' : ''}${year}</button>`
+      ).join('')}
+    </div>
+    <div class="landings" aria-live="polite">${steps.map(({ target, org, title, school, estimated }, i) =>
+      `<a href="#${target}" ${i > 0 ? 'hidden' : ''}><strong>${escapeText(org)}</strong>
+        <span>${escapeText(title)}</span><b>${estimated ? 'Estimated year · ' : ''}See ${school ? 'education' : 'position'} ${icon('right', 16)}</b></a>`
+    ).join('')}</div>
+  </section>`
+}
+
 export function pathway(round) {
   const notices = markNotices(round.profile.experience)
   return `<div class="history">${experience(round)}${education(round)}</div>${
@@ -265,6 +293,7 @@ export function board(round, today, streak, practice = false, ready = true) {
   <article class="feed">
     ${profileHeader(round)}
     ${round.profile.about ? `<section class="sheet resume about"><h2>About</h2><p>${round.profile.about}</p></section>` : ''}
+    ${done ? highlights(round) : ''}
     ${pathway(round)}
     ${n > 1 ? `<a class="sheet return-puzzle" href="#${done ? 'who' : n === STAGES ? 'guess' : 'name'}"><span aria-hidden="true">↑</span> ${done ? 'Back to profile' : n === STAGES ? 'Back to the three choices' : 'Back to your guess'}</a>` : ''}
   </article>

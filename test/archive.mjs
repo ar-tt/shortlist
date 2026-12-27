@@ -243,6 +243,21 @@ try {
     assert.ok(await page.locator('dialog').evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
     assert.equal(await page.locator('.sources,.credits').count(), 0)
     await page.locator('.fact-actions [data-close]').tap()
+    const stops = page.locator('.route [data-stop]')
+    assert.equal(await stops.count(), 5)
+    let previous = 0
+    for (const stop of await stops.all()) {
+      await stop.tap()
+      assert.equal(await stop.getAttribute('aria-pressed'), 'true')
+      const year = Number((await stop.textContent()).replace('≈', ''))
+      assert.ok(year >= previous, day + ' career highlights are chronological')
+      previous = year
+      const link = page.locator('.landings a:not([hidden])')
+      const target = page.locator(await link.getAttribute('href'))
+      assert.ok(await target.isVisible())
+      assert.ok((await target.innerText()).includes(await link.locator('span').textContent()))
+      assert.ok((await target.innerText()).includes(String(year)))
+    }
     await page.locator('.more-links').tap()
     await checkActions(page.locator('.profile'))
     assert.equal(await page.locator('.job').count(), profile.experience.flatMap((g) => g.roles).length)
