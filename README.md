@@ -2,7 +2,7 @@
 
 A daily game about real careers in finance, investing and technology. Start with the executive’s education and try to name the executive in five clues or fewer.
 
-[Play Shortlist](https://shortlist-nine-gray.vercel.app/) · [Open the daily puzzle](https://shortlist-nine-gray.vercel.app/play) · [Read the review](COUNCIL.md)
+[Play Shortlist](https://shortlist-nine-gray.vercel.app/) · [Open the daily puzzle](https://shortlist-nine-gray.vercel.app/play) · [Read the review](COUNCIL.md) · [Profile disclosure, privacy and credits](https://shortlist-nine-gray.vercel.app/legal)
 
 A Three.js card deck opens over an illustrated New York harbor. Flip the cards for the rules, then follow a trail of printed clues through the résumé. Review unlocked clues by tapping the numbers, dragging the ferry or using the arrow keys. Follow the link to the exact position that explains a clue. The game uses independent portraits, 35 reviewed organization marks and original illustrations. The [rights review](LEGAL.md) records unresolved questions about the name, marks and uses of personal identities. This is a playable pilot.
 
@@ -41,6 +41,21 @@ Port 4407 leaves V6 on 4400 available for comparison. The save format and rotati
 Each profile has an education list ordered newest first and four groups of work history ordered from early jobs to later positions. Keep roles at the same employer together and put earlier appointments first in each group. Add a verified PhD or other degree as another school entry with its own year, title and school. Transfer attendance is identified separately. Honorary awards are excluded.
 
 The public biographies, interviews and filings are summarized in [finance sources](content/finance-sources.md) and [investor sources](content/investors-sources.md). Both files contain spoilers. Years refer to events such as graduation, a promotion or a public offering. Role descriptions help identify the person and may be historical. The mystery avatar gives way to a portrait at the final clue. The original skyline stays in place. Shortlist assigns the same illustration to an organization wherever it appears.
+
+### Adding an executive
+
+Use the most complete authorized reference available. Count every school, degree and role before transcription, including internships, returns, board appointments, overlapping roles and promotions. Preserve exact factual wording, month precision, locations and employment types wherever documented. Matching an independently confirmed title or phrase on a LinkedIn profile is fine. Record the basis for any estimate. Do not invent a job to fill a gap.
+
+1. Copy [the fictional example](content/profile-template.json) outside the working tree. Replace its entries with facts from independent records or a supplied reference authorized for this use. Keep permission records and review notes private. If a profile or export is authorized for comparison, check it line by line and resolve differences before import. Avoid using search snippets of service content as independent evidence.
+2. Preserve the facts and use original descriptions, or record the rights for any reused expressive text or media. Keep each confirmed promotion under its employer and each return after a gap separate. Divide the timeline among the four work clues without dropping intermediate roles.
+3. Run `node scripts/check-profile.mjs /path/to/profile.json --preview`. The output excludes the private source and permission fields. Incorporate the timeline into the appropriate roster file and complete the puzzle, editorial notes, credit register and name matching data.
+4. Run `node scripts/check-profile.mjs /path/to/profile.json --compare` to compare the imported timeline with that reviewed reference. Then run the ordinary gameplay and archive checks. The checker validates the transcription and grouping. Editors still need to verify sources and rights.
+
+### Opening and disclosures
+
+Play, Archive and My stats use ordinary links. There is no animation delay before navigation or full-screen overlay afterward. When supported, the landing page requests low-priority prefetches for the generic first clue and its small dependencies. It skips these hints when a browser reports Data Saver or a 2G connection. The first clue may stay in a private browser cache for up to 90 seconds, bounded by the New York reset. Dated pages, practice rounds and move responses use `no-store`.
+
+The shared footer opens [the disclosure](public/legal.html) in a new tab during play, preserving the current guess and practice progress. Specific employer attributions depend on the roles already visible. Portrait credits remain beside the photo.
 
 ## Work histories
 

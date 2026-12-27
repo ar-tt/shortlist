@@ -3,10 +3,11 @@ import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { archive, play } from './game.mjs'
-import { gameDay, edition } from './public/rules.mjs'
-import { board, header } from './public/view.mjs'
+import { gameDay, edition, nextReset } from './public/rules.mjs'
+import { board, header, markNotices } from './public/view.mjs'
 import { marks } from './public/marks.mjs'
 import portraits from './content/portraits.mjs'
+import { footer } from './notices.mjs'
 import { creditPage } from './credit-page.mjs'
 
 const host = process.env.HOST || '127.0.0.1'
@@ -18,6 +19,7 @@ const base = new URL('./public/', import.meta.url)
 const credits = new Map(Object.values(portraits).map((photo) => [photo.file, photo]))
 const markPaths = new Set(Object.values(marks).map((file) => '/assets/marks/' + file))
 const vendor = new Map([
+  ['/assets/three-license.txt', '../node_modules/three/LICENSE'],
   ['/gsap.min.js', '../node_modules/gsap/dist/gsap.min.js'],
   ['/three.module.js', '../node_modules/three/build/three.module.js'],
   ['/three.core.js', '../node_modules/three/build/three.core.js'],
@@ -33,7 +35,7 @@ const modules = [
   '/style.css',
   '/landing.css',
   '/paper.css',
-  '/motion.mjs',
+  '/notices.css',
   '/ticket.mjs',
   '/deck.min.js',
 ]
@@ -117,7 +119,8 @@ export async function handleRequest(req, res) {
   try {
     const url = new URL(req.url, origin)
     const path = url.pathname
-    const today = gameDay()
+    const now = Date.now()
+    const today = gameDay(now)
     if (path === '/round' && req.method === 'POST') {
       const body = await roundBody(req)
       if (body === null) return send(413, 'Too large', 'text/plain')
@@ -138,6 +141,10 @@ export async function handleRequest(req, res) {
         `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin}/</loc></url></urlset>`,
         'application/xml',
       )
+    if (path === '/legal') {
+      const legal = await readFile(new URL('legal.html', base), 'utf8')
+      return send(200, legal.replaceAll('%ORIGIN%', origin).replace('%FOOTER%', footer()))
+    }
     const home = path === '/' || path === '/index.html'
     if (home && !url.searchParams.has('day') && url.searchParams.get('practice') !== '1') {
       const intro = await readFile(new URL('landing.html', base), 'utf8')
@@ -151,6 +158,7 @@ export async function handleRequest(req, res) {
         200,
         intro
           .replaceAll('%ORIGIN%', origin)
+          .replace('%FOOTER%', footer())
           .replaceAll('%DAY%', today)
           .replace('%DATE%', date)
           .replace('%EDITION%', edition(today)),
@@ -160,6 +168,11 @@ export async function handleRequest(req, res) {
       const day = url.searchParams.get('day') || today
       const dates = archive(today)
       if (dates.includes(day)) {
+        // Only the generic first clue can be prefetched. Moves and saved
+        // games never enter this response or a shared CDN cache.
+        const ttl = Math.min(90, Math.floor((nextReset(now) - Date.now()) / 1000) - 3)
+        const cache = path === '/play' && !url.search && ttl > 0
+          ? 'private, max-age=' + ttl + ', must-revalidate' : 'no-store'
         const initial = play(day, [], today)
         const practice = url.searchParams.get('practice') === '1'
         const data = JSON.stringify({ initial, dates, today, practice }).replaceAll('<', '\\u003c')
@@ -182,8 +195,10 @@ export async function handleRequest(req, res) {
             .replaceAll('%TITLE%', title)
             .replaceAll('%DESCRIPTION%', description)
             .replace('%HEADER%', header(!dated || day === today))
+            .replace('%FOOTER%', () => footer({ playing: true, marks: markNotices(initial.profile.experience) }))
             .replace('%BOARD%', () => board(initial, today, 0, practice, false))
             .replace('%DATA%', () => data),
+          'text/html', cache,
         )
       }
     }
@@ -217,7 +232,7 @@ export async function handleRequest(req, res) {
       && new Date(date).toJSON()?.slice(0,10) === date && date < archive(today).at(-1)
     const page = expired ? missing.replaceAll('Page unavailable', 'Puzzle unavailable')
       .replace('We couldn’t find this page.', 'This puzzle is outside the archive.') : missing
-    return send(404, page.replaceAll('%ORIGIN%', origin))
+    return send(404, page.replaceAll('%ORIGIN%', origin).replace('%FOOTER%', footer()))
   } catch (error) {
     if (error instanceof SyntaxError || error instanceof RangeError)
       return send(400, 'Invalid round.', 'text/plain')

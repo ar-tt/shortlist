@@ -1,3 +1,15 @@
+# Shortlist V8 profile disclosure
+
+The [public disclosure](https://shortlist-nine-gray.vercel.app/legal) explains the decisions below. The original V7 review follows as historical context. The free pilot is now hosted. Hosting and disclosure do not establish legal clearance.
+
+* **Factual accuracy.** The [U.S. Copyright Office](https://www.copyright.gov/help/faq/faq-protect.html) distinguishes a fact from its expression. Preserve independently supported titles, degree names, organizations, dates and promotions even when they match a profile exactly. Identical words alone do not decide a copyright question. An original description, photograph, banner or distinctive creative selection can involve separate rights.
+* **Source and access.** The [LinkedIn User Agreement](https://www.linkedin.com/legal/user-agreement) in sections 1 and 8.2 asserts conditions on obtaining and reusing service information, including through third parties. The game relies on independent records and uses no account integration. Review the scope of any permission for a supplied profile, text or image. Public visibility, a disclaimer and noncommercial status do not by themselves establish permission. See [fair use guidance](https://www.copyright.gov/fair-use/).
+* **Presentation.** The game can use ordinary résumé conventions without adopting LinkedIn branding or mirroring a profile. The independent illustrations, omission of network metrics and credentials, homepage link and explanatory notices reflect design and sourcing choices. They are not a statutory list of forbidden details. The company’s [brand guidelines](https://brand.linkedin.com/business-books-and-media-usage) and platform terms are separate from copyright law.
+
+See [the intake workflow](README.md#adding-an-executive) and [source register](LOGOS.md). The earlier name, publicity and permission questions remain open.
+
+---
+
 # Shortlist V7 rights review
 
 Initial review December 23, 2026 · [Logo review and revisions](LOGOS.md) December 24, 2026 · United States, with an Indiana focus

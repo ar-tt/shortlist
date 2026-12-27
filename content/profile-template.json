@@ -1,0 +1,58 @@
+{
+  "_guide": [
+    "Fictional example. Copy outside the repository. Keep private documents and permission records there too.",
+    "First count every school or program and every role in the reference, including transfers, internships, promotions and concurrent appointments. Set expected before transcribing.",
+    "Use independent public sources or a supplied profile authorized for this use. Compare against LinkedIn only when an authorized reference is available. For each supplied source, record its scope and a short permission reference. Keep raw documents separate.",
+    "Keep factual names, institutions, degrees, titles and date precision exactly as documented. Put verified location, employment type and other context in detail. Use original descriptions or record specific reuse rights for third-party wording. Preserve separate appointments even at one employer. Use clueOrg only to hide an answer until reveal.",
+    "Enter schools newest first and work in four batches, earliest first. For a promotion or a return after a gap, set transition so the checker can verify how the game groups it.",
+    "Use YYYY or YYYY-MM. Recheck present as of the source review. If only a season or event is known, use period with its year. For an inferred date include estimated and basis. Resolve conflicting sources before import.",
+    "List each planned portrait, logo or banner with its own permission and credit. Use an empty media list if no new media is planned.",
+    "Run node scripts/check-profile.mjs path/to/file.json. Add --preview to print the timeline for manual import, then --compare to check the matching roster entry. Review every row against the source by hand."
+  ],
+  "id": "mira-example",
+  "name": "Mira Example",
+  "expected": { "schools": 2, "roles": 6 },
+  "sources": {
+    "bio": {
+      "type": "public",
+      "label": "Fictional employer biography",
+      "url": "https://example.org/leadership",
+      "checked": "2026-12-01"
+    },
+    "cv": {
+      "type": "supplied",
+      "label": "Fictional executive's career record, revision 3",
+      "permission": "Sample consent 03 covers career facts for the game",
+      "checked": "2026-12-01"
+    }
+  },
+  "education": [
+    { "org": "Example College", "title": "MBA, Finance", "year": "2011", "period": "2009 – 2011", "sources": ["cv"] },
+    { "org": "Example College", "title": "BA, Economics", "year": "2007", "sources": ["cv", "bio"] }
+  ],
+  "experience": [
+    [
+      { "org": "Example Bank", "title": "Summer Analyst", "period": "Summer 2006", "sources": ["cv"] }
+    ],
+    [
+      { "org": "Paper Harbor", "title": "Analyst", "start": "2011-08", "end": "2013-06", "sources": ["cv"] },
+      { "org": "Paper Harbor", "title": "Senior Analyst", "detail": "Full-time · Boston, Massachusetts", "start": "2013-07", "end": "2015-06", "transition": "promotion", "sources": ["cv"] }
+    ],
+    [
+      { "org": "Paper Harbor", "title": "Director", "start": "2018", "end": "2020", "transition": "return", "sources": ["cv"] },
+      { "org": "Sample Arts Foundation", "title": "Trustee", "start": "2019", "end": "2022", "estimated": true, "basis": "First and last appearances in annual reports, exact term unknown", "sources": ["bio"] }
+    ],
+    [
+      { "org": "Example Partners", "clueOrg": "Private investment firm", "title": "Managing Partner", "start": "2021-02", "end": "present", "sources": ["bio", "cv"] }
+    ]
+  ],
+  "media": [
+    {
+      "file": "example-portrait.webp",
+      "source": "https://example.org/press/portrait",
+      "credit": "Fictional photographer, Executive portrait",
+      "permission": "Sample release 04 covers in-game display and crop",
+      "changes": "Cropped and converted to WebP"
+    }
+  ]
+}

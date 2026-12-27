@@ -137,7 +137,6 @@ main.missing{margin:0 auto;padding:0;min-height:0}
 #main[aria-busy] #guess button[type=submit]{background:#344f78}
 #main[aria-busy] #guess button[type=submit] .guess-text{display:none}
 #main[aria-busy] #guess button[type=submit]:after{content:'•••';letter-spacing:.16em}
-.arrival{position:fixed;left:0;top:0;transform-origin:top left;object-fit:cover;pointer-events:none;z-index:30}
 @media(min-width:900px) and (max-height:795px){aside{position:static}}
 @media(min-width:900px) and (max-width:1100px){.layout{gap:16px}.game{--pad:17px}.profile h1{font-size:30px}.mast,main,footer{width:calc(100% - 40px)}}
 @media(max-width:899px){
@@ -344,4 +343,9 @@ dialog[data-kind=ticket]{width:min(605px,94vw)}
   .more-links[aria-expanded=true] svg{transform:rotate(180deg)}
   .more-links[aria-expanded=false] ~ :is(.profile-actions,.lookup,#copy){display:none!important}
   .profile-tools button:hover,.profile .more-links:hover{transform:translateY(-2px);text-decoration:underline}
+}
+/* Only the picture moves. The first clue and form never wait or fade. */
+@media(prefers-reduced-motion:no-preference){
+  .profile .cover{animation:settle-cover .15s ease-out}
+  @keyframes settle-cover{from{transform:scale(1.015)}}
 }

@@ -1,4 +1,4 @@
-import { board, dialogBody } from './view.mjs'
+import { board, dialogBody, markNotices } from './view.mjs'
 import { icon } from './icons.mjs'
 import { gameDay, nextReset, stats, shareText, STAGES } from './rules.mjs'
 
@@ -6,11 +6,6 @@ const $ = (selector) => document.querySelector(selector)
 const { initial, dates, today, practice } = JSON.parse($('#initial').textContent)
 const { day } = initial
 const main = $('#main')
-const arrival = (()=>{try{
-  const then=Number(sessionStorage.getItem('shortlist:arrival'))
-  sessionStorage.removeItem('shortlist:arrival')
-  return Date.now()-then < 6000
-} catch {return false}})()
 const modal = $('dialog')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const key = 'shortlist:v2'
@@ -69,6 +64,7 @@ function updateTimer() {
 
 function display() {
   main.innerHTML = board(round, today, stats(records, today).streak, practice)
+  $('.mark-notices').innerHTML = markNotices(round.profile.experience)
   if(round.done && matchMedia('(max-width:660px)').matches) {
     const ticket = main.querySelector('.preview-ticket')
     const finished = round
@@ -396,36 +392,7 @@ else if (!practice && day === today && stats(records, today).streak) display()
 // Before these handlers exist, a native GET submission would discard the archive date.
 main.querySelectorAll('#guess:not(.last) button, #guess #name').forEach(control => control.disabled = false)
 
-// The cover and avatar stay in place when returning from an expired link.
-if (location.hash === '#daily') {
-  history.replaceState(null, '', '/play')
-  if (!records[day] && animate()) {
-    gsap.from('.history, #guess', {
-      y: 14,
-      opacity: 0,
-      stagger: 0.05,
-      duration: 0.36,
-      ease: 'power3.out',
-      clearProps: 'all',
-    })
-  }
-}
-
-if(arrival && animate() && !records[day]) {
-  const cover=$('.profile .cover')
-  const bounds=cover.getBoundingClientRect()
-  const phone = innerWidth<=660
-  if (phone) {
-    // Keep the silhouette in front as the skyline settles into its frame.
-    gsap.from(cover,{scale:1.10,duration:.42,ease:'power3.out',clearProps:'transform'})
-  } else {
-    const overlay=cover.cloneNode()
-    overlay.className='arrival'
-    document.body.append(overlay)
-    gsap.fromTo(overlay,{x:0,y:0,width:innerWidth,height:innerHeight},
-      {x:bounds.left,y:bounds.top,width:bounds.width,height:bounds.height,duration:.44,ease:'power3.out',onComplete:()=>overlay.remove()})
-  }
-}
+if (location.hash === '#daily') history.replaceState(null, '', '/play')
 if(['#archive','#stats'].includes(location.hash)){
   const kind=location.hash.slice(1)
   history.replaceState(null,'',location.pathname+location.search)

@@ -157,7 +157,7 @@ function experience({ clues, profile }) {
     <ul>${profile.experience.map(company).join('')}</ul></section>`
 }
 // Only show a proprietor or image credit once the corresponding employer is visible.
-function markNotices(experience) {
+export function markNotices(experience) {
   const files = new Set(experience.map(({ org }) => markFile(org)))
   const notices = []
   if (files.has('citigroup.png'))
@@ -204,10 +204,7 @@ function highlights(round) {
 }
 
 export function pathway(round) {
-  const notices = markNotices(round.profile.experience)
-  return `<div class="history">${experience(round)}${education(round)}</div>${
-    notices ? `<p class="mark-notices">${notices}</p>` : ''
-  }`
+  return `<div class="history">${experience(round)}${education(round)}</div>`
 }
 function controls(round, ready) {
   const final = round.clues.length === STAGES
@@ -338,12 +335,12 @@ export function dialogBody(kind, dates, records, stats, day, round) {
     <a class="ts-button save-ticket" download="Shortlist-${edition(day)}.png" hidden>Save PNG ${icon('down',18)}</a>`
   }
   else if (kind === 'info') {
-    body = `<p>Shortlist builds each career from public biographies, filings and interviews. The December 2026 edition shows selected roles. Titles and appointments may change. No featured person or organization sponsors the game.</p>
+    body = `<p>Shortlist builds each career from public biographies, filings and interviews. This reconstruction may differ from the executive’s LinkedIn® page. Roles may be missing or have changed since our review.</p>
       <p>“Estimated” marks dates inferred from known events. Year-only durations are approximate. Overlapping roles count once toward the time at each organization.</p>
       <p>The location identifies an early workplace. The counts cover only the roles and organizations you’ve uncovered so far.</p>
       <p>Logos help identify schools and employers. Some show a parent organization or a design from another year. All marks belong to their respective owners.</p>
       ${round.profile.photo ? photoNotice(round) : '<p>The last clue adds a portrait and three possible names.</p>'}
-      <p class="fine">Shortlist is independent. LinkedIn® is a registered trademark of LinkedIn Corporation or its affiliates. Neither LinkedIn Corporation nor its affiliates sponsor, endorse or operate this game.</p>`
+      <p class="fine">Read the <a href="/legal" target="_blank" rel="noopener noreferrer">profile disclosure</a> for what we leave out and why.</p>`
   } else if (kind === 'more') {
     body =
       '<div class="menu"><button data-modal="help">How to play</button><button data-modal="archive">Puzzle archive</button><button data-modal="stats">Daily stats</button><button data-modal="info">About this profile</button>' +

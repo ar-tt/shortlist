@@ -1,0 +1,62 @@
+/* Footer shared by the harbor, puzzle, credits and recovery screens. */
+footer.notices {
+  --navy:#102b51;
+  position:relative;
+  width:100%; margin:0; padding:0; border:0;
+  display:block; background:var(--navy); color:#fdf8eb;
+  text-align:left; font:500 13px/1.4 'Instrument Sans',system-ui,sans-serif;
+}
+.notices .notice-row {
+  width:min(1240px,90vw); margin:auto; display:flex; flex-wrap:wrap;
+  align-items:center; justify-content:space-between; gap:0 16px;
+  padding:7px 0 max(7px,env(safe-area-inset-bottom));
+}
+.notices p{margin:0}
+.notices .notice-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 clamp(14px,2vw,30px)}
+.notice-links a{color:#ffda81;display:inline-flex;align-items:center;min-height:36px;text-decoration:none;font-weight:650}
+.notice-links a:hover,.notice-links a:focus-visible{color:white;text-decoration:underline;text-underline-offset:4px}
+.notices a:focus-visible{outline:2px solid #ffda81;outline-offset:2px}
+.notices .game-notes{display:grid;justify-items:center;gap:8px;background:var(--ground);padding:12px 16px 18px;color:var(--ink);text-align:center}
+.notices .mark-notices{max-width:90ch;padding:0}
+.notices .mark-notices:empty{display:none}
+.notices .game-notes a:focus-visible{outline-color:var(--blue)}
+body.recovery:has(.missing){display:flex;flex-direction:column;min-height:100svh;align-items:center;padding:0}
+.recovery main.missing{width:min(720px,90vw);margin:auto;padding:42px 0}
+@media(max-width:870px){
+  .notices .notice-row{justify-content:center;text-align:center;flex-direction:column;width:94vw;padding-top:12px}
+  .notices .notice-row p{font-size:12px;text-wrap:balance}
+  .notices .notice-links{justify-content:center;font-size:12px}
+}
+@media(max-width:355px){.notices .notice-links{gap:0 10px}}
+@font-face{font-family:Fraunces;src:url(/assets/display.woff2) format('woff2');font-weight:100 900;font-display:swap}
+body.disclosure{
+  --ink:#102b51;--blue:#164ebc;
+  margin:0;color:var(--ink);font:17px/1.57 'Instrument Sans',system-ui,sans-serif;
+  background:linear-gradient(#fffbf1e5,#fffbf1e5),url(/assets/print.webp)
+}
+.disclosure .jump{position:absolute;left:10px;top:-100px;background:white;padding:12px}
+.disclosure .jump:focus{top:8px}
+.notice-mast,.disclosure main{margin:auto;width:min(760px,89vw)}
+.notice-mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:3px double #102b515c}
+.notice-mast a,.disclosure main a{color:var(--blue);font-weight:620;text-underline-offset:.16em}
+.notice-mast a{text-decoration:none;font-size:15px}
+.notice-mast a:hover{text-decoration:underline}
+.notice-mast .wordmark{display:flex;align-items:center;gap:6px;font:665 27px/1 Fraunces,Georgia,serif;letter-spacing:-.055em;color:var(--ink)}
+.disclosure main{padding:54px 0}
+.disclosure main :is(h1,h2){font:640 clamp(30px,5vw,42px)/1.1 Fraunces,Georgia,serif;letter-spacing:-.04em;margin:0}
+.disclosure main h1{font-size:clamp(43px,7.2vw,65px);text-wrap:balance}
+.disclosure main .notice-label{font:700 13px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin:0 0 16px}
+.notice-label:before{content:'';display:inline-block;width:32px;margin-right:10px;vertical-align:middle;border-top:4px solid #ffb92c}
+.disclosure main .lead{font-size:clamp(18px,3vw,21px);line-height:1.45}
+.disclosure section{scroll-margin-top:18px;border-top:1px solid #aaa697;padding-top:27px;margin-top:34px}
+.disclosure dt{font-weight:720;margin:20px 0 4px}
+.disclosure dd{margin:0}
+.disclosure :focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.disclosure main:focus,.disclosure section:focus{outline:none}
+@media(max-width:450px){
+  .notice-mast a{font-size:13px}
+  .notice-mast .wordmark{font-size:22px}
+  .notice-mast img{width:24px}
+  .disclosure main{padding:34px 0}
+  body.disclosure{font-size:16px}
+}

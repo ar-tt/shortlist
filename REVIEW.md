@@ -1,3 +1,13 @@
+# V8 navigation and disclosure update
+
+* Play uses browser navigation directly. A regression test verifies that a keyboard click reaches the browser without interception. The puzzle starts without an overlay, with a small cover-only effect for visitors who allow motion.
+* The shared footer leads to profile disclosure, privacy and credits. The player can open the notice without losing a typed name. The landing page and legal links were checked at 320, 390, 820 and 1440 CSS pixels. The archive check verifies conditional mark notices and all 14 portrait credits.
+* The editorial import checks exercise missing degrees, dates, promotion groups, returns, private notes and comparisons. The 14 original timelines round-trip through the checker. This is a consistency test, not independent verification of a LinkedIn page.
+
+The earlier design scores relate to the builds under review at the time.
+
+---
+
 # V8 release checks
 
 The [playable V8 release](https://shortlist-nine-gray.vercel.app/) runs from the main branch of [ar-tt/shortlist](https://github.com/ar-tt/shortlist). The [council report](COUNCIL.md) records separate desktop and phone judgments, the difficulty analysis and remaining limits. Work took place December 25–26, 2026.

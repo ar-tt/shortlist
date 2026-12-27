@@ -1,3 +1,5 @@
+import { footer } from './notices.mjs'
+
 // A separate document keeps names out of the fifth-clue payload. Each source
 // and license comes from the server-side portrait register, never the request.
 const escape = (value) =>
@@ -17,6 +19,7 @@ export function creditPage({ file, title, author, url, license, licenseUrl, orig
   <link rel="stylesheet" href="/assets/font.css">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/paper.css">
+  <link rel="stylesheet" href="/notices.css">
 </head>
 <body>
   <main class="credit-page">
@@ -32,6 +35,7 @@ export function creditPage({ file, title, author, url, license, licenseUrl, orig
     </section>
     <p>Close this tab to return to the puzzle.</p>
   </main>
+  ${footer()}
 </body>
 </html>`
 }

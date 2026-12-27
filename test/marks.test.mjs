@@ -4,7 +4,7 @@ import { archive, play } from '../game.mjs'
 import { orgMark } from '../public/icons.mjs'
 import { markFile, marks } from '../public/marks.mjs'
 import { gameDay } from '../public/rules.mjs'
-import { board } from '../public/view.mjs'
+import { board, markNotices } from '../public/view.mjs'
 
 test('only exact organization names qualify for reviewed artwork', () => {
   for (const name of [
@@ -37,7 +37,7 @@ test('logos and notices track the visible résumé in every turn and early win',
       const skips = Array(turn).fill(null)
       for (const moves of [skips, [...skips, answer.name]]) {
         const round = play(day, moves)
-        const html = board(round, day, 0)
+        const html = board(round, day, 0) + markNotices(round.profile.experience)
         const orgs = [...round.profile.experience, round.clues[0], ...round.profile.earlierEducation]
         const expected = new Set(orgs.map(({ org }) => marks[org]).filter(Boolean))
         const files = new Set([...html.matchAll(/src="\/assets\/marks\/([^"]+)"/g)].map((match) => match[1]))

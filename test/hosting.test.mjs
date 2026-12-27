@@ -55,3 +55,31 @@ test('CDN output excludes templates, private files and images with per-file head
   assert.equal((await request('/landing.html')).status, 404)
   assert.equal((await request('/content/finance.mjs')).status, 404)
 })
+
+test('the shared footer links to a spoiler-free profile disclosure on every page', async () => {
+  for (const path of ['/', '/play', '/?practice=1', '/missing', '/legal']) {
+    const page = await request(path)
+    assert.equal(page.status, path === '/missing' ? 404 : 200)
+    assert.equal(page.data.match(/<footer\b/g)?.length, 1)
+    assert.ok(!page.data.includes('%FOOTER%'))
+    for (const hash of ['', '#credits', '#privacy']) assert.ok(page.data.includes('href="/legal' + hash + '"'))
+    assert.ok(page.data.includes('/notices.css'))
+  }
+  const { data } = await request('/legal')
+  assert.match(data, /id="privacy"/)
+  assert.match(data, /id="credits"/)
+  assert.match(data, /What can match exactly/)
+  assert.match(data, /linkedin\.com\/legal\/user-agreement/)
+  assert.doesNotMatch(data, /\/assets\/portraits\/|\/credits\/|linkedin\.com\/in\//)
+  assert.equal((await request('/legal.html')).status, 404)
+  assert.equal((await request('/content/profile-template.json')).status, 404)
+  assert.match((await request('/assets/three-license.txt')).data.toString(), /MIT License/)
+})
+
+test('only the generic first clue can be warmed and it expires at the daily reset', async () => {
+  const cache = (await request('/play')).headers['Cache-Control']
+  assert.match(cache, /^(no-store|private, max-age=\d+, must-revalidate)$/)
+  assert.ok(Number(cache.match(/\d+/)?.[0] || 0) <= 90)
+  for (const path of ['/', '/play?practice=1', '/?day=' + gameDay(), '/legal'])
+    assert.equal((await request(path)).headers['Cache-Control'], 'no-store')
+})

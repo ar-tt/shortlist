@@ -92,10 +92,16 @@ try {
   await shot(p, 'desktop-rules')
   await p.keyboard.press('Escape')
   assert.ok(await p.locator('#rules').isHidden())
+  // Navigation starts with the link. Never hold the request for a tween.
+  await p.evaluate(() => window.addEventListener('click', e => {
+    if (e.target.closest('.play')) sessionStorage.setItem('shortlist-test:intercepted', String(e.defaultPrevented))
+  }))
   await p.locator('.play').focus()
   await p.keyboard.press('Enter')
   await p.waitForURL(root + '/play')
   await expectText(p, '.path-head', 'Clue 1 of 5')
+  assert.equal(await p.evaluate(() => sessionStorage.getItem('shortlist-test:intercepted')), 'false')
+  assert.equal(await p.locator('.arrival, .handoff').count(), 0)
   await shot(p, 'desktop-start')
   await p.keyboard.press('Tab')
   assert.equal(await p.locator('.skip').evaluate((el) => el === document.activeElement), true)
@@ -231,6 +237,15 @@ try {
   await mobile.tap('.play')
   await expectText(mobile, '.path-head', 'Clue 1 of 5')
   await shot(mobile, 'phone-start')
+  await mobile.fill('#name','Unsubmitted guess')
+  const [disclosure] = await Promise.all([
+    mobile.waitForEvent('popup'), mobile.locator('footer a[href="/legal"]').tap(),
+  ])
+  await expectText(disclosure, 'h1', 'How we build each profile')
+  await shot(disclosure, 'phone-disclosure')
+  await disclosure.close()
+  assert.equal(await mobile.inputValue('#name'),'Unsubmitted guess')
+  await mobile.fill('#name','')
   await mobile.tap('#name')
   await mobile.fill('#name', '肖恩·王')
   await mobile.tap('button[type=submit]')

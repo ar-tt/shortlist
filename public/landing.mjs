@@ -1,4 +1,3 @@
-import {handoff} from './motion.mjs'
 import { gameDay, nextReset, edition } from './rules.mjs'
 
 const stamp = document.querySelector('time')
@@ -40,7 +39,22 @@ function toggleRules(show){
 }
 turn.addEventListener('click',()=>toggleRules(rules.hidden))
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!rules.hidden){toggleRules(false);turn.focus()}})
-for(const link of document.querySelectorAll('.play,nav a')) handoff(link,deck,()=>toggleRules(false))
+// Leave navigation entirely to the browser. Warm only the public first clue
+// and its small dependencies. A fast tap never waits for any of them.
+function warmGame() {
+  const connection = navigator.connection
+  if (connection?.saveData || /2g/.test(connection?.effectiveType) || document.hidden) return
+  for (const href of ['/play', '/style.css', '/paper.css', '/app.mjs', '/view.mjs', '/icons.mjs', '/marks.mjs']) {
+    const hint = document.createElement('link')
+    hint.rel = 'prefetch'
+    hint.fetchPriority = 'low'
+    hint.href = href
+    document.head.append(hint)
+  }
+}
+if (document.readyState === 'complete') warmGame()
+else addEventListener('load', warmGame, {once:true})
+
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 let destroy,
   loading = false
