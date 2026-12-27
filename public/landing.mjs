@@ -22,6 +22,11 @@ function sync() {
     : record?.moves?.length
       ? 'Resume puzzle'
       : 'Play today’s puzzle'
+  try {
+    const famous = JSON.parse(localStorage.getItem('shortlist:famous:v1'))?.[date]
+    document.querySelector('.easy span').textContent = famous?.done
+      ? 'View Famous result' : famous?.moves?.length ? 'Resume Famous' : 'Play celebrities & presidents'
+  } catch { /* A fresh game still works. */ }
 }
 sync()
 addEventListener('storage', sync)

@@ -21,77 +21,89 @@ const earlyCareerPlaces = {
 
 // Shortlist's descriptions. These are editorial cues rather than quotations.
 // Keep surnames out of headlines, even when the company is named after its founder.
-const headlines = {
-  'jamie-dimon': ['Banking', 'Chairman and CEO of JPMorganChase'],
-  'jane-fraser': ['Banking', 'Chief Executive Officer at Citi'],
-  'david-solomon': ['Investment Banking', 'Chairman and CEO at Goldman Sachs'],
-  'larry-fink': ['Investment Management', 'Chairman and CEO at BlackRock'],
-  'david-rubenstein': ['Private Equity', 'Co-Founder of The Carlyle Group'],
-  'reid-hoffman': ['Venture Capital', 'Co-Founder of LinkedIn and Investor at Greylock'],
-  'sallie-krawcheck': ['Financial Services', 'Founder of Ellevest'],
-  'warren-buffett': ['Investment Management', 'Former CEO of Berkshire Hathaway'],
-  'abigail-johnson': ['Financial Services', 'Chair and CEO at Fidelity Investments'],
-  'ray-dalio': ['Investment Management', 'Founder of Bridgewater Associates'],
-  'marc-andreessen': ['Venture Capital', 'Co-Founder and General Partner at a16z'],
-  'peter-thiel': ['Venture Capital', 'Co-Founder of PayPal and early investor in Facebook'],
-  'michael-bloomberg': [
-    'Financial Services',
-    'Financial data entrepreneur and former Mayor of New York City',
+// Each cover line is a Shortlist caption, independent of any account or banner.
+const profiles = {
+  'jamie-dimon': [
+    'Banking', 'Chairman and CEO of JPMorganChase', 'Consumer & commercial banking',
+    'A summer project on brokerage budgets led to a job with Sandy Weill at American Express. Together they built a consumer lender into the financial group that became Citigroup. After leading Bank One in Chicago, the banker joined JPMorgan Chase as president and COO in the 2004 merger and took over as CEO 18 months later.',
   ],
-  'cathie-wood': ['Investment Management', 'Founder and CIO at ARK Invest'],
-}
-
-// Original public-biography summaries. Never expose an answer in the text.
-const summaries = {
-  'jamie-dimon':
-    'After running a Chicago bank, this executive became president and chief operating officer of JPMorgan Chase in the 2004 merger. The move to CEO came 18 months later.',
-  'jane-fraser':
-    'A career in finance began in London and continued in Madrid. After a decade in consulting, this executive joined Citi and went on to lead businesses across the United States and Latin America.',
-  'david-solomon':
-    'A debt salesperson who moved into investment banking, this executive joined Goldman Sachs as a partner in 1999 and later co-led the investment banking division.',
-  'larry-fink':
-    'One of eight partners who started a fixed-income investment business in 1988. The firm took the BlackRock name in 1992 and went public seven years later.',
-  'david-rubenstein':
-    'A background in law and domestic policy led to the founding of a Washington investment firm. Its co-founder went on to serve as co-CEO and support historic preservation.',
-  'reid-hoffman':
-    'An early interest in online communities led to work on Apple’s eWorld and a new professional network in 2003. Later, as a venture capitalist at Greylock, this executive invested in Airbnb.',
-  'sallie-krawcheck':
-    'From covering stocks to leading Smith Barney, this executive built a career in financial research and wealth management. The next venture focused on how women invest.',
-  'warren-buffett':
-    'A student of value investing who returned to Omaha to run a partnership. A struggling textile company became the base for buying and holding businesses across industries.',
-  'abigail-johnson':
-    'An equity analyst who researched industrial and telecommunications companies before becoming a portfolio manager. The next move was leading the mutual fund business at a family-owned firm.',
-  'ray-dalio':
-    'A summer at the New York Stock Exchange led to a career in commodity futures. A business started in a two-bedroom apartment grew into a global investment firm.',
-  'marc-andreessen':
-    'A student programming project brought images and text together in an early web browser. Two technology companies later, this entrepreneur started backing founders through a venture capital firm.',
-  'peter-thiel':
-    'A legal education and a short career on Wall Street preceded a move to California. The next decade included leading a payments platform and investing in an early social network.',
-  'michael-bloomberg':
-    'An electrical engineering graduate who went on to run trading and information systems on Wall Street. A financial data business came next, followed by three terms in public office.',
-  'cathie-wood':
-    'After covering individual stocks and managing thematic portfolios, this investor started a firm to research and invest in technologies changing established industries.',
+  'jane-fraser': [
+    'Banking', 'Chair of the Board and Chief Executive Officer, Citigroup', 'Global banking',
+    'After working on deals in London and Madrid, this banker spent a decade advising financial firms at McKinsey. A strategy role at Citi led to running its private bank, mortgage business, Latin America region and global consumer bank. In 2021 she became the first woman to lead a major Wall Street bank. She added the chair role in October 2025.',
+  ],
+  'david-solomon': [
+    'Investment Banking', 'Chairman and Chief Executive Officer, Goldman Sachs', 'Investment banking',
+    'Selling high-yield bonds led to financing projects such as the Venetian in Las Vegas. Goldman Sachs brought this banker in as a partner in 1999. After a decade as co-head of investment banking, he became president, then CEO and board chair. He also chairs the trustees at his alma mater, Hamilton College.',
+  ],
+  'larry-fink': [
+    'Investment Management', 'Chairman and CEO of BlackRock · Interim Co-Chair, World Economic Forum', 'Asset management',
+    'At First Boston, a UCLA real estate graduate built a mortgage trading desk and helped lead taxable fixed income. In 1988 he and seven partners started the business that became BlackRock. The firm went public in 1999 and expanded through a merger with Merrill Lynch Investment Managers. He joined the World Economic Forum board in 2019.',
+  ],
+  'david-rubenstein': [
+    'Private Equity', 'Co-Founder and Co-Chairman of Carlyle · Principal Owner, Baltimore Orioles', 'Private equity & public service',
+    'A lawyer who advised the Senate and President Carter helped start Carlyle in Washington in 1987. He moved from co-CEO to board leadership in 2018. Alongside investing, he interviews business leaders on television, supports historic preservation and led the group that bought his hometown baseball team in 2024.',
+  ],
+  'reid-hoffman': [
+    'Venture Capital', 'Co-Founder of LinkedIn, Inflection AI and Manas AI · Partner at Greylock', 'Networks & artificial intelligence',
+    'Work on Apple’s eWorld led to an early social network and a job building partnerships at PayPal. After co-founding LinkedIn, this entrepreneur joined Greylock and invested in Airbnb. More recent projects include a podcast about scaling companies and a venture using AI to discover cancer treatments.',
+  ],
+  'sallie-krawcheck': [
+    'Financial Services', 'Co-Founder and former CEO of Ellevest · Author of Own It', 'Research & wealth management',
+    'A journalism graduate became a Wall Street analyst covering brokers and insurers, then led the research department at Bernstein. She went on to run Smith Barney, serve as CFO of Citigroup and lead wealth management at Bank of America. She co-founded Ellevest to build investment services around women’s financial lives.',
+  ],
+  'warren-buffett': [
+    'Investment Management', 'Former Chairman and CEO of Berkshire Hathaway', 'Long-term investing',
+    'After working for Benjamin Graham in New York, this investor returned to Omaha to run a partnership. A struggling textile mill became the foundation of Berkshire Hathaway. Over the following decades, he bought companies outright, invested in public businesses and served on boards including Coca-Cola and The Washington Post Company.',
+  ],
+  'abigail-johnson': [
+    'Financial Services', 'Chairman and CEO of Fidelity Investments', 'Mutual funds & retirement',
+    'A summer answering customer calls was an introduction to the family business. After consulting and an MBA, she returned as an analyst covering industrial and telecommunications stocks. Portfolio management led to oversight of mutual funds and workplace retirement services. She became CEO of Fidelity in 2014 and chair in 2016.',
+  ],
+  'ray-dalio': [
+    'Investment Management', 'Founder of Bridgewater Associates · Co-Founder of OceanX', 'Global markets & ocean exploration',
+    'An early interest in commodity futures turned into a business advising clients on risk from a two-bedroom apartment in New York. The founder went on to oversee institutional portfolios at Bridgewater and help a new investment committee take over. Outside finance, he co-founded an ocean research and exploration initiative.',
+  ],
+  'marc-andreessen': [
+    'Venture Capital', 'Co-Founder and General Partner at a16z · Co-Founder of Netscape', 'Software & venture capital',
+    'A student programmer at Illinois helped create Mosaic, an early browser that put images alongside text. The project led to Netscape and a technology leadership role at AOL. After founding Loudcloud and Ning, he started a venture firm with Ben Horowitz and joined the boards of technology companies including Facebook and Coinbase.',
+  ],
+  'peter-thiel': [
+    'Venture Capital', 'Partner at Founders Fund · Co-Founder and Chairman of Palantir', 'Technology & investing',
+    'A Stanford law graduate moved from securities work to currency trading and then technology investing. As PayPal’s CEO, he led its IPO and sale to eBay. He later helped start Palantir and Founders Fund, backed Facebook early and taught a course on startups at Stanford.',
+  ],
+  'michael-bloomberg': [
+    'Financial Services', 'Financial data entrepreneur · Former Mayor of New York City · UN climate envoy', 'Markets & public service',
+    'After running stock trading and information systems at Salomon Brothers, this engineer built a business delivering real-time prices to financial professionals. Three terms as mayor of New York followed. His work with cities, the United Nations and the World Health Organization spans climate policy and public health.',
+  ],
+  'cathie-wood': [
+    'Investment Management', 'Founder, CEO and Chief Investment Officer of ARK Invest', 'Thematic investing',
+    'A career that began in economic research at Capital Group took a turn toward stocks and portfolio management at Jennison. After co-founding a hedge fund and managing thematic investments at AllianceBernstein, she launched ARK Invest. Its funds focus on changes in technology, including advances in genomics and automation.',
+  ],
 }
 
 export function profileFor(person, clues, experience = []) {
   const { id } = person
   const n = clues.length
-  const [industry, headline] = headlines[id]
+  const feature = person.feature
+  const [industry, headline, caption, about] = feature
+    ? [feature.field, feature.headline, feature.field, feature.about] : profiles[id]
   const final = n === 1 + person.experience.length
   const profile = {
     ...(n>=3 ? { industry } : {}),
-    notes: dispatches[id]?.slice(0, n) || [],
+    notes: (feature?.notes || dispatches[id]).slice(0, n),
     experience,
     earlierEducation: person.education.slice(1),
   }
-  if (n >= 2) profile.earlyCareerPlace = earlyCareerPlaces[id]
+  if (n >= 2) profile.earlyCareerPlace = feature?.place || earlyCareerPlaces[id]
   if (n >= 3) {
     // Only count visible positions. Returning to the same employer adds no new organization.
     profile.roleCount = experience.reduce((total, group) => total + group.roles.length, 0)
     profile.employerCount = new Set(experience.map((group) => group.org)).size
   }
   if (final) {
-    profile.about = summaries[id]
+    profile.about = about
+    profile.caption = caption
+    if (feature) profile.badge = feature.badge
     profile.headline = headline
     profile.photo = portraits[id]?.file
   }

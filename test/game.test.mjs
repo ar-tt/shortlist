@@ -84,7 +84,7 @@ test('every degree stays visible from the opening clue through both early and la
     const finish = play(day, Array(STAGES).fill(null), today)
     const person = people.find((p) => p.name === finish.answer.name)
     schools += person.education.length
-    if (person.education.some((e) => /MBA|MS |Master|Juris Doctor|PhD/.test(e.title))) graduateProfiles++
+    if (person.education.some((e) => /MBA|MS |MA |Master|Juris Doctor|PhD/.test(e.title))) graduateProfiles++
     const states = [
       play(day, [], today),
       play(day, [null, null], today),
@@ -98,7 +98,7 @@ test('every degree stays visible from the opening clue through both early and la
     assert.ok(!pathway(states[0]).includes('Experience'))
     assert.equal(states[2].points, 100)
   }
-  assert.equal(schools, 26)
+  assert.equal(schools, 27)
   assert.equal(graduateProfiles, 11)
 })
 
@@ -385,10 +385,12 @@ test('Goldman promotions merge across turns without leaking future titles, month
   assert.ok(!JSON.stringify(fourth).includes('Chief executive officer'))
   const last = revealWork(roles, 4, today, false)
   assert.equal(last.groups.filter((g) => g.org === 'Goldman Sachs').length, 1)
-  assert.equal(last.groups[0].duration, '27 yrs 4 mos')
-  assert.equal(last.groups[0].roles.length, 9)
-  assert.equal(last.groups[0].roles[0].period, 'Jan 2019 – Present · 8 yrs')
-  assert.equal(last.groups[0].roles[1].period, 'Oct 2018 – Present · 8 yrs 3 mos')
+  const goldman = last.groups.find(g => g.org === 'Goldman Sachs')
+  assert.equal(goldman.duration, '27 yrs 4 mos')
+  assert.equal(goldman.roles.length, 11)
+  assert.equal(goldman.roles[0].period, 'Jan 2019 – Present · 8 yrs')
+  assert.equal(goldman.roles[1].period, 'Oct 2018 – Present · 8 yrs 3 mos')
+  assert.equal(goldman.roles[2].title, 'Board director')
 })
 
 test('separate stints, shared months and estimated dates distinguish total tenure from position tenure', () => {

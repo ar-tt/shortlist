@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { archive, play } from './game.mjs'
-import { gameDay, edition, nextReset } from './public/rules.mjs'
+import { gameDay, gameLink, edition, nextReset } from './public/rules.mjs'
 import { board, header, markNotices } from './public/view.mjs'
 import { marks } from './public/marks.mjs'
 import portraits from './content/portraits.mjs'
@@ -124,9 +124,9 @@ export async function handleRequest(req, res) {
     if (path === '/round' && req.method === 'POST') {
       const body = await roundBody(req)
       if (body === null) return send(413, 'Too large', 'text/plain')
-      const { day, moves } = JSON.parse(body) ?? {}
+      const { day, moves, mode, help } = JSON.parse(body) ?? {}
       try {
-        return send(200, JSON.stringify(play(day, moves, today)), 'application/json')
+        return send(200, JSON.stringify(play(day, moves, today, mode, help)), 'application/json')
       } catch (error) {
         if (error instanceof RangeError) return send(400, error.message, 'text/plain')
         throw error
@@ -164,25 +164,27 @@ export async function handleRequest(req, res) {
           .replace('%EDITION%', edition(today)),
       )
     }
-    if (home || path === '/play') {
+    const famous = path === '/famous'
+    const mode = famous ? 'famous' : 'finance'
+    if (home || path === '/play' || famous) {
       const day = url.searchParams.get('day') || today
-      const dates = archive(today)
+      const dates = archive(today, mode)
       if (dates.includes(day)) {
         // Only the generic first clue can be prefetched. Moves and saved
         // games never enter this response or a shared CDN cache.
         const ttl = Math.min(90, Math.floor((nextReset(now) - Date.now()) / 1000) - 3)
         const cache = path === '/play' && !url.search && ttl > 0
           ? 'private, max-age=' + ttl + ', must-revalidate' : 'no-store'
-        const initial = play(day, [], today)
+        const initial = play(day, [], today, mode)
         const practice = url.searchParams.get('practice') === '1'
         const data = JSON.stringify({ initial, dates, today, practice }).replaceAll('<', '\\u003c')
         const html = await readFile(new URL('index.html', base), 'utf8')
         const dated = url.searchParams.has('day')
-        const canonical = origin + (dated ? '/?day=' + day : '/play')
-        const title = dated
+        const canonical = origin + gameLink(mode, dated ? day : undefined)
+        const title = famous ? 'Shortlist Famous | Daily celebrity and president quiz' + (dated ? ' for ' + day : '') : dated
           ? 'Shortlist #' + edition(day) + ' | Finance puzzle for ' + day
           : 'Shortlist | The daily finance résumé game'
-        const description = dated
+        const description = famous ? 'Guess a president, musician, athlete or screen star from five clues. Try the free name hints whenever you get stuck.' : dated
           ? 'Play Shortlist for ' +
             day +
             '. Use five career clues to identify a finance leader with three names to choose from on the last clue.'
@@ -194,7 +196,7 @@ export async function handleRequest(req, res) {
             .replaceAll('%CANONICAL%', canonical)
             .replaceAll('%TITLE%', title)
             .replaceAll('%DESCRIPTION%', description)
-            .replace('%HEADER%', header(!dated || day === today))
+            .replace('%HEADER%', header(!dated || day === today, mode))
             .replace('%FOOTER%', () => footer({ playing: true, marks: markNotices(initial.profile.experience) }))
             .replace('%BOARD%', () => board(initial, today, 0, practice, false))
             .replace('%DATA%', () => data),
@@ -228,11 +230,14 @@ export async function handleRequest(req, res) {
     }
     const missing = await readFile(new URL('404.html', base), 'utf8')
     const date = url.searchParams.get('day')
-    const expired = (home || path === '/play') && /^\d{4}-\d{2}-\d{2}$/.test(date)
-      && new Date(date).toJSON()?.slice(0,10) === date && date < archive(today).at(-1)
+    const expired = (home || path === '/play' || famous) && /^\d{4}-\d{2}-\d{2}$/.test(date)
+      && new Date(date).toJSON()?.slice(0,10) === date && date < archive(today, mode).at(-1)
     const page = expired ? missing.replaceAll('Page unavailable', 'Puzzle unavailable')
       .replace('We couldn’t find this page.', 'This puzzle is outside the archive.') : missing
-    return send(404, page.replaceAll('%ORIGIN%', origin).replace('%FOOTER%', footer()))
+    const recovery = famous ? page.replaceAll('/play#', '/famous#')
+      .replace('last 14 editions', 'last 7 Famous puzzles')
+      .replace('executive or play a recent finance puzzle', 'famous person or play a recent puzzle') : page
+    return send(404, recovery.replaceAll('%ORIGIN%', origin).replace('%FOOTER%', footer()))
   } catch (error) {
     if (error instanceof SyntaxError || error instanceof RangeError)
       return send(400, 'Invalid round.', 'text/plain')

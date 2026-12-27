@@ -16,8 +16,8 @@ export default [
       { label: 'JPMorgan Chase', url: 'https://www.jpmorganchase.com/about/leadership/jamie-dimon' },
     ],
     education: [
-      { year: '1982', org: 'Harvard Business School', title: 'MBA' },
-      { year: '1978', org: 'Tufts University', title: 'BA in Economics and Psychology' },
+      { year: '1982', org: 'Harvard Business School', title: 'MBA', detail: 'Baker Scholar' },
+      { year: '1978', org: 'Tufts University', title: 'BA in Economics and Psychology', detail: 'Summa cum laude' },
     ],
     experience: bank['jamie-dimon'],
   },
@@ -25,7 +25,7 @@ export default [
     id: 'jane-fraser',
     name: 'Jane Fraser',
     aliases: ['Jane Fraser, DBE', 'Dame Jane Fraser', 'Fraser'],
-    role: 'CEO, Citigroup',
+    role: 'Chair and CEO, Citigroup',
     note: 'Fraser co-wrote a book that praised Citi in 1999, five years before she joined the bank.',
     sources: [
       { label: 'University of Cambridge', url: 'https://www.econ.cam.ac.uk/media-mentions/2020/citigroup-names-jane-fraser-new-ceo' },
@@ -34,7 +34,7 @@ export default [
     ],
     education: [
       { year: '1994', org: 'Harvard Business School', title: 'MBA' },
-      { year: '1988', org: 'University of Cambridge', title: 'BA in Economics', detail: 'Girton College' },
+      { year: '1988', org: 'University of Cambridge', title: 'BA in Economics', period: '1985 – 1988', detail: 'Girton College. Also holds the Cambridge MA, awarded by seniority without further coursework.' },
     ],
     experience: bank['jane-fraser'],
   },
@@ -85,7 +85,7 @@ export default [
     ],
     education: [
       { year: '1973', org: 'University of Chicago Law School', title: 'Juris Doctor (JD)', detail: 'Editor of the Law Review' },
-      { year: '1970', org: 'Duke University', title: 'BA in Political Science', detail: 'Magna cum laude' },
+      { year: '1970', org: 'Duke University', title: 'BA in Political Science', detail: 'Magna cum laude · Phi Beta Kappa' },
     ],
     experience: leadership['david-rubenstein'],
   },
@@ -102,7 +102,7 @@ export default [
       { label: 'Greylock', url: 'https://greylock.com/blog/airbnb-reflections/' },
     ],
     education: [
-      { year: '1993', org: 'University of Oxford', title: 'Master’s in Philosophy', detail: 'Marshall Scholar at Wolfson College' },
+      { year: '1993', org: 'University of Oxford', title: 'MA in Philosophy', detail: 'Marshall Scholar at Wolfson College' },
       { year: '1990', org: 'Stanford University', title: 'BS in Symbolic Systems', detail: 'Graduated with distinction' },
     ],
     experience: venture['reid-hoffman'],
@@ -120,8 +120,8 @@ export default [
       { label: 'Ellevest', url: 'https://www.ellevest.com/magazine/message-sallie-krawcheck' },
     ],
     education: [
-      { year: '1992', org: 'Columbia Business School', title: 'MBA' },
-      { year: '1987', org: 'UNC Chapel Hill', title: 'BA in Journalism', detail: 'Morehead Scholar, graduated with honors' },
+      { year: '1992', org: 'Columbia Business School', title: 'MBA', period: '1990 – 1992', detail: 'Graduated with honors' },
+      { year: '1987', org: 'UNC Chapel Hill', title: 'BA in Journalism', period: '1983 – 1987', detail: 'Morehead Scholar · Summa cum laude' },
     ],
     experience: bank['sallie-krawcheck'],
   },

@@ -85,6 +85,7 @@ export default [
     education: [
       { year: '1992', org: 'Stanford Law School', title: 'Juris Doctor (JD)' },
       { year: '1989', org: 'Stanford University', title: 'BA in Philosophy' },
+      { year: '1989', org: 'Stanford University', title: 'Bachelor of Science (BS)' },
     ],
     experience: venture['peter-thiel'],
   },

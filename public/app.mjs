@@ -1,20 +1,21 @@
 import { board, dialogBody, markNotices } from './view.mjs'
 import { icon } from './icons.mjs'
-import { gameDay, nextReset, stats, shareText, STAGES } from './rules.mjs'
+import { gameDay, gameLink, nextReset, stats, shareText, STAGES } from './rules.mjs'
 
 const $ = (selector) => document.querySelector(selector)
 const { initial, dates, today, practice } = JSON.parse($('#initial').textContent)
-const { day } = initial
+const { day, mode } = initial
 const main = $('#main')
 const modal = $('dialog')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-const key = 'shortlist:v2'
+const key = mode === 'famous' ? 'shortlist:famous:v1' : 'shortlist:v2'
 const live = (message) => {
   $('#live').textContent = message
 }
 const animate = () => !reduce.matches && window.gsap
 let records = readRecords()
 let round = initial
+round.guided = !practice && !!records[day]?.guided
 let busy = false
 let saved = true
 
@@ -37,8 +38,8 @@ function readRecords() {
   }
 }
 function save() {
-  const { moves, won, done, points } = round
-  records = { ...records, ...readRecords(), [day]: { moves, won, done, points, daily: day === today } }
+  const { moves, won, done, points, guided } = round
+  records = { ...records, ...readRecords(), [day]: { moves, won, done, points, guided, daily: day === today } }
   try {
     localStorage.setItem(key, JSON.stringify(records))
   } catch {
@@ -51,7 +52,7 @@ function updateTimer() {
   if (!saved) {
     $('#timer').textContent = 'Browser storage unavailable. Progress lasts until you leave.'
   } else if (day !== gameDay(now)) {
-    if (!$('#timer a')) $('#timer').innerHTML = '<a href="/play">Play today’s puzzle</a>'
+    if (!$('#timer a')) $('#timer').innerHTML = `<a href="${gameLink(mode)}">Play today’s puzzle</a>`
   } else {
     const seconds = Math.max(0, Math.ceil((nextReset(now) - now) / 1000))
     const text = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
@@ -67,8 +68,7 @@ function display() {
   $('.mark-notices').innerHTML = markNotices(round.profile.experience)
   if(round.done && matchMedia('(max-width:660px)').matches) {
     const ticket = main.querySelector('.preview-ticket')
-    const finished = round
-    import('./ticket.mjs').then(m=>m.drawTicket(ticket,finished)).then(()=>{
+    paintTicket(ticket, round).then(()=>{
       ticket.classList.add('printed')
     }).catch(()=>ticket.hidden=true)
   }
@@ -102,13 +102,14 @@ function warning(text) {
   $('#error').textContent = text
 }
 
-async function submit(moves, restoring = false) {
+async function submit(moves, restoring = false, help = false) {
   if (busy || (round.done && !restoring)) return
   if (!restoring && gameDay() !== today) {
-    location.assign('/?day=' + day)
+    location.assign(gameLink(mode, day, practice))
     return
   }
   busy = true
+  if (!help) import('./ticket.mjs').then(m => m.prepareTicket()).catch(() => {})
   const keyboard = restoring ? false : document.activeElement?.matches(':focus-visible')
   const buttons = main.querySelectorAll('#guess button:enabled, #guess input[type=radio]:enabled')
   buttons.forEach(button => button.disabled = true)
@@ -117,7 +118,7 @@ async function submit(moves, restoring = false) {
     const response = await fetch('/round', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ day, moves }),
+      body: JSON.stringify({ day, moves, mode, help }),
       signal: AbortSignal.timeout(8000),
     })
     if (!restoring && response.status === 400) {
@@ -126,7 +127,15 @@ async function submit(moves, restoring = false) {
       return
     }
     if (!response.ok) throw new Error('Move rejected')
-    round = await response.json()
+    const next = await response.json()
+    if (help) {
+      round.candidates = next.candidates
+      round.guided = true
+      if (!practice && (readRecords()[day]?.moves.length ?? 0) <= round.moves.length) save()
+      showModal('hints')
+      return
+    }
+    round = { ...next, guided: round.guided || (!practice && !!records[day]?.guided) }
     if (!restoring && !practice) save()
     display()
     if (restoring) return
@@ -158,7 +167,7 @@ async function submit(moves, restoring = false) {
     warning(
       restoring
         ? 'Could not restore your round. Reload to try again.'
-        : 'Could not save your guess. Check the connection and try again.',
+        : help ? 'Could not load name hints. Try again.' : 'Could not save your guess. Check the connection and try again.',
     )
     if (restoring && $('#guess')) $('#guess').inert = true
   } finally {
@@ -212,7 +221,7 @@ function showModal(kind) {
   modal.innerHTML = dialogBody(kind, dates, records, stats(records, today), day, round)
   if (!modal.open) modal.showModal()
   else modal.querySelector('[data-close]').focus()
-  if (kind === 'ticket') fillTicket()
+  if (kind === 'ticket' || (kind === 'fact' && round.done)) fillTicket()
   if (kind === 'archive') {
     const body = $('.dialog-body')
     const next = $('.oldest')
@@ -241,18 +250,41 @@ function showModal(kind) {
       { y: 0, opacity: 1, duration: 0.21, ease: 'power3.out', overwrite: true },
     )
 }
+// The preview and dialog share one drawing. Convert to PNG off the input path.
+let printed
+async function paintTicket(canvas, finished) {
+  if (printed?.round !== finished) {
+    const source = document.createElement('canvas')
+    const ready = import('./ticket.mjs').then(m => m.drawTicket(source, finished)).then(() => source)
+    printed = { round: finished, ready }
+    ready.catch(() => { if (printed?.ready === ready) printed = null })
+  }
+  const image = await printed.ready
+  if (canvas.isConnected) canvas.getContext('2d').drawImage(image, 0, 0)
+}
+function png(canvas) {
+  return new Promise((resolve, reject) => canvas.toBlob(blob => {
+    if (!blob) return reject(new Error('PNG unavailable'))
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  }))
+}
 async function fillTicket(){
   const canvas=$('.souvenir')
   const save=$('.save-ticket')
   const caption=$('.ticket-caption')
   try{
-    const {drawTicket}=await import('./ticket.mjs')
-    await drawTicket(canvas,round)
+    await paintTicket(canvas,round)
     if (!canvas.isConnected) return
-    save.href=canvas.toDataURL('image/png')
+    canvas.parentElement.classList.add('printed')
+    if (modal.dataset.kind === 'fact') caption.textContent = 'Spoiler-free scorecard'
+    save.href=await png(canvas)
     save.hidden=false
   }catch{
-    canvas.hidden=true
+    if (!canvas.parentElement.classList.contains('printed')) canvas.parentElement.hidden=true
+    caption.classList.remove('sr')
     caption.textContent='The image could not load. Use Copy result to share your score.'
   }
 }
@@ -345,6 +377,18 @@ document.addEventListener('click', (e) => {
   }
   const btn = target.closest('button')
   if (!btn) return
+  if (btn.id === 'hints') {
+    warning('')
+    if (round.candidates) return showModal('hints')
+    return submit(round.moves, false, true)
+  }
+  if (btn.dataset.candidate) {
+    modal.close()
+    $('#name').value = btn.dataset.candidate
+    $('#name').focus()
+    live('Name filled in. Press Guess to submit.')
+    return
+  }
   if (btn.matches('[data-stop]')) return showStop(btn.closest('.route'),Number(btn.dataset.stop))
   if (btn.matches('.more-links')) {
     btn.setAttribute('aria-expanded', String(btn.getAttribute('aria-expanded')!=='true'))
@@ -361,7 +405,7 @@ document.addEventListener('click', (e) => {
     const unlocked = round.clues.length
     $('.path-head span').textContent=index+1===unlocked ? 'Clue '+(index+1)+' of '+STAGES : 'Review '+(index+1)+' of '+unlocked
     if ($('#guess-hint')) $('#guess-hint').textContent = index+1===unlocked
-      ? 'Misses cost 20 points. Pick from three names on clue five.'
+      ? 'Name hints are free. A miss or skip costs 20 points.'
       : 'You’re reviewing clue '+(index+1)+'. A miss or skip opens clue '+(unlocked+1)+'.'
     if(animate())gsap.from(leaves[index],{x:index>old?23:-23,opacity:0,duration:.25,clearProps:'transform,opacity',ease:'power3.out'})
     return
@@ -380,6 +424,7 @@ document.addEventListener('click', (e) => {
 window.addEventListener('storage', (e) => {
   if (e.key !== key || practice) return
   records = readRecords()
+  if (records[day]?.guided) round.guided = true
   if (records[day]?.moves.length > round.moves.length) submit(records[day].moves, true)
 })
 window.addEventListener('pageshow', (e) => {
@@ -392,7 +437,7 @@ else if (!practice && day === today && stats(records, today).streak) display()
 // Before these handlers exist, a native GET submission would discard the archive date.
 main.querySelectorAll('#guess:not(.last) button, #guess #name').forEach(control => control.disabled = false)
 
-if (location.hash === '#daily') history.replaceState(null, '', '/play')
+if (location.hash === '#daily') history.replaceState(null, '', gameLink(mode))
 if(['#archive','#stats'].includes(location.hash)){
   const kind=location.hash.slice(1)
   history.replaceState(null,'',location.pathname+location.search)

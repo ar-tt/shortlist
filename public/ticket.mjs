@@ -35,13 +35,21 @@ function punch(ctx, x, state) {
   ctx.restore()
 }
 
-// The only round fields promoted to text are its calendar date, edition and numeric score.
-export async function drawTicket(canvas, round) {
-  const [city, ferry, paper] = await Promise.all([
+let materials
+export function prepareTicket() {
+  return materials ??= Promise.all([
     artwork('city.svg'), artwork('ferry.svg'), artwork('print.webp'),
     document.fonts.load('680 150px Fraunces'),
     document.fonts.load('700 42px "Instrument Sans"'),
-  ])
+  ]).catch(error => {
+    materials = undefined
+    throw error
+  })
+}
+
+// No names appear on the shareable ticket.
+export async function drawTicket(canvas, round) {
+  const [city, ferry, paper] = await prepareTicket()
   canvas.width = 1200
   canvas.height = 780
   const ctx = canvas.getContext('2d')
@@ -91,14 +99,14 @@ export async function drawTicket(canvas, round) {
   rule(48, 146, 788)
   rule(48, 154, 788, 1)
   rule(425, 48, 2, 98)
-  label('PUZZLE #' + edition(round.day), 237, 113, 41, 327, sans, blue, 1)
+  label((round.mode === 'famous' ? 'FAMOUS #' : 'PUZZLE #') + edition(round.day), 237, 113, 41, 327, sans, blue, 1)
   label(date.toUpperCase(), 630, 113, 41, 364, sans, ink, 1)
   label('Shortlist', 442, 302, 160, 715, display, ink, -7)
   ctx.fillStyle = gold
   ctx.fill(new Path2D('M438 323Q590 305 739 311L758 320L723 319L729 325Q574 322 450 334L458 330Z'))
   const count = round.moves.length
   const verdict = round.won ? 'Solved in ' + count + (count === 1 ? ' clue' : ' clues') : 'Unsolved'
-  label(verdict, 442, 380, 46, 510)
+  label(verdict + (round.guided ? ' · Name hints' : ''), 442, 380, 46, 510)
   rule(113, 363, 107, 3, blue)
   rule(664, 363, 107, 3, blue)
   for (let i = 0; i < STAGES; i++) {

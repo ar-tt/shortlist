@@ -1,8 +1,8 @@
-# Career date estimates for V6 and V7
+# Career date estimates
 
-This file contains answers. All 209 positions have a start year. The game labels 25 periods **Estimated** when a year, handover or length of service is inferred. Some starts are documented and only the end is inferred. A reported season or month stays attached to the event it describes.
+This file contains answers. All 361 finance positions include a dated record. A filing year alone does not establish a start date. The game labels 26 periods **Estimated** when a year, handover or length of service is inferred. Some starts are documented and only the end is inferred. A reported season or month stays attached to the event it describes.
 
-These estimates affect the displayed dates only. Employer totals use the same bounds as V5. People can hold several jobs at one firm simultaneously, so adding the durations can overstate their tenure. A single start without an end or duration means the record does not support a length of service.
+These estimates affect the displayed dates only. Employer totals use the published bounds where available. People can hold several jobs at one firm simultaneously, so adding the durations can overstate their tenure. A single start without an end or duration means the record does not support a length of service.
 
 ## Banking
 
@@ -10,6 +10,8 @@ See the [banking records](bank-roles.md) for the original chronology.
 
 - **Jamie Dimon, Shearson.** [Last Man Standing](https://www.everand.com/book/224269346/Last-Man-Standing-The-Ascent-of-Jamie-Dimon-and-JPMorgan-Chase) links the summer job to a sophomore paper. His 1978 graduation suggests summer 1976.
 - **Jane Fraser, McKinsey.** She joined in 1994, left in 2004 and [recalls five years as a partner](https://www.gsb.stanford.edu/insights/jane-fraser-says-focus-your-skills-not-your-next-job-title). Subtracting five years places the handover from consultant to partner in 1999.
+
+- **Sallie Krawcheck, Time.** [Her account of business school](https://mastersofscale.com/sallie-krawcheck-check-your-blindspot/) and [career history](https://www.thesalliekrawcheck.com/) place a magazine internship between the two MBA years, suggesting summer 1991.
 
 ## Investing
 

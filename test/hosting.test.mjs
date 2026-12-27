@@ -57,7 +57,7 @@ test('CDN output excludes templates, private files and images with per-file head
 })
 
 test('the shared footer links to a spoiler-free profile disclosure on every page', async () => {
-  for (const path of ['/', '/play', '/?practice=1', '/missing', '/legal']) {
+  for (const path of ['/', '/play', '/famous', '/?practice=1', '/missing', '/legal']) {
     const page = await request(path)
     assert.equal(page.status, path === '/missing' ? 404 : 200)
     assert.equal(page.data.match(/<footer\b/g)?.length, 1)
@@ -73,6 +73,8 @@ test('the shared footer links to a spoiler-free profile disclosure on every page
   assert.doesNotMatch(data, /\/assets\/portraits\/|\/credits\/|linkedin\.com\/in\//)
   assert.equal((await request('/legal.html')).status, 404)
   assert.equal((await request('/content/profile-template.json')).status, 404)
+  assert.equal((await request('/content/famous.mjs')).status, 404)
+  assert.equal((await request('/content/guide.mjs')).status, 404)
   assert.match((await request('/assets/three-license.txt')).data.toString(), /MIT License/)
 })
 

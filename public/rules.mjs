@@ -7,6 +7,10 @@ export const gameDay = (time = new Date()) => calendar.format(time)
 export const dayNumber = (date) => Math.floor(Date.parse(date + 'T00:00Z') / 86400000)
 export const offset = (date, days) => new Date((dayNumber(date) + days) * 86400000).toISOString().slice(0, 10)
 export const edition = (day) => dayNumber(day) - dayNumber('2026-12-10') + 1
+export const gameLink = (mode, day, practice = false) => {
+  const base = mode === 'famous' ? '/famous' : day ? '/' : '/play'
+  return base + (day ? '?day=' + day + (practice ? '&practice=1' : '') : '')
+}
 
 export function nextReset(time = Date.now()) {
   const day = gameDay(time)
@@ -40,5 +44,6 @@ export function shareText(round, origin) {
     !id ? '⏭️' : round.won && i === round.moves.length - 1 ? '🟩' : '🟥',
   )
   while (marks.length < STAGES) marks.push('⬜')
-  return `Shortlist #${edition(round.day)} · ${round.points}/100\n${marks.join('')}\n${origin}/?day=${round.day}`
+  const name = round.mode === 'famous' ? 'Shortlist Famous' : 'Shortlist'
+  return `${name} #${edition(round.day)} · ${round.points}/100${round.guided ? ' · Name hints' : ''}\n${marks.join('')}\n${origin}${gameLink(round.mode, round.day)}`
 }

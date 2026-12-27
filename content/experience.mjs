@@ -39,18 +39,19 @@ function gap(end, start) {
   return monthIndex(start) - monthIndex(end) > 1
 }
 
-export function revealWork(batches, shown, today, done) {
+export function revealWork(batches, shown, today, done, primary) {
   const companies = []
   const jobs = []
   for (const [i, batch] of batches.slice(0, shown).entries()) {
+    const main = primary && i === batches.length - 1 ? batch.findLastIndex(role => role.org === primary) : -1
+    const anchor = main < 0 ? batch.length - 1 : main
     for (const [j, role] of batch.entries()) {
       const org = (done && role.revealedOrg) || role.org
       const period = dates(role, today)
       const position = { title: role.title, period: role.estimated ? 'Estimated · ' + period : period }
       if (role.detail) position.detail = role.detail
-      if (role.evidence && j !== batch.length - 1) position.noteStep = i + 1
-      // The newest role in each batch anchors the header link and keyboard focus.
-      if (j === batch.length - 1) {
+      if (role.evidence && j !== anchor) position.noteStep = i + 1
+      if (j === anchor) {
         position.step = i + 1
         jobs.push({ org, ...position })
       }
