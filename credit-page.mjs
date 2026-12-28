@@ -5,7 +5,8 @@ import { footer } from './notices.mjs'
 const escape = (value) =>
   value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
-export function creditPage({ file, frame = '', title, author, url, license, licenseUrl, originalUrl, changes }) {
+export function creditPage({ file, frame = '', title, author, url, license, licenseUrl, originalUrl, changes }, isMark = false) {
+  const heading = isMark ? 'Organization artwork' : 'Portrait credit'
   const link = (href, label) =>
     `<a href="${escape(href)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`
   return `<!doctype html>
@@ -14,7 +15,7 @@ export function creditPage({ file, frame = '', title, author, url, license, lice
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Portrait credit | Shortlist</title>
+  <title>${heading} | Shortlist</title>
   <link rel="icon" href="/assets/mark.svg">
   <link rel="stylesheet" href="/assets/font.css">
   <link rel="stylesheet" href="/style.css">
@@ -25,13 +26,14 @@ export function creditPage({ file, frame = '', title, author, url, license, lice
   <main class="credit-page">
     <a class="brand" href="/"><img src="/assets/mark.svg" alt="" width="34" height="34">Shortlist</a>
     <section class="sheet">
-      <span class="portrait portrait-credit ${frame}"><img class="credit-portrait" src="/assets/portraits/${file}" alt="" width="108" height="108"></span>
-      <h1>Portrait credit</h1>
+      ${isMark ? `<img class="credit-mark" src="/assets/marks/${file}" alt="" width="136" height="88">` :
+      `<span class="portrait portrait-credit ${frame}"><img class="credit-portrait" src="/assets/portraits/${file}" alt="" width="108" height="108"></span>`}
+      <h1>${heading}</h1>
       <h2>${link(url, title)}</h2>
       <p>${escape(author)}${originalUrl ? ' · ' + link(originalUrl, 'Original source') : ''}</p>
       <p>${escape(changes)}</p>
-      <p>${license.startsWith('CC BY') ? 'This version is available under ' : ''}${link(licenseUrl, license)}.</p>
-      <p class="fine">The credit applies to this image. It does not imply endorsement by the photographer or subject.</p>
+      <p>${license.startsWith('CC BY') ? 'This version is available under ' : ''}${licenseUrl ? link(licenseUrl, license) : escape(license)}</p>
+      <p class="fine">The credit applies to this image. It does not imply endorsement by the creator, subject or organization.</p>
     </section>
     <p>Close this tab to return to the puzzle.</p>
   </main>

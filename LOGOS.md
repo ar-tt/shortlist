@@ -1,4 +1,18 @@
-# Shortlist V7 · Organization logo review
+# Shortlist V10 · Artwork register
+
+[Coverage for all 60 profiles](content/logo-coverage.md) · [School marks on hold](content/logo-holds.md) · [Source and license records](content/mark-credits.mjs) · [Exact label mapping](public/organization-art.mjs)
+
+The public set contains 272 images. V10 retains the 35 files from the earlier review and adds 237 locally stored PNGs, including eight flags. All 64 retired V6 file paths stay disabled. Some institutions now have different, independently sourced artwork. Each addition has a source, creator or attribution, reported terms and a description. Sources include Wikimedia Commons and the [Simple Icons collection](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md). File-page license statements describe the source's copyright status. They do not confer trademark permission, sponsorship or clearance. This is an editorial review for a free pilot. No organization was asked to endorse the game.
+
+* The server serves only exact filenames. Each new asset links to its own credit page through the HTTP Link header and through Logo credits under the current puzzle. Attribution appears when the corresponding organization is visible. The three original special notices still appear where required.
+* School, work, team and title artwork can be historic or a current version for an earlier organization. Team and athletic wordmarks sometimes identify a school. A district, federation, parent, studio or record label gets a separate label alongside the specific title or institution. A flag identifies a jurisdiction or team. Neither flags nor related artwork count as a direct match in the inventory.
+* For example, [Berlin 2009](https://commons.wikimedia.org/wiki/File:Berlin2009.PNG) marks the athletics championships and [Inception](https://commons.wikimedia.org/wiki/File:Inception-wordmark.svg) uses its title treatment. USA Gymnastics appears on the junior national team entry supported by its [2012 roster](https://usagym.org/2012-13-u-s-womens-national-teams-announced/).
+* The game uses plain initials for unresolved entries. A generic school or job pictogram can still describe the type of clue. It never represents a named organization. No third-party image request is needed to play.
+* Keep the [credits](content/mark-credits.mjs), links to applicable Creative Commons licenses and adaptation notes with the files. Some marks use a share-alike license. Keep those image versions under the indicated terms. Review individual source files and institutional rules before reusing them in other contexts.
+
+The following historical register refers to the smaller original set. Its profile counts and fallback illustrations applied to V7.
+
+## Earlier V7 review
 
 December 24, 2026 · U.S. local pilot · 99 images, 103 V6 labels
 

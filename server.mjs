@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url'
 import { archive, play } from './game.mjs'
 import { gameDay, gameLink, edition, issue, nextReset } from './public/rules.mjs'
 import { board, header, markNotices } from './public/view.mjs'
+import markCredits from './content/mark-credits.mjs'
+import { artwork, associated } from './public/organization-art.mjs'
 import { marks } from './public/marks.mjs'
 import portraits from './content/portraits.mjs'
 import { footer } from './notices.mjs'
@@ -28,6 +30,7 @@ const modules = [
   '/app.mjs',
   '/icons.mjs',
   '/marks.mjs',
+  '/organization-art.mjs',
   '/view.mjs',
   '/rules.mjs',
   '/landing.mjs',
@@ -197,7 +200,7 @@ export async function handleRequest(req, res) {
             .replaceAll('%TITLE%', title)
             .replaceAll('%DESCRIPTION%', description)
             .replace('%HEADER%', header(!dated || day === today, mode))
-            .replace('%FOOTER%', () => footer({ playing: true, marks: markNotices(initial.profile.experience) }))
+            .replace('%FOOTER%', () => footer({ playing: true, marks: markNotices(initial) }))
             .replace('%BOARD%', () => board(initial, today, 0, practice, false))
             .replace('%DATA%', () => data),
           'text/html', cache,
@@ -206,6 +209,16 @@ export async function handleRequest(req, res) {
     }
     // Keep licensing information available at first display without sending
     // identifying titles or source URLs inside the unsolved puzzle.
+    if (path.startsWith('/artwork/')) {
+      const file = path.slice('/artwork/'.length)
+      if (Object.hasOwn(markCredits, file)) {
+        const { author, source, terms, licenseUrl, note } = markCredits[file]
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+        return send(200, creditPage({
+          file, title: associated[artwork[file][0]] || artwork[file][0], author, url: source, license: terms, licenseUrl, changes: note,
+        }, true))
+      }
+    }
     if (path.startsWith('/credits/')) {
       const photo = credits.get(path.slice('/credits/'.length))
       if (photo) {
@@ -220,6 +233,8 @@ export async function handleRequest(req, res) {
       try {
         const data = await readAsset(path)
         if (knownMark || knownPhoto) res.setHeader('X-Robots-Tag', 'noindex')
+        if (knownMark && Object.hasOwn(markCredits, path.slice('/assets/marks/'.length)))
+          res.setHeader('Link', '</artwork/' + path.slice('/assets/marks/'.length) + '>; rel="describedby"')
         if (knownPhoto) {
           res.setHeader('Link', `</credits/${path.slice(photoPath.length)}>; rel="describedby"`)
         }

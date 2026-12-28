@@ -1,10 +1,10 @@
-# Shortlist V9
+# Shortlist V10
 
 Two daily games about real careers. Name an executive in Finance or try Famous for a more familiar mix of presidents, athletes and entertainers.
 
 [Play Shortlist](https://shortlist-nine-gray.vercel.app/) · [Finance](https://shortlist-nine-gray.vercel.app/play) · [Famous](https://shortlist-nine-gray.vercel.app/famous) · [Profile audit](content/audit.md) · [Read the review](COUNCIL.md) · [Profile disclosure, privacy and credits](https://shortlist-nine-gray.vercel.app/legal)
 
-A Three.js card deck opens over an illustrated New York harbor. Flip the cards for the rules, then follow a trail of printed clues through the résumé. Review unlocked clues by tapping the numbers, dragging the ferry or using the arrow keys. Follow the link to the exact position that explains a clue. The game uses independent portraits, 35 reviewed organization marks and original illustrations. The [rights review](LEGAL.md) records unresolved questions about the name, marks and uses of personal identities. This is a playable pilot.
+A Three.js card deck opens over an illustrated New York harbor. Flip the cards for the rules, then follow a trail of printed clues through the résumé. Review unlocked clues by tapping the numbers, dragging the ferry or using the arrow keys. Follow the link to the exact position that explains a clue. The game uses independent portraits, a library of 264 marks and eight flags, and original illustrations. The [rights review](LEGAL.md) records unresolved questions about the name, marks and uses of personal identities. This is a playable pilot.
 
 ## GitHub and Vercel
 
@@ -40,7 +40,7 @@ Port 4407 leaves V6 on 4400 available for comparison. The save format and rotati
 
 Each profile has an education list ordered newest first and four groups of work history ordered from early jobs to later positions. Keep roles at the same employer together and put earlier appointments first in each group. Add a verified PhD or other degree as another school entry with its own year, title and school. Transfer attendance is identified separately. Honorary awards are excluded.
 
-The original research notes are in [finance sources](content/finance-sources.md) and [investor sources](content/investors-sources.md). The [expanded roster](content/rotation.md) links to the public biographies, interviews and filings for each added profile. These records contain spoilers. Years refer to events such as graduation, a promotion or a public offering. Role descriptions help identify the person and may be historical. The mystery avatar gives way to a portrait at the final clue. An original skyline carries a subject-specific caption on the last clue. Shortlist assigns the same illustration to an organization wherever it appears.
+The original research notes are in [finance sources](content/finance-sources.md) and [investor sources](content/investors-sources.md). The [expanded roster](content/rotation.md) links to the public biographies, interviews and filings for each added profile. These records contain spoilers. Years refer to events such as graduation, a promotion or a public offering. Role descriptions help identify the person and may be historical. The mystery avatar gives way to a portrait at the final clue. An original skyline carries a subject-specific caption on the last clue. Exact names select local artwork. Where an entry uses an associated organization’s mark, the timeline labels it. Unmatched entries show game initials.
 
 ### Adding an executive
 
@@ -77,11 +77,11 @@ Mark an inferred period with `estimated: true`. Keep known employer bounds in `c
 
 Each [early-career place](content/career-places.md) refers to a workplace in the second clue. Beginning with the third clue, the profile counts revealed positions and distinct organization names. Returning to an organization creates a new timeline entry and still counts as one organization.
 
-The [logo register](LOGOS.md) covers all 99 V6 files. The renderer and server share [one allowlist](public/marks.mjs). Keep image credits with the corresponding visible organizations. Only the 35 reviewed files belong under `public/assets/marks/`.
+The [logo register](LOGOS.md) covers the original 99 V6 files and the V10 additions. See [coverage by person](content/logo-coverage.md), [pending school marks](content/logo-holds.md) and the [player accessibility review](PLAYERS.md). These documents contain spoilers. The renderer and server share [one allowlist](public/marks.mjs). Keep image credits with the corresponding visible organizations. Only the 272 listed images belong under `public/assets/marks/`.
 
 The [portrait register](content/portrait-sources.md) records all 60 credited photographs. Each photo has a credit document at `/credits/{file}`. Follow the source, license and modification notices when reusing images. The records contain spoilers. Editorial role labels and dates are not live updates.
 
-Keep the server, manifest files, public assets, editorial notes, licenses and source code together. Install dependencies from the lockfile. Do not serve the working directory as a static site. The server allowlist excludes private notes, test captures and retired art. The V9 source ZIP and the Git repository both include the full source tree.
+Keep the server, manifest files, public assets, editorial notes, licenses and source code together. Install dependencies from the lockfile. Do not serve the working directory as a static site. The server allowlist excludes private notes, test captures and retired art. The V10 source ZIP and the Git repository both include the full source tree.
 
 ## Implementation and checks
 

@@ -14,7 +14,7 @@ async function checkMarks(page) {
   const entries = await page.locator('.affiliations a, .history .position').evaluateAll((rows) =>
     rows.map((row) => {
       const compact = row.matches('a')
-      const label = compact ? 'span' : row.closest('.education') ? 'h3' : '.employer, .org'
+      const label = compact ? 'span:not(.org-mark)' : row.closest('.education') ? 'h3' : '.employer, .org'
       const symbol = row.querySelector(':scope > .org-mark')
       return [row.querySelector(label).textContent, compact, symbol.getAttribute('src'), symbol.tagName]
     }),
@@ -22,7 +22,7 @@ async function checkMarks(page) {
   const visible = new Set()
   for (const [org, compact, src, tag] of entries) {
     const file = markFile(org, compact)
-    assert.equal(tag.toLowerCase(), file ? 'img' : 'svg', org)
+    assert.equal(tag.toLowerCase(), file ? 'img' : 'span', org)
     assert.equal(src, file ? '/assets/marks/' + file : null, org)
     if (file) {
       seen.add(file)
@@ -37,7 +37,7 @@ async function checkMarks(page) {
   ])
     assert.equal(text.join('').includes(credit), visible.has(file), file)
   if (visible.has('fidelity-investments.png'))
-    assert.deepEqual(await page.locator('.mark-notices a').evaluateAll((links) => links.map((a) => a.href)), [
+    assert.deepEqual(await page.locator('.mark-notices a[href^="https:"]').evaluateAll((links) => links.map((a) => a.href)), [
       'https://commons.wikimedia.org/wiki/File:Fidelity_Logo.jpg',
       'https://creativecommons.org/licenses/by-sa/4.0/',
     ])
@@ -292,7 +292,13 @@ try {
     await page.locator('dialog [data-close]').tap()
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
-  if (mode === 'finance') assert.deepEqual(seen, new Set(Object.values(marks)))
+  const expectedFiles = new Set()
+  for (const day of dates) {
+    const round = play(day, Array(5).fill(null), gameDay(), mode)
+    for (const { org } of [...round.profile.experience, round.clues[0], ...round.profile.earlierEducation])
+      if (marks[org]) expectedFiles.add(marks[org])
+  }
+  for (const file of expectedFiles) assert.ok(seen.has(file), file)
   console.log('Checked all', seen.size, 'restored marks in the archive')
   const firstExpired = new Date(dates.at(-1))
   firstExpired.setUTCDate(firstExpired.getUTCDate() - 1)

@@ -1,5 +1,10 @@
+import { artwork } from './organization-art.mjs'
+
+const additional = Object.entries(artwork).flatMap(([file, labels]) => labels.map(label => [label, file]))
+
 // Only named, visible organizations can select a file. See LOGOS.md for each decision.
 export const marks = Object.freeze({
+  ...Object.fromEntries(additional),
   AllianceBernstein: 'alliancebernstein.png',
   'ARK Invest': 'ark-invest.png',
   'Bank of America': 'bank-of-america.png',

@@ -66,7 +66,7 @@ function updateTimer() {
 
 function display() {
   main.innerHTML = board(round, today, stats(records, today).streak, practice)
-  $('.mark-notices').innerHTML = markNotices(round.profile.experience)
+  $('.mark-notices').innerHTML = markNotices(round)
   if(round.done && matchMedia('(max-width:660px)').matches) {
     const ticket = main.querySelector('.preview-ticket')
     paintTicket(ticket, round).then(()=>{

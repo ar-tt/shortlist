@@ -356,7 +356,11 @@ dialog[data-kind=ticket]{width:min(605px,94vw)}
 .ways #hints{background:#eaf0fc}
 .ways #hints:hover{background:#dbe7ff}
 .edition-switch{display:flex;align-items:center;gap:5px;justify-content:center;font-size:14px;font-weight:630;color:var(--blue);border-top:1px solid var(--line);margin:12px 0 -6px;padding:12px 0 6px}
-.edition-switch:hover{text-decoration:underline}
+.edition-switch:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+  .edition-switch svg{transition:transform .18s ease}
+  .edition-switch:is(:hover,:focus-visible) svg{transform:translateX(4px)}
+}
 .hint-list{display:grid;gap:6px;margin:14px 0}
 .hint-list button{position:relative;display:block;padding:10px 38px 10px 14px;text-align:left;line-height:1.32;border-radius:7px;border:1px solid #c6ced8;background:#fffef9;color:var(--ink)}
 .hint-list button:is(:hover,:focus-visible){background:#edf3ff;border-color:var(--blue)}
@@ -367,7 +371,7 @@ dialog[data-kind=ticket]{width:min(605px,94vw)}
 .cover-caption{position:absolute;z-index:1;top:13%;right:4%;max-width:58%;text-align:right;text-wrap:balance;font:570 clamp(13px,3.5cqw,28px)/1.1 var(--print);color:white;text-shadow:0 1px 4px #102545}
 @media(max-width:660px){
  .ways{margin-top:6px}
- .ways #pass,.ways #hints{font-size:13px;min-height:37px}
+ .ways #pass,.ways #hints{font-size:13px;min-height:44px}
  .edition-switch{margin:7px 0 -3px;min-height:36px;padding:5px 0 2px;font-size:13px}
  .hint-list{gap:5px}
  .hint-list button{padding:8px 30px 8px 10px}

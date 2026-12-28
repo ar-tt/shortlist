@@ -30,28 +30,41 @@ export function icon(name, size = 20) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`
 }
 
-// Original illustrations for unlisted organizations and small-space fallbacks.
-const campus = [
-  '<path d="M6 18 24 8l18 10v3H6zM9 36h30v3H9z"/><path stroke="currentColor" stroke-width="4" d="M13 22v12m7-12v12m8-12v12m7-12v12"/><circle cx="24" cy="15.5" r="2" fill="white"/>',
-  '<path fill-rule="evenodd" d="M8 19h9v-5h3V9l4-4 4 4v5h3v5h9v19H8zM12 24v9h2v-9zm22 0v9h2v-9zM20 38h8v-9a4 4 0 0 0-8 0zM21 18a3 3 0 1 0 6 0 3 3 0 0 0-6 0z"/>',
-  '<path d="M10 22h28v3H10zm2-2a12 12 0 0 1 24 0zM7 37h34v3H7z"/><path stroke="currentColor" stroke-width="3.5" d="M14 26v9m7-9v9m6-9v9m7-9v9M24 5v4"/>',
-]
-const office = [
-  '<path d="M8 38V16l15-5v27zm18 0V7l14 5v26z"/><path stroke="white" stroke-width="2.5" d="M13 20v13m5-15v15m13-18v18m4-16v16"/>',
-  '<path d="M7 38V23h8v15zm11 0V12h4V7h4v5h4v26zm15 0V19h8v19z"/><path stroke="white" stroke-width="2" d="M21 18h6m-6 6h6m-6 6h6"/>',
-  '<path d="M8 39V14l22-7v32zM32 19l8 3v17h-8z"/><path stroke="white" stroke-width="2" d="M13 18l12-3m-12 8 12-2m-12 7 12-1m-12 6h12"/>',
-]
-const tones = ['#3957a3', '#9a4633', '#206f70', '#81486d', '#364979', '#946020', '#58499f']
+// These typeset abbreviations are distinct from verified brand art. They
+// depend only on the label already on screen, never the unrevealed employer.
+const shorthand = new Map(Object.entries({
+  'Harvard Business School': 'HBS', 'Harvard Law School': 'HLS', 'Harvard University': 'HU',
+  'Federal Reserve Board': 'FRB', 'Federal Open Market Committee': 'FOMC',
+  'U.S. Department of the Treasury': 'UST', 'U.S. Senate': 'US', 'U.S. Navy': 'USN',
+  'U.S. House of Representatives': 'US', 'U.S. Department of Defense': 'DoD',
+  'The Wharton School': 'WS', 'University of Oxford': 'OX', 'University of Cambridge': 'CAM',
+  'University of Southern California': 'USC', 'Stanford Graduate School of Business': 'GSB',
+  'Duke University, Fuqua School of Business': 'FSB', 'LinkedIn': 'LI',
+  'World Health Organization': 'WHO', 'United Nations': 'UN',
+  'New York Stock Exchange': 'NYSE', 'European Parliament': 'EP',
+}))
+function abbreviation(org) {
+  if (shorthand.has(org)) return shorthand.get(org)
+  const words = org.replaceAll('’', '').match(/[\p{L}\p{N}]+/gu) || []
+  const main = words.filter(w => !/^(the|of|a|and|in|for|at|on|de|la|to|inc|ltd|llc)$/i.test(w))
+  const parts = main.length ? main : words
+  if (parts.length === 1) {
+    const word = parts[0]
+    const capitals = word.match(/[\p{Lu}0-9]/gu)
+    if (capitals?.length > 1) return capitals.slice(0,4).join('')
+    return word.slice(0, 2).toUpperCase()
+  }
+  return parts.slice(0, 3).map(w => w[0]).join('').toUpperCase()
+}
+
 export function orgMark(org, school = false, compact = false) {
   const file = markFile(org, compact)
   if (file) {
     const wide = ['donaldson-lufkin-jenrette.png','salomon-brothers.png'].includes(file)
     const alternate = wide ? orgMark(org, school, true).replace('class="org-mark"', 'class="org-mark phone-mark"') : ''
-    return `<img class="org-mark" src="/assets/marks/${file}" alt="" aria-hidden="true" width="48" height="48">${alternate}`
+    return `<img class="org-mark" src="/assets/marks/${file}" alt="" aria-hidden="true" width="48" height="48" decoding="async">${alternate}`
   }
-  let hash = 0
-  for (const ch of org) hash = (Math.imul(hash, 31) + ch.codePointAt(0)) >>> 0
-  const symbols = school ? campus : office
-  const color = tones[(hash >>> 11) % tones.length]
-  return `<svg aria-hidden="true" class="org-mark" width="48" height="48" viewBox="0 0 48 48" color="${color}" fill="currentColor"><rect width="48" height="48" rx="9" opacity=".1"/>${symbols[(hash >>> 16) % symbols.length]}</svg>`
+  const short = abbreviation(org)
+  const hue = Array.from(org).reduce((n, ch) => (n * 31 + ch.codePointAt(0)) % 6, 0)
+  return `<span class="org-mark" data-short="${short}" data-tone="${hue}" data-letters="${short.length}" aria-hidden="true"></span>`
 }

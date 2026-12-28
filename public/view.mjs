@@ -1,4 +1,5 @@
 import { icon, orgMark } from './icons.mjs'
+import { associated, artwork } from './organization-art.mjs'
 import { markFile } from './marks.mjs'
 import { STAGES, issue, recordKey, isBonus, COST, gameLink } from './rules.mjs'
 
@@ -131,6 +132,26 @@ function profileHeader(round) {
  </section>`
 }
 
+// Make a studio, district, federation or parent mark understandable without
+// recognizing the image. Do not imply that the artist worked for a distributor.
+function relationship(org) {
+  if (!Object.hasOwn(associated, org)) return ''
+  const label = associated[org]
+  return `<p class="art-label">Logo of ${escapeText(label)}</p>`
+}
+
+const degreeNames = {
+  MBA: 'Master of Business Administration', PhD: 'Doctor of Philosophy',
+  AB: 'Bachelor of Arts', BA: 'Bachelor of Arts', BS: 'Bachelor of Science',
+  MA: 'Master of Arts', MS: 'Master of Science', MSc: 'Master of Science',
+  JD: 'Juris Doctor', DESS: 'Postgraduate specialist diploma',
+}
+function degreeName(school) {
+  const short = school.title.match(/^([A-Za-z]+)\b/)?.[1]
+  if (!Object.hasOwn(degreeNames, short) || school.detail?.includes(degreeNames[short])) return ''
+  return `<p class="degree-name">${degreeNames[short]}</p>`
+}
+
 function education(round) {
   const schools = schoolsFor(round)
   const first = round.clues.length === 1 ? 'milestone newest' : 'milestone'
@@ -139,8 +160,8 @@ function education(round) {
       .map(
         (school, i) => `<li class="position">${orgMark(school.org, true)}
       <div id="${schoolAnchor(i)}" tabindex="-1" class="jobs ${i === 0 ? first : ''}">
-        <h3>${school.org}</h3>
-        <p class="org">${school.title}</p>
+        <h3>${school.org}</h3>${relationship(school.org)}
+        <p class="org">${school.title}</p>${degreeName(school)}
         <p class="period">${school.period || school.year}</p>
         ${school.detail ? `<p class="description">${school.detail}</p>` : ''}
       </div>
@@ -154,7 +175,7 @@ function experience({ clues, profile, mode }) {
   function company({ org, duration, roles }) {
     const grouped = roles.length > 1
     const heading = grouped
-      ? `<h3 class="employer">${org}</h3><p class="tenure">${duration || roles.length + (mode === 'famous' ? ' milestones' : ' positions')}</p>`
+      ? `<h3 class="employer">${org}</h3>${relationship(org)}<p class="tenure">${duration || roles.length + (mode === 'famous' ? ' milestones' : ' positions')}</p>`
       : ''
     function position({ title, period, detail, step, noteStep }) {
       const anchor = step ? `id="step-${step}" tabindex="-1"` : noteStep ? `id="note-${noteStep}" tabindex="-1"` : ''
@@ -165,7 +186,7 @@ function experience({ clues, profile, mode }) {
         step === clues.length - 1 && 'newest',
       ]
       return `<li ${anchor} class="${classes.filter(Boolean).join(' ')}">
-        ${grouped ? `<h4>${title}</h4>` : `<h3>${title}</h3><p class="org">${org}</p>`}
+        ${grouped ? `<h4>${title}</h4>` : `<h3>${title}</h3><p class="org">${org}</p>${relationship(org)}`}
         <p class="period">${period}</p>
         ${detail ? `<p class="description">${detail}</p>` : ''}
       </li>`
@@ -177,8 +198,9 @@ function experience({ clues, profile, mode }) {
     <ul>${profile.experience.map(company).join('')}</ul></section>`
 }
 // Only show a proprietor or image credit once the corresponding employer is visible.
-export function markNotices(experience) {
-  const files = new Set(experience.map(({ org }) => markFile(org)))
+export function markNotices(round) {
+  const entries = [...schoolsFor(round), ...round.profile.experience]
+  const files = new Set(entries.map(({ org }) => markFile(org)))
   const notices = []
   if (files.has('citigroup.png'))
     notices.push(
@@ -192,6 +214,17 @@ export function markNotices(experience) {
     notices.push(
       '<a href="https://commons.wikimedia.org/wiki/File:Fidelity_Logo.jpg" target="_blank" rel="noopener noreferrer">Fidelity Logo</a> by Prodbot, cropped and converted to PNG. Original and crop licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Fidelity marks belong to FMR LLC or its affiliates.',
     )
+  const credits = new Map()
+  for (const { org } of entries) {
+    const file = markFile(org)
+    if (file && Object.hasOwn(artwork, file) && !credits.has(file))
+      credits.set(file, Object.hasOwn(associated, org) ? associated[org] : org)
+  }
+  if (credits.size) {
+    const links = [...credits].map(([file, name]) =>
+      `<a href="/artwork/${file}" target="_blank" rel="noopener noreferrer">${escapeText(name)}</a>`)
+    notices.push(`<details><summary>Logo credits (${links.length})</summary>${links.join(' · ')}</details>`)
+  }
   return notices.join(' ')
 }
 
@@ -250,7 +283,7 @@ function controls(round, ready) {
    ${final ? '' : `<button type="button" id="hints" aria-haspopup="dialog" ${ready ? '' : 'disabled'}>${icon('search',16)} Name hints</button>`}
    <button type="button" id="pass" class="skip-clue" ${ready ? '' : 'disabled'}>${final ? 'Give up' : 'Skip clue · −' + COST + ' pts ' + icon('next',16)}</button></div>
    <p id="error" class="warning" role="alert" hidden></p>
-   ${final ? '' : '<p id="guess-hint">Name hints are free. A miss or skip costs 20 points.</p>'}
+   ${final ? '' : '<p id="guess-hint">Free hints give you five names. A miss or skip costs 20 points.</p>'}
  </form>`
 }
 function clueFile(round) {
@@ -368,7 +401,7 @@ export function dialogBody(kind, dates, records, stats, day, round) {
     body = `<p>${famous ? 'Famous draws on public biographies, interviews and career records. The first clue can be a school, training or childhood milestone. Single dates may mark releases, performances or events.' : 'Shortlist builds each career from public biographies, filings and interviews. This reconstruction may differ from the executive’s LinkedIn® page. Roles may be missing or have changed since our review.'}</p>
       <p>“Estimated” marks dates inferred from known events. Year-only durations are approximate. Overlapping roles count once toward the time at each organization.</p>
       <p>The location identifies an early career setting. The counts cover only the entries you’ve uncovered so far.</p>
-      <p>Logos help identify schools and employers. Some show a parent organization or a design from another year. All marks belong to their respective owners.</p>
+      <p>Logos identify schools, employers, teams or related organizations. Some are historical designs. Colored initials are abbreviations. The skyline is the same for every puzzle. All marks belong to their respective owners.</p>
       ${round.profile.photo ? photoNotice(round) : '<p>The last clue adds a portrait and three possible names.</p>'}
       <p class="fine">Read the <a href="/legal" target="_blank" rel="noopener noreferrer">profile disclosure</a> for what we leave out and why.</p>`
   } else if (kind === 'more') {

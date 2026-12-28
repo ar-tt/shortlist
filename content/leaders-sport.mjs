@@ -385,6 +385,7 @@ export default [
     hint: 'Her Paris vault included a Yurchenko double pike named after her.',
     note: 'Her day care had planned a trip to a farm. Rain sent the group to a gym instead, and she came home with a letter inviting her to take classes.',
     sources: [
+      ['National team roster', 'https://usagym.org/2012-13-u-s-womens-national-teams-announced/'],
       ['Junior national results', 'https://usagym.org/priessman-wins-junior-womens-all-around-at-visa-championships/'],
       ['USA Gymnastics', 'https://members.usagym.org/pages/athletes/athleteListDetail.html?id=164887'],
       ['Academy of Achievement', 'https://achievement.org/video/simone-biles-5/'],
@@ -397,7 +398,7 @@ export default [
     ],
     stages: [
       [
-        ['2012', 'U.S. Championships', 'Junior vault champion', 'Won vault and placed third in the junior all-around in St. Louis.'],
+        ['June 2012', 'USA Gymnastics', 'Junior national team member', 'Won the junior vault title and placed third in the all-around at the U.S. Championships in St. Louis. She earned a spot on the 2012–13 junior national team.'],
         ['March 2013', 'American Cup', 'Senior international debut', 'Finished second in the all-around behind teammate Katelyn Ohashi.'],
         ['August 2013', 'U.S. Championships', 'Senior national champion', 'Claimed her first senior all-around title in Hartford, Connecticut.'],
         ['October 2013', 'World Championships · Antwerp', 'All-around champion', 'Won the world title at 16 and added floor gold, vault silver and beam bronze.'],

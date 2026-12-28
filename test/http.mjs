@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert'
 import { readFile, readdir } from 'node:fs/promises'
 import { archive } from '../game.mjs'
 import { gameDay } from '../public/rules.mjs'
+import markCredits from '../content/mark-credits.mjs'
 import { marks } from '../public/marks.mjs'
 import portraits from '../content/portraits.mjs'
 import { checkRoundData, origin } from './support.mjs'
@@ -89,6 +90,21 @@ for (const [, decision, file] of decisions) {
   assert.equal(Buffer.from(await res.arrayBuffer()).toString('ascii', 1, 4), 'PNG')
 }
 console.log('Checked all 99 marks against the review, public files and HTTP allowlist')
+for (const file of Object.keys(markCredits)) {
+  const image = await get('/assets/marks/' + file)
+  assert.equal(image.status, 200, file)
+  assert.equal(image.headers.get('link'), '</artwork/' + file + '>; rel="describedby"')
+  assert.equal(image.headers.get('content-type'), 'image/png')
+  assert.equal(Buffer.from(await image.arrayBuffer()).toString('ascii', 1, 4), 'PNG')
+  const credit = await get('/artwork/' + file)
+  assert.equal(credit.status, 200, file)
+  assert.match(credit.headers.get('x-robots-tag'), /noindex/)
+  const html = await credit.text()
+  assert.ok(html.includes(markCredits[file].source.replaceAll('&', '&amp;')), file)
+  assert.ok(html.includes('/assets/marks/' + file), file)
+}
+assert.equal((await get('/artwork/unknown.png')).status, 404)
+console.log('Checked', Object.keys(markCredits).length, 'additional images and credit pages')
 const retired = [
   '4c6ff3d6c8f6e0',
   '5e265ea75e85b6',
