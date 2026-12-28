@@ -25,7 +25,7 @@ export default {
   'charlie-munger': 'A weather forecaster turns to investing.',
   'carl-icahn': 'A former medical student takes over an airline.',
   'steve-schwarzman': 'A library gets a new name.',
-  'ken-griffin': 'A student trades stocks from a dorm room.',
+  'ken-griffin': 'What could a student do with a phone, a computer and a fax machine?',
   'bill-ackman': 'An investment fund borrows a name from Manhattan.',
   'melinda-gates': 'A software career takes a turn toward global health.',
   'masayoshi-son': 'A student invention opens the door to a tech empire.',

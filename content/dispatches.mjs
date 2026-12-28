@@ -31,9 +31,9 @@ export default {
   ],
   'david-rubenstein': [
     "A Duke graduate turned White House adviser used his fortune to help repair the Washington Monument.",
-    "Two years out of law school, this future Baltimore Orioles owner advised senators on the US Constitution.",
+    "Before co-founding the investment firm Carlyle, he advised US senators on the Constitution.",
     "After four years advising President Jimmy Carter, he returned to private law practice in Washington.",
-    "He co-founded the Carlyle Group in Washington six years after leaving the White House.",
+    "Six years after leaving the White House, he helped start an investment firm in Washington.",
     "In 2024, this private equity investor led the group that bought his hometown Baltimore Orioles.",
   ],
   'reid-hoffman': [

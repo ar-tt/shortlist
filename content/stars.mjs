@@ -494,9 +494,9 @@ export default [
       about: "As a child in the Smoky Mountains she traveled to Knoxville to perform on local radio and television. Writing songs for other singers helped establish her in Nashville before a regular television duet turned her into a familiar face. Film roles, a theme park and a program that delivers books to children have all drawn on stories from her Tennessee childhood.",
       notes: [
         "One of 12 children, this country singer left for Nashville the day after graduation.",
-        "She sang at the Grand Ole Opry as a teen and co-wrote a country hit with her uncle.",
+        "Long before she wrote “Jolene,” she sang at Nashville’s Grand Ole Opry as a teenager.",
         "She turned a childhood memory of a patchwork coat into the song “Coat of Many Colors.”",
-        "She wrote “Jolene” and starred with Jane Fonda in 9 to 5, singing the title song.",
+        "She starred with Jane Fonda in the office comedy 9 to 5 and sang its title song.",
         "The writer of “I Will Always Love You” started the Imagination Library to mail children free books.",
       ],
     },
