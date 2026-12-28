@@ -495,3 +495,17 @@ dialog[data-kind=fact]{width:min(470px,calc(100% - 20px));max-height:calc(100dvh
 .double-link.edition-switch{margin:0;border-top:none}
 .dialog-body[tabindex="0"]:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
 .dialog-body .week-ticket{border-top:0;margin-top:0}
+
+/* An unsigned ticket before the portrait. No clues about age, job or gender. */
+.avatar:has(.mystery-stamp){container-type:inline-size;background:#113366}
+.mystery-stamp{
+  display:grid;place-items:center;width:100%;height:100%;position:relative;
+  color:#102e5b;font:680 71cqw/1 var(--print);
+  background:radial-gradient(circle,#ffefd1 0%,#ffdf96 64%,#ffcb62 100%);
+  text-shadow:1.7cqw 2.4cqw 0 #fff6dd;isolation:isolate;
+}
+.mystery-stamp:before,.mystery-stamp:after{content:'';position:absolute;border-radius:50%;z-index:-1}
+.mystery-stamp:before{inset:3%;border:1.5cqw solid #163762}
+.mystery-stamp:after{inset:9%;border:1px dashed #784b16}
+.jobs:target,.jobs:focus-visible{outline:2px solid #2054ae;outline-offset:4px;border-radius:2px}
+@media(forced-colors:active){.mystery-stamp{color:CanvasText;text-shadow:none}}

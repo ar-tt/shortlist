@@ -29,6 +29,8 @@ test('300 distinct clues, six formerly sparse schools and a written final clue f
         assert.ok(!notes.has(text), text)
         notes.add(text)
         const html = board(turn, today, 0)
+        assert.equal(html.includes('class="mystery-stamp"'), step < 4)
+        assert.ok(!html.includes('mystery.svg'))
         assert.equal((html.match(/class="leaf"/g) || []).length, step + 1)
         assert.ok(html.includes('id="clue-' + step + '"'))
         assert.ok(html.includes('aria-describedby="clue-' + step))

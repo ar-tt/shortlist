@@ -107,13 +107,15 @@ function profileHeader(round) {
     : round.mode === 'famous'
     ? `<a class="career-counts" href="#experience">${p.roleCount} career milestones</a>`
     : `<a class="career-counts" href="#experience">${p.roleCount} ${p.roleCount === 1 ? 'role' : 'roles'} · ${p.employerCount} ${p.employerCount === 1 ? 'organization' : 'organizations'}</a>`
-  const avatar = p.photo ? 'portraits/' + p.photo : 'mystery.svg'
+  const avatar = p.photo
+    ? `<img src="/assets/portraits/${p.photo}" width="152" height="152" alt="${round.mode === 'famous' ? 'Portrait' : 'Executive portrait'}">`
+    : '<span class="mystery-stamp" aria-hidden="true">?</span>'
   return `<section aria-labelledby="who" class="sheet profile ${final ? 'final' : ''}">
   <div class="banner${p.caption ? ' personal' : ''}">
     <img class="cover" src="/assets/skyline-1540.webp" srcset="/assets/skyline-880.webp 880w, /assets/skyline-1540.webp 1540w" sizes="(max-width: 850px) 100vw, 792px" alt="" width="792" height="198" fetchpriority="high">
     ${p.caption ? `<span class="cover-caption">${escapeText(p.caption)}</span>` : ''}
   </div>
-  <div class="avatar${p.frame ? ' ' + p.frame : ''}"><img src="/assets/${avatar}" width="152" height="152" alt="${p.photo ? (round.mode === 'famous' ? 'Portrait' : 'Executive portrait') : ''}"></div>
+  <div class="avatar${p.frame ? ' ' + p.frame : ''}">${avatar}</div>
   <div class="profile-tools">
     ${photoNotice(round)}
     <button class="options" data-modal="more" aria-label="More profile and puzzle options" aria-haspopup="dialog">•••</button>
@@ -123,7 +125,7 @@ function profileHeader(round) {
     <div class="intro">
       <h1 tabindex="-1" id="who">${done ? answer.name : final ? '<span class="sr">Name hidden</span><span class="hidden-name" aria-hidden="true"></span>' : round.mode === 'famous' ? 'Mystery figure' : 'Mystery executive'}</h1>
       ${p.headline || p.industry ? `<p class="headline">${p.headline || p.industry}</p>` : ''}
-      <p class="geo">${p.earlyCareerPlace ? 'Early career in ' + p.earlyCareerPlace : round.mode === 'famous' ? 'Can you name them before the portrait?' : 'What gave this career its start?'}</p>
+      <p class="geo">${p.earlyCareerPlace ? 'Early career in ' + p.earlyCareerPlace : 'Can you name them before the portrait?'}</p>
       ${counts}
     </div>
     <div class="affiliations">${affiliations}</div>
@@ -138,7 +140,8 @@ function profileHeader(round) {
 function relationship(org) {
   if (!Object.hasOwn(associated, org)) return ''
   const label = associated[org]
-  return `<p class="art-label">Logo of ${escapeText(label)}</p>`
+  const prefix = /School District$/.test(label) ? '' : 'Logo of '
+  return `<p class="art-label">${prefix}${escapeText(label)}</p>`
 }
 
 const degreeNames = {
@@ -301,7 +304,7 @@ function clueFile(round) {
     <div class="leaves">${notes.map((text,i)=>`<div class="leaf" ${i===n-1?'':'hidden'}>
       <div class="kicker">${icon(i===0?'cap':i===4?'search':'job',18)} ${labels[i]}</div>
       <p id="clue-${i}">${escapeText(text)}</p>
-      <a href="#${target(i)}">${i===0 ? (famous ? 'See early years' : 'See education') : i===4 ? 'See portrait' : (famous ? 'See milestone' : 'See position')} ${icon('right',16)}</a>
+      <a href="#${target(i)}">${i===0 ? (famous ? 'View school record' : 'View education') : i===4 ? 'See portrait' : (famous ? 'See milestone' : 'See position')} ${icon('right',16)}</a>
     </div>`).join('')}</div>
   </section>`
 }
