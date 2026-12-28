@@ -89,7 +89,7 @@ for (const [mode, people] of Object.entries(editions)) {
       assert.equal(person.experience.length, 4)
       assert.ok(person.experience.every((batch) => batch.length > 0))
       assert.ok(person.experience.flat().length >= 12, person.id)
-      assert.equal(result.profile.notes.length, 4)
+      assert.equal(result.profile.notes.length, 5)
       assert.ok(result.profile.about.length > 170)
       assert.ok(result.profile.caption)
       checkHistory(result, person)

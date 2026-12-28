@@ -51,7 +51,7 @@ function ticket(round, popup = false) {
     </div>`
 }
 
-function fact(round) {
+function fact(round, pass) {
   const { answer, corrected, profile } = round
   return `<div class="fact">
   ${ticket(round, true)}
@@ -69,6 +69,7 @@ function fact(round) {
   <div class="fact-actions"><button data-close class="ts-button">See result</button>${copyName()}</div>
   ${lookup(false, round.mode)}
   ${photoNotice(round)}
+  ${pass ? doubleAction(round, pass) : ''}
  </div>`
 }
 
@@ -122,7 +123,7 @@ function profileHeader(round) {
     <div class="intro">
       <h1 tabindex="-1" id="who">${done ? answer.name : final ? '<span class="sr">Name hidden</span><span class="hidden-name" aria-hidden="true"></span>' : round.mode === 'famous' ? 'Mystery figure' : 'Mystery executive'}</h1>
       ${p.headline || p.industry ? `<p class="headline">${p.headline || p.industry}</p>` : ''}
-      <p class="geo">${p.earlyCareerPlace ? 'Early career in ' + p.earlyCareerPlace : round.mode === 'famous' ? 'Start with a clue from their early life.' : 'The first clue is in the education history.'}</p>
+      <p class="geo">${p.earlyCareerPlace ? 'Early career in ' + p.earlyCareerPlace : round.mode === 'famous' ? 'Can you name them before the portrait?' : 'What gave this career its start?'}</p>
       ${counts}
     </div>
     <div class="affiliations">${affiliations}</div>
@@ -264,7 +265,7 @@ function controls(round, ready) {
   return `<form id="guess" autocomplete="off" class="${final ? 'last' : ''}">
    ${
      final
-       ? `<fieldset><legend><span>Final shortlist</span><span class="picked" aria-live="polite"></span></legend>
+       ? `<fieldset aria-describedby="clue-4"><legend><span>Final shortlist</span><span class="picked" aria-live="polite"></span></legend>
     <div class="finalists">${round.choices.map((name,i) => `<label><input type="radio" name="finalist" value="${escapeText(name)}" required><b aria-hidden="true">${'ABC'[i]}</b><span>${escapeText(name)}</span>${icon('check',18)}</label>`).join('')}</div>
    </fieldset>`
        : '<label for="name">Your guess</label>'
@@ -274,33 +275,32 @@ function controls(round, ready) {
       final
         ? ''
         : `<div class="field">
-     <input id="name" placeholder="Full name or surname" aria-describedby="guess-hint error" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="go" ${ready ? '' : 'disabled'}>
+     <input id="name" placeholder="Full name or surname" aria-describedby="clue-${round.clues.length - 1} guess-hint error" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" enterkeyhint="go" ${ready ? '' : 'disabled'}>
     </div>`
     }
     <button type="submit" class="ts-button" ${ready && !final ? '' : 'disabled'}><span class="guess-text">${final ? 'Choose a name first' : 'Guess'}</span></button>
    </div>
    <div class="ways">
-   ${final ? '' : `<button type="button" id="hints" aria-haspopup="dialog" ${ready ? '' : 'disabled'}>${icon('search',16)} Name hints</button>`}
+   ${final ? '' : `<button type="button" id="hints" aria-haspopup="dialog" ${ready ? '' : 'disabled'}>${icon('search',16)} Free name hints</button>`}
    <button type="button" id="pass" class="skip-clue" ${ready ? '' : 'disabled'}>${final ? 'Give up' : 'Skip clue · −' + COST + ' pts ' + icon('next',16)}</button></div>
    <p id="error" class="warning" role="alert" hidden></p>
-   ${final ? '' : '<p id="guess-hint">Free hints give you five names. A miss or skip costs 20 points.</p>'}
+   ${final ? '' : '<p id="guess-hint">See five names for free. Each miss or skip costs 20 pts.</p>'}
  </form>`
 }
 function clueFile(round) {
   const famous = round.mode === 'famous'
-  const labels = [famous ? 'Early years' : 'Education','Early career','Career move','Breakthrough','Final three']
+  const labels = ['Early years','Early career','Career move','Breakthrough','Final clue']
   const n=round.clues.length
   const evidence=new Set(round.profile.experience.flatMap(group=>group.roles.map(job=>job.noteStep)))
   const target = i => i===4 ? 'who' : (evidence.has(i)?'note-':'step-')+i
-  const notes=[...round.profile.notes]
-  if(n===STAGES)notes.push('Which name belongs on this profile? Try a name, then confirm your pick.')
+  const notes=round.profile.notes
   return `<section class="file" aria-label="Unlocked clues">
     <div class="path-head"><span>Clue ${n} of ${STAGES}</span>
       <div class="punches" role="group" aria-label="Review unlocked clues"><img class="clue-boat" src="/assets/ferry.svg" alt="" width="160" height="56" draggable="false">${labels.map((title,i)=>`<button type="button" data-leaf="${i}" aria-label="${i+1}. ${i<n?title:'Locked'}" aria-pressed="${n===i+1}" ${i>=n?'disabled':''}>${i<n?i+1:icon('lock',14)}</button>`).join('')}</div>
     </div>
-    <div class="leaves" aria-live="polite">${notes.map((text,i)=>`<div class="leaf" ${i===n-1?'':'hidden'}>
+    <div class="leaves">${notes.map((text,i)=>`<div class="leaf" ${i===n-1?'':'hidden'}>
       <div class="kicker">${icon(i===0?'cap':i===4?'search':'job',18)} ${labels[i]}</div>
-      <p>${escapeText(text)}</p>
+      <p id="clue-${i}">${escapeText(text)}</p>
       <a href="#${target(i)}">${i===0 ? (famous ? 'See early years' : 'See education') : i===4 ? 'See portrait' : (famous ? 'See milestone' : 'See position')} ${icon('right',16)}</a>
     </div>`).join('')}</div>
   </section>`
@@ -339,7 +339,29 @@ function result(round, today) {
     <a class="link" href="${escapeText(gameLink(round.mode,round.day,true))}">Replay for practice</a></div>
    </div>`
 }
-export function board(round, today, streak, practice = false, ready = true) {
+function doubleAction(round, pass, onBoard = false) {
+  const last = pass.stamps.at(-1)
+  if (last.count === 2) return `<div class="double-complete">${icon('check', 19)} Daily double · ${last.points}/200</div>`
+  const next = round.mode === 'famous' ? 'Finance' : 'Famous'
+  return `<a class="double-link${onBoard ? ' edition-switch' : ''}" href="${gameLink(next.toLowerCase())}">Play ${next} for a daily double ${icon('right', 17)}</a>`
+}
+
+function weekTicket(pass) {
+  if (!pass) return ''
+  const status = ['No puzzle completed', 'One puzzle completed', 'Daily double']
+  return `<section class="week-ticket" aria-label="Last seven days">
+    <div class="week-top"><h3>Last 7 days</h3><span>${pass.days} of 7 played</span></div>
+    <ol class="stamps">${pass.stamps.map(({ day, count }, i) =>
+      `<li data-punch="${count}"><span class="sr">${formatDay(day)}. ${status[count]}.</span>
+        <b aria-hidden="true">${count === 2 ? '2' : count === 1 ? icon('check', 17) : '·'}</b>
+        <span aria-hidden="true">${i === 6 ? 'Today' : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(day).getUTCDay()]}</span></li>`
+    ).join('')}</ol>
+    <p>${pass.days === 0 ? 'Finish either daily puzzle to stamp a day. Play both to earn a double.' :
+      `${pass.early} solved before the portrait · ${pass.doubles} daily double${pass.doubles === 1 ? '' : 's'}`}</p>
+  </section>`
+}
+
+export function board(round, today, streak, practice = false, ready = true, pass) {
   const { day, points, done, clues } = round
   const daily = today === day
   const n = clues.length
@@ -359,14 +381,17 @@ export function board(round, today, streak, practice = false, ready = true) {
       ${done ? '' : clueFile(round)}
       ${done ? result(round, today) : controls(round, ready)}
       ${movesList(round)}
-      <a class="edition-switch" href="${round.mode === 'famous' ? '/play' : '/famous'}">${round.mode === 'famous' ? 'Try the finance puzzle' : 'Easier game · Famous people'} ${icon('right',16)}</a>
+      ${done && daily && !practice && pass ? `<div class="after-play">${doubleAction(round, pass, true)}
+        <div class="next-issue"><b>Tomorrow in ${round.mode === 'famous' ? 'Famous' : 'Finance'}</b>
+          <p>${escapeText(round.nextPreview)}</p></div>${weekTicket(pass)}</div>` : ''}
+      ${done && daily && !practice && pass?.stamps.at(-1).count === 1 ? '' : `<a class="edition-switch" href="${round.mode === 'famous' ? '/play' : '/famous'}">${round.mode === 'famous' ? 'Try the finance puzzle' : 'Easier game · Famous people'} ${icon('right',16)}</a>`}
     </section>
     ${done ? `<section class="sheet explainer"><h2>Next up</h2><p>${practice ? 'Practice leaves your daily result unchanged.' : 'A new profile arrives at midnight in New York.'}</p><button class="link" data-modal="stats">See daily stats ${icon('right', 16)}</button></section>` : ''}
   </aside>
  </div>`
 }
 
-export function dialogBody(kind, dates, records, stats, day, round) {
+export function dialogBody(kind, dates, records, stats, day, round, pass) {
   const famous = round.mode === 'famous'
   const titles = {
     hints: 'Name hints',
@@ -383,12 +408,13 @@ export function dialogBody(kind, dates, records, stats, day, round) {
   const privacy = `<p class="fine"><b>Your guesses.</b> Enter public figures’ names only. The server checks your guesses when you submit, ask for hints or resume a round. It doesn’t keep a player history. This browser stores guesses, hint use and scores until you clear site data. Practice guesses go to the server but aren’t saved.</p>`
   let body
   if (kind === 'hints') {
-    body = `<p>One of these people fits the clues. Choose a name to fill in your guess. You can still edit it.</p>
+    body = `<p>One of these people fits the clues. Pick a name, then press Guess when you’re ready.</p>
+      <blockquote class="hint-recap">${escapeText(round.profile.notes.at(-1))}</blockquote>
       <div class="hint-list">${round.candidates.map(({name,hint}) =>
         `<button type="button" data-candidate="${escapeText(name)}"><strong>${escapeText(name)}</strong><span>${escapeText(hint)}</span>${icon('right',18)}</button>`
       ).join('')}</div>
       <p class="fine">${round.moves.length ? '' : 'Clue two adds more about each person. '}Hints cost no points. Your scorecard will show you used them.</p>`
-  } else if (kind === 'fact' && round.done) body = fact(round)
+  } else if (kind === 'fact' && round.done) body = fact(round, pass)
   else if(kind==='credit' && !round.done && round.profile.photo){
     body=`<p>The photo title gives away the answer. Opening it ends this round with zero points.</p>
       <div class="result-actions"><button class="ts-button" data-close>Keep playing</button>
@@ -437,22 +463,23 @@ export function dialogBody(kind, dates, records, stats, day, round) {
     ]
       .map(([label, n]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`)
       .join('')}</dl>
+      ${weekTicket(pass)}
       <h3>Clues needed to solve</h3>
       <ol class="bars">${stats.distribution.map((count, i) => `<li><span>${i + 1}</span><div><div style="width:${(count * 100) / Math.max(1, ...stats.distribution)}%"></div></div><b>${count}</b></li>`).join('')}</ol>
-      <p>${stats.played ? 'Stats track daily results for this edition on this browser.' : 'Finish today’s puzzle to see your first result here.'} Finance and Famous have separate streaks.</p>${privacy}`
+      <p>${stats.played ? 'Stats track daily results for this edition on this browser.' : 'Finish today’s puzzle to see your first result here.'} The ticket combines both editions. Finish both on the same day for a double. Streaks stay separate.</p>${privacy}`
   } else if (kind === 'surrender') {
     body =
       '<p>This ends the puzzle with zero points. You still have one guess left.</p><div class="result-actions"><button class="ts-button" data-close>Keep playing</button><button id="reveal">Reveal answer</button></div>'
   } else {
-    body = `<p>Name the ${famous ? 'famous person' : 'finance leader'} in five clues or fewer. Tap <b>Name hints</b> for a free list of candidates and what they’re known for.</p>
+    body = `<p>Name the ${famous ? 'famous person' : 'finance leader'} in five clues or fewer. Tap <b>Free name hints</b> for a free list of candidates and what they’re known for.</p>
       <ol class="rules">
-        <li>${icon('cap', 25)}<span><b>Start with ${famous ? 'the early years' : 'education'}.</b> The next four clues reveal career milestones. Select a numbered clue to reread it. ${famous ? 'The newest milestone appears' : 'Each employer’s newest position appears'} first.</span></li>
-        <li>${icon('search', 24)}<span><b>Make a guess.</b> Enter a full name or surname. Press Guess to submit. We check for up to two typos after you submit. Each miss or skip reveals more of the career. The final clue adds ${famous ? '' : 'a portrait and '}three choices.</span></li>
+        <li>${icon('cap', 25)}<span><b>Start with the first clue.</b> The next four clues reveal career milestones. Select a numbered clue to reread it. ${famous ? 'The newest milestone appears' : 'Each employer’s newest position appears'} first.</span></li>
+        <li>${icon('search', 24)}<span><b>Make a guess.</b> Enter a full name or surname. Press Guess to submit. We check for up to two typos after you submit. Each miss or skip reveals more of the career. The last clue gives you a written achievement, a portrait and three choices.</span></li>
         <li>${icon('coin', 25)}<span><b>Keep your points.</b> Start at 100. Each miss or skip costs 20. Solve before you run out.</span></li>
-      </ol><p>New puzzle at midnight in New York. Solve on consecutive days to build a streak.</p>
+      </ol><p>New puzzle at midnight in New York. Finish either puzzle to stamp your seven-day ticket. Finish both for a daily double. Each edition keeps its own winning streak.</p>
       <button data-close class="ts-button">Got it</button>
       ${privacy}
       <p class="fine">Based on public biographies and interviews. Dates mark career milestones. Shortlist is an independent game.</p>`
   }
-  return `<div class="dialog-head"><h2 id="dialog-title">${titles[kind]}</h2><button data-close aria-label="Close">${icon('close', 22)}</button></div><div class="dialog-body">${body}</div>${kind === 'archive' ? '<button class="oldest" hidden>Older puzzles ↓</button>' : ''}`
+  return `<div class="dialog-head"><h2 id="dialog-title">${titles[kind]}</h2><button data-close aria-label="Close">${icon('close', 22)}</button></div><div class="dialog-body"${kind === 'stats' ? ' tabindex="0" role="region" aria-label="Game statistics"' : ''}>${body}</div>${kind === 'archive' ? '<button class="oldest" hidden>Older puzzles ↓</button>' : ''}`
 }

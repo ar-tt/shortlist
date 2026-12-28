@@ -1,3 +1,5 @@
+import previews from './content/next-issue.mjs'
+import dispatches from './content/dispatches.mjs'
 import { profileFor } from './content/profile.mjs'
 import { revealWork } from './content/experience.mjs'
 import { nameMatcher } from './content/names.mjs'
@@ -19,7 +21,7 @@ function matcher(pool) {
     .flatMap((p) => [
       ...p.education,
       ...p.experience.flat(),
-      ...(p.bio?.notes ?? []).map((detail) => ({ detail })),
+      ...(p.bio?.notes ?? dispatches[p.id] ?? []).map((detail) => ({ detail })),
     ])
     .flatMap((r) => [r.title, r.org, r.detail].join(' ').match(/\p{L}+/gu) ?? [])
   return nameMatcher(pool, vocabulary)
@@ -107,24 +109,50 @@ const groups = [
   ['zendaya', 'emma-watson', 'ariana-grande', 'lady-gaga', 'rihanna'],
 ]
 
+// A hint can be opened on any date, including an archive issued before
+// the larger roster. Select from the whole edition so there are always peers.
+// Shorter lists take priority over broad categories, e.g. two footballers
+// before the wider group of athletes. The shuffle breaks ties within a tier.
+const circles = [
+  ['lebron-james', 'michael-jordan'],
+  ['cristiano-ronaldo', 'lionel-messi'],
+  ['simone-biles', 'serena-williams', 'usain-bolt'],
+  ['tom-hanks', 'leonardo-dicaprio', 'steven-spielberg', 'dwayne-johnson', 'zendaya', 'emma-watson'],
+  ['barack-obama', 'john-kennedy', 'ronald-reagan', 'jimmy-carter', 'bill-clinton', 'nelson-mandela'],
+  ['michelle-obama', 'malala-yousafzai', 'oprah-winfrey', 'nelson-mandela', 'emma-watson'],
+  ['lebron-james', 'michael-jordan', 'simone-biles', 'serena-williams', 'usain-bolt', 'lionel-messi', 'cristiano-ronaldo'],
+  ['taylor-swift', 'beyonce', 'dolly-parton', 'adele', 'rihanna', 'elvis-presley', 'ariana-grande', 'lady-gaga'],
+  ['jamie-dimon', 'jane-fraser', 'david-solomon', 'henry-paulson', 'sallie-krawcheck'],
+  ['janet-yellen', 'jerome-powell', 'christine-lagarde', 'ben-bernanke', 'timothy-geithner', 'henry-paulson'],
+  ['warren-buffett', 'charlie-munger', 'george-soros', 'ray-dalio', 'bill-ackman', 'ken-griffin', 'carl-icahn'],
+  ['reid-hoffman', 'peter-thiel', 'jack-dorsey', 'marc-andreessen', 'michael-bloomberg', 'melinda-gates', 'masayoshi-son'],
+  ['abigail-johnson', 'mary-meeker', 'cathie-wood', 'larry-fink', 'sallie-krawcheck', 'melinda-gates'],
+  ['david-rubenstein', 'steve-schwarzman', 'ken-griffin', 'larry-fink', 'carl-icahn', 'bill-ackman'],
+]
+
 function finalists({ person, pool, legacy, mode }, moves, seed, limit = 3) {
+  const balanced = limit === 5 || seed >= edition('2026-12-29')
+  const matching = balanced ? circles.filter(c => c.includes(person.id)) : []
   const related = legacy ? (seed >= 17 ? peers : fields) : groups
   const closest = related.find((group) => group.includes(person.id)) ?? []
   const sector = fields.find((group) => group.includes(person.id)) ?? []
   const modern = legacy && seed >= 17
-  const ranked = pool.slice()
+  const ranked = (balanced ? editions[mode].pool : pool).slice()
   // Keep the original edition shuffle so existing saves still get the same three.
   for (let i = ranked.length - 1; i > 0; i--) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
     const j = Math.floor((seed / 2 ** 32) * (i + 1))
     ;[ranked[i], ranked[j]] = [ranked[j], ranked[i]]
   }
-  const priority = ({ id }) =>
-    id === person.id
-      ? 4
-      : legacy && mode === 'famous'
-        ? 0
-        : 2 * Number(closest.includes(id)) + Number(modern && sector.includes(id))
+  const priority = ({ id }) => {
+    if (id === person.id) return Infinity
+    if (balanced) {
+      const tier = matching.findIndex(c => c.includes(id))
+      return tier === -1 ? 0 : matching.length - tier
+    }
+    if (legacy && mode === 'famous') return 0
+    return 2 * Number(closest.includes(id)) + Number(modern && sector.includes(id))
+  }
   return ranked
     .filter(({ name }) => !moves.includes(name))
     .sort((a, b) => priority(b) - priority(a))
@@ -205,5 +233,6 @@ export function play(day, guesses, today = gameDay(), mode = 'finance', help = f
     choices,
     profile: profileFor(person, clues, groups),
     answer,
+    ...(done ? { nextPreview: previews[deck[(deck.indexOf(person) + 1) % deck.length].id] } : {}),
   }
 }

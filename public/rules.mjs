@@ -53,3 +53,25 @@ export function shareText(round, origin) {
   const name = round.mode === 'famous' ? 'Shortlist Famous' : 'Shortlist'
   return `${name} #${issue(round.day, round.mode)} · ${round.points}/100${round.guided ? ' · Name hints' : ''}\n${marks.join('')}\n${origin}${gameLink(round.mode, round.day)}`
 }
+
+// The pass is a view over the two existing saves. No timer, new identity
+// or streak reset. Archive records and practice runs never earn a stamp.
+export function weekOfPlay(finance, famous, today) {
+  const stamps = Array.from({ length: 7 }, (_, i) => {
+    const day = offset(today, i - 6)
+    const finished = r => r?.daily && r.done ? r : null
+    const a = finished(finance[day])
+    const b = finished(famous[day])
+    return {
+      day, count: Number(!!a) + Number(!!b),
+      points: (a?.points ?? 0) + (b?.points ?? 0),
+      early: [a, b].filter(r => r?.won && r.moves.length < STAGES).length,
+    }
+  })
+  return {
+    stamps,
+    days: stamps.filter(s => s.count).length,
+    doubles: stamps.filter(s => s.count === 2).length,
+    early: stamps.reduce((n, s) => n + s.early, 0),
+  }
+}

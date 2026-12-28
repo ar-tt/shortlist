@@ -33,7 +33,7 @@ export default [
       { label: 'Citi', url: 'https://www.citigroup.com/global/about-us/leadership/jane-fraser3' },
     ],
     education: [
-      { year: '1994', org: 'Harvard Business School', title: 'MBA' },
+      { year: '1994', org: 'Harvard Business School', title: 'MBA', detail: 'The move to Boston came after working on mergers in London and Madrid.' },
       { year: '1988', org: 'University of Cambridge', title: 'BA in Economics', period: '1985 – 1988', detail: 'Girton College. Also holds the Cambridge MA, awarded by seniority without further coursework.' },
     ],
     experience: bank['jane-fraser'],
@@ -67,7 +67,7 @@ export default [
       { label: 'UCLA', url: 'https://newsroom.ucla.edu/releases/blackrock-chairman-laurence-fink-receives-ucla-medal' },
     ],
     education: [
-      { year: '1976', org: 'UCLA Anderson School of Management', title: 'MBA in Real Estate' },
+      { year: '1976', org: 'UCLA Anderson School of Management', title: 'MBA in Real Estate', detail: 'He stayed at UCLA to study real estate after earning a degree in political science.' },
       { year: '1974', org: 'UCLA', title: 'BA in Political Science' },
     ],
     experience: leadership['larry-fink'],

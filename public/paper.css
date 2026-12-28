@@ -445,3 +445,53 @@ dialog[data-kind=fact]{width:min(470px,calc(100% - 20px));max-height:calc(100dvh
  @keyframes ticket-swing{from{opacity:.1;transform:rotate(-5deg) translateX(-10px)}60%{transform:rotate(1deg)}}
  @keyframes ticket-fade{from{opacity:.15;transform:translateY(6px)}}
 }
+
+/* Keep a clue onscreen while comparing candidates. */
+.hint-recap{font:530 18px/1.35 var(--print);letter-spacing:-.015em;margin:12px 0;padding:12px 15px;background:#fff2c9;border-left:3px solid #d09020;border-radius:0 6px 6px 0}
+.hint-list button{min-height:48px}
+.hint-list button:focus-visible,.double-link:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#guess .ways{gap:8px}
+.ways #hints,.ways #pass{min-height:44px}
+.ways #hints{font-weight:670}
+.ways #pass{color:#345076}
+.leaf p{overflow-wrap:anywhere}
+@media(max-width:370px){
+  #guess .ways{gap:3px}
+  #guess .ways button{padding-inline:3px}
+  .hint-recap{font-size:16px}
+  .leaf .kicker{letter-spacing:.025em;font-size:11px}
+}
+
+/* A return ticket has one punch per day, shared across both editions. */
+.after-play{margin-top:12px;border-top:1px dashed #b5bdc7;padding-top:12px}
+.double-link,.double-complete{display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;min-height:44px;font-weight:680;font-size:15px;line-height:1.3;border-radius:7px;padding:8px 6px}
+.double-link{background:#e8effd;color:#1247ac}
+.double-link:is(:hover,:focus-visible){background:#d4e3ff;text-decoration:underline}
+.double-complete{background:#d9f1e5;color:#0a533d}
+.fact .double-link,.fact .double-complete{margin-top:7px}
+.next-issue{margin:15px 0 12px;padding:13px 15px;background:linear-gradient(#ffefbde0,#ffefbde0),url(/assets/print.webp);border-radius:5px}
+.next-issue b{font:700 12px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#6a4812}
+.next-issue p{margin:5px 0 0;font:540 19px/1.29 var(--print);letter-spacing:-.018em}
+.week-ticket{color:var(--ink);margin:16px 0 10px;container-type:inline-size}
+.week-top{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.week-ticket h3,.dialog-body .week-ticket h3{font:640 19px/1.2 var(--print);letter-spacing:-.025em;margin:0}
+.week-top span{font:600 12px/1.3 var(--mono);color:var(--muted)}
+.stamps{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:12px 0 8px;list-style:none;padding:0;isolation:isolate;position:relative}
+.stamps:before{content:"";position:absolute;left:7%;right:7%;top:16px;border-top:1px dashed #7589a4;z-index:-1}
+.stamps li{display:grid;justify-items:center;gap:6px;font-size:12px;color:var(--muted);line-height:1.15}
+.stamps li:last-child{font-weight:700;color:var(--ink)}
+.stamps b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px dashed #8797a8;color:#617492;background:#fffefa;font:700 16px/1 var(--mono)}
+.stamps [data-punch="1"] b{color:white;background:var(--blue);border:1px solid var(--blue)}
+.stamps [data-punch="2"] b{color:#102b51;background:#ffce67;border:3px double var(--ink);transform:rotate(-8deg)}
+.week-ticket p,.dialog-body .week-ticket p{color:var(--muted);font-size:14px;line-height:1.4;margin:8px 0 0}
+.dialog-body .week-ticket{padding-block:16px;border-block:1px dashed #afb9c4;margin-bottom:18px}
+@media(prefers-reduced-motion:no-preference){
+  .after-play .stamps li:last-child:not([data-punch="0"]) b{animation:stamp-in .38s cubic-bezier(.2,.9,.26,1.45) both}
+  @keyframes stamp-in{from{scale:1.5;opacity:0;rotate:15deg}to{scale:1;opacity:1;rotate:0deg}}
+}
+@container(max-width:295px){.stamps li{font-size:11px}.stamps b{width:28px;height:28px}.stamps:before{top:14px}}
+@media(forced-colors:active){.stamps b,.next-issue,.double-link,.double-complete{border:1px solid CanvasText}}
+
+.double-link.edition-switch{margin:0;border-top:none}
+.dialog-body[tabindex="0"]:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+.dialog-body .week-ticket{border-top:0;margin-top:0}

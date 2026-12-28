@@ -31,7 +31,7 @@ test('narrative clues unlock in order and archive tenures stay fixed through New
   const later = '2027-01-01'
   for (const day of archive(today)) {
     const full = play(day, Array(STAGES).fill(null), today).profile.notes
-    assert.equal(full.length, 4)
+    assert.equal(full.length, STAGES)
     for (let i = 0; i < STAGES; i++) {
       const { profile } = play(day, Array(i).fill(null), today)
       assert.deepEqual(profile.notes, full.slice(0, i + 1))

@@ -33,7 +33,7 @@ export default [
       { label: 'Fidelity Investments', url: 'https://institutional.fidelity.com/app/proxy/content?literatureURL=%2FB-CCFL-PTB.PDF#page=34' },
     ],
     education: [
-      { year: '1988', org: 'Harvard Business School', title: 'MBA' },
+      { year: '1988', org: 'Harvard Business School', title: 'MBA', detail: 'She came to business school from art history and a consulting job in New York.' },
       { year: '1984', org: 'Hobart and William Smith Colleges', title: 'BA in Art History' },
     ],
     experience: investment['abigail-johnson'],
@@ -50,7 +50,7 @@ export default [
       { label: 'Leaders interview', url: 'https://leadersmag.com/issues/2010.3_Jul/Shaping%20The%20Future/Ray-Dalio-Bridgewater-Associates-Interview-Principles.html' },
     ],
     education: [
-      { year: '1973', org: 'Harvard Business School', title: 'MBA' },
+      { year: '1973', org: 'Harvard Business School', title: 'MBA', detail: 'Between years at Harvard, he assisted the head of commodities at Merrill Lynch.' },
       { year: '1971', org: 'C.W. Post College', title: 'BS in Finance', detail: 'Discovered commodity futures while studying on Long Island.' },
     ],
     experience: investment['ray-dalio'],
@@ -83,7 +83,7 @@ export default [
       { label: 'Independent Institute', url: 'https://www.independent.org/person/peter-a-thiel/' },
     ],
     education: [
-      { year: '1992', org: 'Stanford Law School', title: 'Juris Doctor (JD)' },
+      { year: '1992', org: 'Stanford Law School', title: 'Juris Doctor (JD)', detail: 'He stayed at Stanford for law school after studying philosophy.' },
       { year: '1989', org: 'Stanford University', title: 'BA in Philosophy' },
       { year: '1989', org: 'Stanford University', title: 'Bachelor of Science (BS)' },
     ],
@@ -101,7 +101,7 @@ export default [
       { label: 'IEEE Spectrum', url: 'https://spectrum.ieee.org/bloomberg-terminal' },
     ],
     education: [
-      { year: '1966', org: 'Harvard Business School', title: 'MBA' },
+      { year: '1966', org: 'Harvard Business School', title: 'MBA', detail: 'He switched from electrical engineering to business two years after graduating from Johns Hopkins.' },
       { year: '1964', org: 'Johns Hopkins University', title: 'BS in Electrical Engineering', detail: 'Helped pay tuition by working summers as a parking lot attendant.' },
     ],
     experience: venture['michael-bloomberg'],

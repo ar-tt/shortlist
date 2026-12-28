@@ -51,7 +51,13 @@ export default [
     bio: {
       field: 'Economics', headline: 'Labor economist and former central bank chair', place: 'Cambridge, Massachusetts', caption: 'Jobs and interest rates',
       about: 'Why do people lose work in a downturn, and what brings them back? That question followed this economist from the classroom to the central bank. After running the western district, this policymaker led the entire Federal Reserve and later joined President Biden’s Cabinet.',
-      notes: ['A Yale economist with a Brown degree.', 'A teaching job took this economist to London.', 'Bill Clinton called on a Berkeley professor for economic advice.', 'The first woman to chair the Federal Reserve.'],
+      notes: [
+        "This Yale economist studied why people lose jobs, then became the first woman to run the US central bank.",
+        "Before joining President Biden’s Cabinet, she taught at the London School of Economics.",
+        "Bill Clinton picked this Berkeley professor to lead his council of economic advisers.",
+        "In 2015 she led the Federal Reserve as it began raising interest rates again.",
+        "President Biden picked her to be the first woman to lead the US Treasury.",
+      ],
       hint: 'After the Fed, this economist became the first woman to lead the U.S. Treasury.', primary: treasury,
     },
   },
@@ -94,7 +100,13 @@ export default [
     bio: {
       field: 'Central banking', headline: 'Lawyer, private equity partner and monetary policymaker', place: 'Rochester, New York', caption: 'From the courtroom to the Fed',
       about: 'An appeals court clerk traded a legal career for investment banking. At Treasury, a scandal over bids at government debt auctions landed on this official’s desk. Years later, millions of borrowers watched the same person explain interest rate decisions at televised press conferences.',
-      notes: ['Politics at Princeton, then law in Washington.', 'Two New York law firms came before the move into finance.', 'This Treasury official served under George H. W. Bush.', 'At a bipartisan think tank, the focus was the U.S. debt limit.'],
+      notes: [
+        "He studied politics at Princeton and law at Georgetown. Borrowers watched him announce interest rates on TV.",
+        "Two New York law firms and a move into investment banking came before a seat at the Federal Reserve.",
+        "A scandal over government bond auctions landed on his desk at the Treasury under George H. W. Bush.",
+        "He studied the US debt limit at a bipartisan policy center before joining the Federal Reserve Board.",
+        "Donald Trump chose him to chair the Federal Reserve. Joe Biden chose him for a second term.",
+      ],
       hint: 'Donald Trump picked this Fed chair for a first term and Joe Biden for a second.', primary: fed,
     },
   },
@@ -132,7 +144,13 @@ export default [
     bio: {
       field: 'International finance', headline: 'International lawyer and European monetary policymaker', place: 'Paris, France', caption: 'From commercial law to the euro',
       about: 'Cross-border deals put this Paris lawyer in charge of a global firm in Chicago. A call from the French government brought a return to Paris and a seat at the negotiating table during the financial crisis. The next two offices were in Washington and Frankfurt.',
-      notes: ['This law graduate also studied American literature.', 'A Paris legal practice led to an international partnership.', 'The first woman to run a G7 finance ministry.', 'The IMF chose its first female managing director in 2011.'],
+      notes: [
+        "Before running a central bank, this Paris lawyer competed for France in synchronized swimming.",
+        "Before leading the International Monetary Fund, she ran Baker McKenzie’s Paris law office.",
+        "France made her the first woman to lead a finance ministry in the Group of Seven economies.",
+        "She led the International Monetary Fund in Washington through the European debt crisis.",
+        "She succeeded Mario Draghi as president of the European Central Bank in Frankfurt.",
+      ],
       hint: 'This former French finance minister succeeded Mario Draghi at the ECB.', primary: 'European Central Bank',
     },
   },
@@ -171,7 +189,13 @@ export default [
     bio: {
       field: 'Economics', headline: 'Scholar of banking crises and former central bank chair', place: 'Stanford, California', caption: 'Bank failures and the Great Depression',
       about: 'This professor studied what happens to businesses when their banks fail. A quarter century after publishing research on the Great Depression, the scholar faced a banking panic in real time. The response included emergency lending and large purchases of government bonds.',
-      notes: ['A Harvard undergraduate crossed Cambridge for a doctorate at MIT.', 'An economics professor traded Stanford for Princeton.', 'The Princeton department chair studied the Great Depression.', 'A short White House assignment came just before succeeding Alan Greenspan.'],
+      notes: [
+        "This MIT economist studied the Great Depression before facing a banking panic of his own.",
+        "This future Federal Reserve chair left Stanford to teach economics at Princeton.",
+        "He led Princeton’s economics department and showed how bank failures deepened the Great Depression.",
+        "After advising George W. Bush, he succeeded Alan Greenspan at the Federal Reserve.",
+        "He chaired the Federal Reserve during the 2008 crash and shared the 2022 Nobel Prize in economics.",
+      ],
       hint: 'This Fed chair during the 2008 crash later won a Nobel Prize.', primary: fed,
     },
   },
@@ -210,7 +234,13 @@ export default [
     bio: {
       field: 'Investment banking', headline: 'Former Wall Street CEO and U.S. Treasury secretary', place: 'Washington, D.C.', caption: 'Chicago banking to crisis management',
       about: 'Two Washington jobs came before a long career advising companies in the Midwest. This banker eventually guided a Wall Street partnership through its public listing. Back in government, the former CEO asked Congress for authority to rescue the financial system in 2008.',
-      notes: ['An English major continued on to Harvard Business School.', 'The Nixon White House came before a job in Chicago.', 'Midwest clients helped this banker rise to co-head of investment banking.', 'Goldman Sachs went public under this CEO.'],
+      notes: [
+        "This Dartmouth English major became a Wall Street CEO and asked Congress to rescue US banks in 2008.",
+        "He went from the Nixon White House to advising Midwest companies at Goldman Sachs in Chicago.",
+        "He went from advising Midwest companies to co-leading Goldman’s bankers in Chicago and New York.",
+        "He led Goldman Sachs when the bank first sold shares to the public in 1999.",
+        "As George W. Bush’s Treasury secretary, he worked with Ben Bernanke during the financial crisis.",
+      ],
       hint: 'Known as Hank, this Treasury secretary worked with Ben Bernanke during the 2008 crash.', primary: treasury,
     },
   },
@@ -253,7 +283,13 @@ export default [
     bio: {
       field: 'Financial policy', headline: 'Private equity chair and former U.S. Treasury secretary', place: 'Washington, D.C.', caption: 'International markets and bank rescues',
       about: 'Studies in East Asia led to a financial posting at the U.S. embassy in Tokyo. This official worked through the Asian financial crisis at Treasury, then faced another crisis as head of the New York Fed. A return to Treasury put this policymaker in charge of testing whether major U.S. banks could survive further losses.',
-      notes: ['Asian studies appears on both degrees.', 'An early Treasury posting took this economist to Tokyo.', 'The Clinton administration relied on this official during the Asian financial crisis.', 'This was the New York Fed president when Lehman Brothers failed.'],
+      notes: [
+        "He studied in Beijing as a Dartmouth student. After testing the health of US banks, he wrote Stress Test.",
+        "Before running the New York Federal Reserve Bank, he worked at the US embassy in Tokyo.",
+        "He helped manage the Asian financial crisis at the Treasury under President Bill Clinton.",
+        "He was president of the New York Federal Reserve Bank when Lehman Brothers collapsed in 2008.",
+        "As Barack Obama’s first Treasury secretary, he tested whether big US banks could survive further losses.",
+      ],
       hint: 'Barack Obama’s first Treasury secretary later wrote the memoir Stress Test.', primary: 'Warburg Pincus',
     },
   },
@@ -289,7 +325,13 @@ export default [
     bio: {
       field: 'Hedge funds', headline: 'Global macro investor and philanthropist', place: 'London, England', caption: 'Currencies and civil society',
       about: 'A philosophy student who left Hungary for Britain became a specialist in European stocks in New York. The investor came to believe that market prices can change the conditions they appear to measure. Profits from trading helped fund universities, scholarships and civil society groups around the world.',
-      notes: ['Two philosophy degrees from the London School of Economics.', 'European shares were the first specialty on Wall Street.', 'The second Eagle fund could sell short.', 'A Budapest native later founded Central European University.'],
+      notes: [
+        "This Hungarian philosophy student in London went on to bet against Britain’s own currency.",
+        "The future Open Society founder got his start on Wall Street studying European stocks for US buyers.",
+        "He started the Double Eagle Fund with $4 million and could profit when stocks fell.",
+        "The Budapest native founded Central European University and funded the Open Society Foundations.",
+        "His Quantum Fund bet against the British pound in 1992, earning him fame for taking on the Bank of England.",
+      ],
       hint: 'A famous bet against sterling earned the nickname “the man who broke the Bank of England.”', primary: 'Quantum Fund',
     },
   },
@@ -325,7 +367,13 @@ export default [
     bio: {
       field: 'Value investing', headline: 'Lawyer and long-term investor', place: 'Los Angeles, California', caption: 'Buying outstanding businesses',
       about: 'Wartime weather forecasting gave way to law and a California investment partnership. This investor persuaded an Omaha friend to pay a fair price for a great business instead of hunting exclusively for bargains. Their annual meetings became famous for long answers from one partner and very short replies from the other.',
-      notes: ['Meteorology at Caltech came before law at Harvard.', 'An Army weather forecaster became a Los Angeles lawyer.', 'A trading stamp company became an investment vehicle.', 'This newspaper chairman was also a close friend of Warren Buffett.'],
+      notes: [
+        "A wartime weather forecaster went to Harvard Law and became an Omaha investor’s longtime partner.",
+        "He practiced law in Los Angeles before partnering with Warren Buffett.",
+        "He became chair of Blue Chip Stamps, a trading stamp company with a stake in See’s Candies.",
+        "Alongside his work with Buffett, he chaired a newspaper publisher that branched into court software.",
+        "As Berkshire Hathaway’s vice chair, he urged Buffett to pay fair prices for great companies.",
+      ],
       hint: 'Berkshire Hathaway’s longtime vice chair often said, “I have nothing to add.”', primary: 'Berkshire Hathaway',
     },
   },
@@ -364,7 +412,13 @@ export default [
     bio: {
       field: 'Activist investing', headline: 'Options trader and activist shareholder', place: 'New York, New York', caption: 'Takeovers and proxy fights',
       about: 'A New York options trader started buying enough stock to challenge company boards. One of the biggest battles put this investor in charge of an airline. Later campaigns targeted household names including Apple, eBay and Netflix.',
-      notes: ['A Princeton philosophy graduate briefly pursued medicine.', 'An options specialist opened a brokerage in 1968.', 'This investor took control of TWA in the 1980s.', 'The private funds sat inside a listed partnership bearing the founder’s name.'],
+      notes: [
+        "This Princeton philosophy major left medical school and made a career out of challenging company boards.",
+        "The Wall Street trader who fought Apple over its cash opened his own brokerage in 1968.",
+        "In the 1980s he bought control of Trans World Airlines and took it private.",
+        "He managed private funds inside a company that traded on the stock market under his own name.",
+        "He pushed Apple to buy back more shares and eBay to turn PayPal into a separate company.",
+      ],
       hint: 'This outspoken activist pushed Apple to buy back more shares and eBay to spin off PayPal.', primary: 'CVR Energy',
     },
   },
@@ -402,7 +456,13 @@ export default [
     bio: {
       field: 'Private equity', headline: 'Deal adviser and alternative asset manager', place: 'New York, New York', caption: 'Building a buyout firm',
       about: 'This mergers banker left Lehman Brothers to start a business with a former boss. The partners advised companies on deals while raising money to buy businesses themselves. A second career as a benefactor has put the founder’s name on institutions from Manhattan to Beijing.',
-      notes: ['Yale in the sixties, then Harvard Business School.', 'A young managing director chaired Lehman’s mergers committee.', 'One New York library building now bears this trustee’s name.', 'The Beijing graduate scholarship was modeled on the Rhodes.'],
+      notes: [
+        "This Yale graduate earned a Harvard business degree. A New York library now bears his name.",
+        "He led Lehman’s mergers committee before co-founding Blackstone with his former boss.",
+        "As a New York Public Library trustee, he helped fund renovations to its flagship building.",
+        "He set up a scholarship at Tsinghua University in Beijing modeled on the Rhodes Scholarship.",
+        "He co-founded Blackstone with Pete Peterson and helped fund a new college of computing at MIT.",
+      ],
       hint: 'Pete Peterson was the other half of the founding duo behind Blackstone.', primary: 'Blackstone',
     },
   },
@@ -434,7 +494,13 @@ export default [
     bio: {
       field: 'Hedge funds', headline: 'Quantitative investor and market maker', place: 'Cambridge, Massachusetts', caption: 'Trading from a dorm room',
       about: 'A college investor started by looking for gaps between the price of a convertible bond and the stock behind it. The strategy became the foundation of a Chicago hedge fund. A separate business now executes trades for brokers handling millions of ordinary investors’ orders.',
-      notes: ['An economics student was already investing at Harvard.', 'An investor spotted this student’s dorm-room fund and offered a job in Chicago.', 'A second company makes markets for retail stock trades.', 'A major donor to Chicago museums also became a university trustee.'],
+      notes: [
+        "This Harvard economics student was already running a hedge fund from his dorm room.",
+        "Frank Meyer gave him a job in Chicago. He went on to start Citadel there with $18 million.",
+        "His second company, Citadel Securities, handles orders from brokers for millions of everyday investors.",
+        "The hedge fund founder supported education research and joined the University of Chicago board.",
+        "He founded Citadel and later moved the firm’s headquarters from Chicago to Miami.",
+      ],
       hint: 'This billionaire moved Citadel’s headquarters from Chicago to Miami.', primary: 'Citadel',
     },
   },
@@ -470,7 +536,13 @@ export default [
     bio: {
       field: 'Activist investing', headline: 'Concentrated equity investor and board chair', place: 'New York, New York', caption: 'Big stakes and board seats',
       about: 'This Harvard graduate started a fund named for New York and a second named for a Manhattan square. The investor campaigns for changes at companies and sometimes joins their boards. A Canadian railroad became a celebrated turnaround, while a pharmaceutical investment produced a costly loss.',
-      notes: ['Both degrees came from Harvard.', 'Gotham Partners came before a firm named for a Manhattan landmark.', 'A board seat came with a deal to take Burger King public again.', 'This activist ran the giant Tontine blank-check company.'],
+      notes: [
+        "This two-time Harvard graduate ran a fund named after a Manhattan square and bet against Herbalife.",
+        "After Gotham Partners, he named an investment firm and a charitable foundation after Pershing Square.",
+        "He sat on the board of the company that helped bring Burger King back to the stock market.",
+        "He led a company called Tontine that raised money for a takeover and later returned the cash to investors.",
+        "The Pershing Square founder pushed for changes at Canadian Pacific Railway and became a director.",
+      ],
       hint: 'The Pershing Square founder famously bet against Herbalife.', primary: 'Howard Hughes Holdings',
     },
   },
@@ -507,7 +579,13 @@ export default [
     bio: {
       field: 'Impact investing', headline: 'Technology executive, investor and philanthropist', place: 'Redmond, Washington', caption: 'Software and global health',
       about: 'A computer science graduate ran teams building consumer software in the Pacific Northwest. A second career in philanthropy took this executive to communities working on maternal health and access to contraception. Today, an independent organization invests in businesses and policies that can change who holds economic power.',
-      notes: ['A Duke MBA came one year after a computer science and economics degree.', 'One early Microsoft project became Expedia.', 'This philanthropist joined Warren Buffett on the Washington Post board.', 'The founder of Pivotal Ventures also helped launch the Giving Pledge.'],
+      notes: [
+        "This Duke computer science graduate went from building software to funding women’s health worldwide.",
+        "She led Microsoft teams that helped build Expedia, the online travel service.",
+        "She and Warren Buffett both served on the board of The Washington Post Company.",
+        "She helped launch the Giving Pledge and founded Pivotal Ventures to expand opportunities for women.",
+        "She co-chaired a foundation with Microsoft’s co-founder for 24 years and wrote The Moment of Lift.",
+      ],
       hint: 'This former Microsoft manager spent 24 years co-chairing a foundation with Bill.', primary: 'Pivotal Ventures',
     },
   },
@@ -543,7 +621,13 @@ export default [
     bio: {
       field: 'Technology investing', headline: 'Telecommunications founder and technology investor', place: 'Japan', caption: 'Software distribution to venture investing',
       about: 'A Berkeley economics graduate returned to Japan to sell software to computer retailers. Internet portals and broadband came next, followed by mobile networks on two continents. An early investment in Alibaba helped make this founder one of the best-known backers of technology companies.',
-      notes: ['A Berkeley economics graduate headed back to Japan.', 'The founder ran Yahoo Japan at launch.', 'An early bet on Jack Ma led to an Alibaba board seat.', 'This telecom executive bought British chip designer Arm.'],
+      notes: [
+        "A Berkeley economics graduate went home to Japan to sell software and later backed Jack Ma.",
+        "The founder of SoftBank also ran Yahoo Japan when the website launched.",
+        "One early investment in Alibaba earned him a seat on the Chinese company’s board.",
+        "He bought the British chip designer Arm through his Japanese technology group, SoftBank.",
+        "He founded SoftBank and launched its Vision Fund to make enormous investments in startups.",
+      ],
       hint: 'SoftBank’s founder launched the Vision Fund to write unusually large checks to startups.', primary: 'SoftBank Group',
     },
   },
@@ -582,7 +666,13 @@ export default [
     bio: {
       field: 'Venture capital', headline: 'Internet analyst turned growth investor', place: 'New York, New York', caption: 'Tracking the rise of the web',
       about: 'Personal computers were the first beat for this Wall Street analyst. A research report about the emerging internet grew into an annual event for technology founders and investors. After two decades following public companies, this analyst began investing in private businesses such as Airbnb and Spotify.',
-      notes: ['A psychology graduate returned to DePauw for an honorary degree.', 'Personal computers were the first research specialty.', 'The Morgan Stanley analyst tracked the commercial web from its earliest days.', 'The electronic signature company was one of several Kleiner Perkins board seats.'],
+      notes: [
+        "This psychology graduate made an annual slideshow about internet trends a Silicon Valley event.",
+        "Before tracking Amazon and Google, she studied personal computer companies for Wall Street.",
+        "At Morgan Stanley she co-wrote The Internet Report and led a team of technology analysts.",
+        "She joined the investment firm Kleiner Perkins and took a board seat at DocuSign.",
+        "Known as the Queen of the Internet, she co-founded BOND and published the Internet Trends reports.",
+      ],
       hint: 'The “Queen of the Internet” turned the annual Internet Trends slide deck into a Silicon Valley tradition.', primary: 'BOND',
     },
   },
@@ -621,7 +711,13 @@ export default [
     bio: {
       field: 'Financial technology', headline: 'Software developer and payments founder', place: 'St. Louis, Missouri', caption: 'Status updates and card readers',
       about: 'This programmer grew up fascinated by how dispatchers tracked vehicles across a city. Short updates from ordinary people became the basis of a social network. A second company turned a smartphone into a credit card terminal, and for several years the same founder ran both businesses.',
-      notes: ['A transfer from Missouri to NYU ended without a degree.', 'A podcast company gave this programmer room to try short status updates.', 'Evan Williams took over from this early Twitter CEO.', 'The second stint at Twitter overlapped with running Square.'],
+      notes: [
+        "A teenager who wrote software to route taxis later dropped out of university and built a social network.",
+        "At a podcast startup called Odeo, he pitched the short messages that would become tweets.",
+        "He handed the Twitter CEO job to Evan Williams but stayed on as board chair.",
+        "When he returned as Twitter CEO, he was also running the payments company Square.",
+        "He sent the first tweet and later took the title Block Head at the company once called Square.",
+      ],
       hint: 'The person who sent the first tweet eventually took the job title “Block Head.”', primary: 'Block',
     },
   },

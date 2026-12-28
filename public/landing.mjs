@@ -49,7 +49,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!rules.hidden){toggleRules(f
 function warmGame() {
   const connection = navigator.connection
   if (connection?.saveData || /2g/.test(connection?.effectiveType) || document.hidden) return
-  for (const href of ['/play', '/style.css', '/paper.css', '/app.mjs', '/view.mjs', '/icons.mjs', '/marks.mjs']) {
+  for (const href of ['/play', '/famous', '/organization-art.mjs', '/style.css', '/paper.css', '/app.mjs', '/view.mjs', '/icons.mjs', '/marks.mjs']) {
     const hint = document.createElement('link')
     hint.rel = 'prefetch'
     hint.fetchPriority = 'low'

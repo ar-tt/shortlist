@@ -24,7 +24,13 @@ export default [
     field: 'Public service', headline: '44th President of the United States', place: 'Chicago, Illinois',
     caption: 'From the South Side to Washington', primary: 'The White House',
     about: 'A church coalition on Chicago’s South Side hired a young organizer to help neighborhoods recover from steel mill closures. He came back from law school to register voters and teach constitutional law. A speech in Boston introduced the Illinois legislator to a national audience. Four years later he became the first Black American elected president.',
-    notes: ['A student from Hawaii became president of the Harvard Law Review.', 'Chicago churches hired him before he spent a summer at a law firm.', 'He taught law in Chicago while pursuing a seat in the Illinois Senate.', 'The Illinois senator who ran on “Yes We Can” won the White House in 2008.'],
+    notes: [
+      "This future U.S. president played school basketball in Hawaii and led Harvard’s law journal.",
+      "During a summer job at a Chicago law firm he met the woman who would become his first lady.",
+      "He taught constitutional law in Chicago before representing Illinois in the U.S. Senate.",
+      "His “Yes We Can” campaign took him from the Senate to the White House in 2008.",
+      "The first Black U.S. president signed the Affordable Care Act and served two terms.",
+    ],
     hint: 'Joe Biden was his vice president for both terms.',
     note: 'A summer law internship in Chicago came with an adviser named Michelle Robinson. They married three years later.',
     sources: [
@@ -70,7 +76,13 @@ export default [
     field: 'Public service', headline: '35th President of the United States', place: 'the South Pacific',
     caption: 'Naval command and the space race', primary: 'The White House',
     about: 'A Harvard thesis on British foreign policy became a book before its author joined the Navy. After commanding patrol boats in the Pacific, he briefly covered international affairs for a newspaper chain. He represented Massachusetts in both houses of Congress. As president he challenged the country to land a person on the Moon and bring them home safely.',
-    notes: ['A Harvard senior studied Britain’s preparations for World War II.', 'He helped his crew survive a collision in the South Pacific.', 'Three House terms took this veteran from Boston to the U.S. Senate.', 'The Pulitzer winner behind Profiles in Courage defeated Richard Nixon in 1960.'],
+    notes: [
+      "A future U.S. president turned his Harvard research into a bestseller about Britain.",
+      "He helped his crew reach safety after his Navy boat, PT-109, sank in World War II.",
+      "After reporting on the birth of the United Nations, he went to Congress for Massachusetts.",
+      "He debated Nixon on TV in 1960 and became the youngest person elected U.S. president.",
+      "He challenged the U.S. to land a person on the Moon and bring them home before 1970.",
+    ],
     hint: 'He was the youngest person elected U.S. president.',
     note: 'His senior thesis became a bestseller called Why England Slept the same year he graduated from Harvard.',
     sources: [
@@ -117,7 +129,13 @@ export default [
     field: 'Public service', headline: '40th President of the United States', place: 'Davenport, Iowa',
     caption: 'From the broadcast booth to the presidency', primary: 'The White House',
     about: 'Radio audiences in Iowa knew his voice before film audiences knew his face. Negotiating contracts for actors gave him his first sustained experience with elected leadership. After two terms as California governor, he challenged a sitting president for the Republican nomination. He won it four years later and spent the next eight years in Washington.',
-    notes: ['This Illinois college athlete studied economics and sociology.', 'A baseball broadcaster landed a Hollywood contract.', 'His fellow actors elected him to lead their union twice, years apart.', 'The California governor who backed Goldwater later beat Jimmy Carter.'],
+    notes: [
+      "This future U.S. president played football and acted in college before heading to Hollywood.",
+      "He recreated Chicago baseball games on the radio before a screen test landed him at Warner Bros.",
+      "He led Hollywood’s actors’ union twice before serving two terms as California governor.",
+      "The former movie actor won the 1980 U.S. election with George H. W. Bush as his running mate.",
+      "In Berlin in 1987, this U.S. president challenged the Soviet leader to tear down the wall.",
+    ],
     hint: 'In Berlin, he asked Mikhail Gorbachev to tear down a wall.',
     note: 'Ronald Reagan called Chicago Cubs games in Iowa by turning telegraph updates from Wrigley Field into live-sounding play-by-play.',
     sources: [
@@ -158,7 +176,13 @@ export default [
     field: 'Public service', headline: '42nd President of the United States', place: 'Fayetteville, Arkansas',
     caption: 'A comeback in Arkansas', primary: 'The White House',
     about: 'After law school, this Arkansas native taught students in Fayetteville and narrowly lost a race for Congress. He won the governorship, lost it after one term and returned two years later. His work on public schools helped him build a national reputation. At 46 he took office as the first U.S. president born after World War II.',
-    notes: ['A Rhodes Scholarship took this Georgetown graduate to Oxford.', 'The Arkansas law professor lost his first race for Congress.', 'He regained the Arkansas governorship after two years away.', 'Al Gore joined him on the ticket that beat George H. W. Bush in 1992.'],
+    notes: [
+      "This future U.S. president played saxophone in his Arkansas high school.",
+      "He met his wife at Yale Law School, then taught law in Arkansas and lost a race for Congress.",
+      "He became governor of Arkansas at 32, lost the job, then won it back two years later.",
+      "He ran with Al Gore in 1992 and defeated President George H. W. Bush.",
+      "The 42nd U.S. president served two terms. His wife Hillary later became secretary of state.",
+    ],
     hint: 'His wife Hillary later became secretary of state.',
     note: 'As a teenage delegate to Boys Nation, Bill Clinton shook President John F. Kennedy’s hand in the White House Rose Garden.',
     sources: [
@@ -201,7 +225,13 @@ export default [
     field: 'Public service', headline: '39th President of the United States', place: 'Plains, Georgia',
     caption: 'Submarines, farming and diplomacy', primary: 'The White House',
     about: 'This naval officer was preparing for the nuclear submarine program when his father died. He went home to Georgia to run the family farm and a seed business with his wife. County board work led to a state Senate seat and the governorship. Long after leaving the presidency, he continued mediating disputes and observing elections overseas.',
-    notes: ['An Annapolis graduate studied nuclear engineering in New York.', 'A submariner joined Hyman Rickover’s nuclear program.', 'Back in Georgia, the peanut farmer ran for governor and lost.', 'The governor from Plains defeated Gerald Ford in 1976.'],
+    notes: [
+      "This future U.S. president studied nuclear reactors after training to serve on submarines.",
+      "He left a Navy job in nuclear power to take over his family’s peanut farm in Georgia.",
+      "He lost his first race for Georgia governor but won on his second try.",
+      "The Georgia peanut farmer defeated Gerald Ford in the 1976 U.S. presidential election.",
+      "He brought Egypt and Israel together at Camp David and later won the Nobel Peace Prize.",
+    ],
     hint: 'He brought the Egyptian and Israeli leaders to Camp David and later won the Nobel Peace Prize.',
     note: 'Jimmy and Rosalynn Carter surprised their inaugural parade crowd by getting out of the car and walking down Pennsylvania Avenue.',
     sources: [
@@ -247,7 +277,13 @@ export default [
     field: 'Public service', headline: 'First Black president of South Africa', place: 'Johannesburg, South Africa',
     caption: 'A lawyer’s long road to democracy', primary: 'Republic of South Africa',
     about: 'A Johannesburg law clerk helped start a youth movement and opened a practice with Oliver Tambo. His opposition to apartheid cost him 27 years in prison. After his release he negotiated the transition to elections in which South Africans of every race could vote. He served a single presidential term and devoted much of his later life to children’s welfare.',
-    notes: ['A student expelled from Fort Hare completed two degrees by correspondence.', 'A Johannesburg law clerk helped form a political youth league.', 'His law partner was fellow anti-apartheid campaigner Oliver Tambo.', 'After 27 years in prison, he shared a Nobel with F. W. de Klerk.'],
+    notes: [
+      "This future president finished his law degree by mail while in prison in South Africa.",
+      "In Johannesburg he worked at a gold mine, then helped start a movement to fight racial segregation.",
+      "He helped open South Africa’s first Black law firm to defend people facing apartheid.",
+      "After 27 years in prison, he shared the Nobel Peace Prize for helping end apartheid.",
+      "He became South Africa’s first Black president in 1994 and wrote Long Walk to Freedom.",
+    ],
     hint: 'His autobiography is Long Walk to Freedom.',
     note: 'Nelson Mandela completed his law degree in 1989 while still imprisoned, more than four decades after he first enrolled in law school.',
     sources: [
@@ -293,7 +329,13 @@ export default [
     field: 'Public service', headline: 'Former First Lady of the United States and author', place: 'Chicago, Illinois',
     caption: 'Service on Chicago’s South Side', primary: 'The White House',
     about: 'A corporate lawyer left private practice to work in Chicago city government. She helped young adults find public service jobs and connected a university hospital with its neighbors. As first lady she championed healthier school lunches, military families and access to education. Her first memoir took readers back to a childhood on Chicago’s South Side.',
-    notes: ['A Chicago salutatorian studied sociology at Princeton and law at Harvard.', 'She traded entertainment law for a job at Chicago City Hall.', 'She became a vice president at a Chicago medical center.', 'The first lady behind Let’s Move! wrote a book about her kitchen garden.'],
+    notes: [
+      "This future first lady surveyed Black Princeton graduates for her thesis before studying law.",
+      "She mentored a summer intern at a Chicago law firm. He became her husband and U.S. president.",
+      "She stepped away from a Chicago hospital job during her husband’s 2008 run for president.",
+      "As first lady, she planted a White House garden with students and campaigned for healthier lunches.",
+      "The first Black U.S. first lady told her story, from Chicago to the White House, in Becoming.",
+    ],
     hint: 'Her memoir Becoming opens with memories of growing up in Chicago.',
     note: 'Michelle Obama was assigned to advise summer associate Barack Obama at a Chicago law firm. They married in 1992.',
     sources: [
@@ -336,7 +378,13 @@ export default [
     field: 'Education', headline: 'Girls’ education advocate and Nobel Peace Prize laureate', place: 'Mingora, Pakistan',
     caption: 'A schoolgirl’s diary goes global', primary: 'United Nations',
     about: 'A schoolgirl in Pakistan’s Swat Valley wrote an anonymous diary about the threat of losing her education. She survived an attack on her way home from school and resumed her studies in England. She and her father started a fund supporting local education advocates. She later combined studying at Oxford with campaigning for twelve years of free education for every girl.',
-    notes: ['A student from Pakistan studied philosophy, politics and economics at Oxford.', 'A BBC Urdu diarist received a national youth peace award.', 'After surviving an attack on her school bus, she spoke at the UN on her birthday.', 'At 17 she became the youngest Nobel laureate in history.'],
+    notes: [
+      "She went from her father’s school in Pakistan to Oxford, campaigning for girls’ right to learn.",
+      "She wrote a secret BBC diary about going to school under Taliban rule in Pakistan.",
+      "After surviving an attack on her school bus, she addressed the United Nations on her 16th birthday.",
+      "Her memoir begins “I Am” and tells how she survived a Taliban attack for going to school.",
+      "At just 17, this Pakistani activist shared the Nobel Peace Prize for defending girls’ education.",
+    ],
     hint: 'Her first memoir’s title begins with “I Am” and ends with her first name.',
     note: 'Malala Yousafzai addressed the United Nations on her 16th birthday. Two birthdays later she opened a school for Syrian refugees in Lebanon.',
     sources: [
@@ -381,7 +429,13 @@ export default [
     field: 'Gymnastics', headline: 'Seven-time Olympic gold medalist', place: 'Texas',
     caption: 'Three Olympic teams and a record comeback', primary: 'Team USA · Paris',
     about: 'A coach spotted a six-year-old copying gymnasts during a day care visit in Texas. Ten years later the visitor won the world all-around title. She earned five medals at her first Olympics and returned to the balance beam in Tokyo after withdrawing from several events. Her four medals in Paris brought her Olympic total to eleven.',
-    notes: ['A day care visit in Texas led to a coach’s invitation.', 'At 16 she won the world all-around title in Antwerp.', 'After four golds in Rio, she carried the U.S. flag at the closing ceremony.', 'She returned to win beam bronze in Tokyo after experiencing the twisties.'],
+    notes: [
+      "At six, this future Olympic champion caught a coach’s eye copying gymnasts on a Texas field trip.",
+      "At 16, she won the world gymnastics title in Antwerp. Ten years later she won there again.",
+      "She won four golds at her first Olympics in Rio and carried the U.S. flag at the closing ceremony.",
+      "After pulling out of several events in Tokyo, she returned to win bronze on the balance beam.",
+      "She won her seventh Olympic gold in Paris on the vault, where she performed a move named after her.",
+    ],
     hint: 'Her Paris vault included a Yurchenko double pike named after her.',
     note: 'Her day care had planned a trip to a farm. Rain sent the group to a gym instead, and she came home with a letter inviting her to take classes.',
     sources: [
@@ -425,7 +479,13 @@ export default [
     field: 'Basketball', headline: 'Six-time NBA champion with the Chicago Bulls', place: 'Chicago, Illinois',
     caption: 'Two championship runs and a baseball detour', primary: 'Washington Wizards',
     about: 'A freshman guard made the shot that won North Carolina a national title. Chicago drafted him third and built a championship team around him and Scottie Pippen. Between two runs of three consecutive NBA titles, he played minor league baseball in Alabama. A second comeback took him to Washington for two last seasons.',
-    notes: ['A freshman in Chapel Hill beat Georgetown with a late jumper.', 'Chicago took him third in the draft and he won Rookie of the Year.', 'After three NBA titles, he played outfield for the Birmingham Barons.', 'He returned to Chicago and won three more titles beside Scottie Pippen.'],
+    notes: [
+      "This future NBA star won North Carolina a national title with a jump shot in his first college year.",
+      "Chicago chose him third in the 1984 NBA draft. He went on to win Rookie of the Year.",
+      "He left basketball after three straight NBA titles to play baseball in Alabama.",
+      "He swapped his famous number 23 for 45 when he returned to the Chicago Bulls in 1995.",
+      "He won six NBA titles with the Chicago Bulls and was the most valuable player in all six Finals.",
+    ],
     hint: 'He wore 23 in Chicago and briefly switched to 45.',
     note: 'He won six NBA championships and was named Finals MVP in all six.',
     sources: [
@@ -470,7 +530,13 @@ export default [
     field: 'Tennis', headline: 'Winner of 23 Grand Slam singles titles', place: 'Compton, California',
     caption: 'From public courts to Centre Court', primary: 'Australian Open',
     about: 'Two sisters practiced on public courts in Compton before their family moved to Florida for coaching. The younger sister won her first major singles title as a teenager in New York. She went on to hold all four major singles trophies simultaneously on two occasions. In doubles she and her sister earned three Olympic gold medals together.',
-    notes: ['This athlete trained in Florida and took fashion design classes between tournaments.', 'She beat Martina Hingis for her first major singles title at 17.', 'She beat her sister in four straight Grand Slam finals.', 'She won Olympic singles and doubles gold on Wimbledon grass in 2012.'],
+    notes: [
+      "She learned tennis with her older sister on public courts in Compton and later studied fashion.",
+      "She won her first major singles title at 17, beating Martina Hingis at the 1999 US Open.",
+      "She beat her sister in four straight major singles finals, finishing in Australia in 2003.",
+      "At the London Olympics she won singles gold, then a third doubles gold with her sister.",
+      "She defeated her older sister Venus in Australia to win her 23rd Grand Slam singles title.",
+    ],
     hint: 'Her older sister and doubles partner was Venus.',
     note: 'Serena and Venus Williams played 14 Grand Slam women’s doubles finals together and won every one.',
     sources: [
@@ -512,7 +578,13 @@ export default [
     field: 'Basketball', headline: 'Four-time NBA champion and Olympic gold medalist', place: 'Cleveland, Ohio',
     caption: 'A hometown draft pick returns', primary: 'Los Angeles Lakers',
     about: 'An Akron high school star went straight to the NBA as the first pick in the draft. Two championships in Miami came before a return to northeast Ohio and a historic comeback in the Finals. He won a fourth title in Los Angeles. The same city saw him pass Kareem Abdul-Jabbar on the all-time scoring list.',
-    notes: ['This Ohio high school basketball star also played wide receiver.', 'The first pick of 2003 led Cleveland to its first NBA Finals.', 'He joined Dwyane Wade and Chris Bosh for back-to-back titles in Miami.', 'His chase-down block helped Cleveland come back from 3–1 against Golden State.'],
+    notes: [
+      "He went straight from high school in Akron, Ohio, to the first pick in the NBA draft.",
+      "His 48 points against Detroit helped send the Cleveland Cavaliers to their first NBA Finals.",
+      "He teamed up with Dwyane Wade and Chris Bosh in Miami and won two straight NBA titles.",
+      "Back in Cleveland, he led the first team to win the NBA Finals after trailing three games to one.",
+      "He broke the NBA scoring record with the Lakers, then played alongside his son Bronny.",
+    ],
     hint: 'His son Bronny joined him on the Lakers in 2024.',
     note: 'LeBron James and his son Bronny became the first father and son to play together in an NBA regular-season game.',
     sources: [
@@ -522,7 +594,7 @@ export default [
       ['NBA Finals MVP records', 'https://www.nba.com/news/players-with-multiple-nba-finals-mvps'],
     ],
     schools: [
-      ['2003', 'St. Vincent–St. Mary High School', 'High school diploma', 'Won three state basketball titles and played wide receiver in Akron, Ohio.'],
+      ['2003', 'St. Vincent–St. Mary High School', 'High school diploma', 'Won three state basketball titles and caught passes for the American football team in Akron, Ohio.'],
     ],
     stages: [
       [
@@ -555,7 +627,13 @@ export default [
     field: 'Football', headline: 'Argentina’s World Cup-winning captain and eight-time Ballon d’Or winner', place: 'Barcelona, Spain',
     caption: 'From Rosario to a World Cup final', primary: 'Inter Miami CF',
     about: 'At 13, a left-footed forward left Rosario for Barcelona’s youth system. He spent seventeen first-team seasons at the club and left as its leading scorer. In Qatar he captained Argentina to its first World Cup since 1986. A move to South Florida brought his new club its first trophy within weeks.',
-    notes: ['A young player from Rosario moved to a Spanish academy at 13.', 'He earned the Golden Ball and Golden Shoe at the 2005 youth World Cup.', 'He scored 91 goals for Barcelona and Argentina in a single calendar year.', 'Argentina’s number 10 left Barcelona to join Neymar and Mbappé in Paris.'],
+    notes: [
+      "At 13, this left-footed footballer left Rosario, Argentina, for Barcelona’s youth academy.",
+      "Ronaldinho set up his first Barcelona goal. Weeks later he won a youth world title with Argentina.",
+      "In 2012 he scored 91 goals in a single year, 79 for Barcelona and 12 for Argentina.",
+      "After scoring 672 goals for Barcelona, he joined Neymar and Kylian Mbappé in Paris.",
+      "He captained Argentina to the 2022 World Cup, scoring twice in the final against France.",
+    ],
     hint: 'He captained Argentina against France in the 2022 World Cup final.',
     note: 'Lionel Messi made his first Barcelona appearance at 16 in a friendly celebrating the opening of Porto’s new stadium.',
     sources: [
@@ -601,7 +679,13 @@ export default [
     field: 'Football', headline: 'Portugal captain and five-time Champions League winner', place: 'Lisbon, Portugal',
     caption: 'From Madeira to European titles', primary: 'Portugal',
     about: 'A young winger moved from Madeira to Lisbon and earned a transfer to Manchester after a preseason friendly. He won the Champions League in England and four more times in Spain. As captain he helped Portugal win its first major men’s international title. Two spells in England came either side of club careers in Madrid and Turin.',
-    notes: ['This academy player moved from a Portuguese island to Lisbon at 12.', 'A friendly against Manchester United persuaded Alex Ferguson to sign him.', 'United’s number 7 won the Ballon d’Or and moved to Madrid.', 'Portugal’s captain won Euro 2016 and left Real Madrid for Juventus.'],
+    notes: [
+      "At 12, Portugal’s future football captain left the island of Madeira to train in Lisbon.",
+      "He played so well against Manchester United that the club signed him less than a week later.",
+      "Real Madrid paid a world record fee to bring him from Manchester United in 2009.",
+      "After four Champions League titles with Real Madrid, he became Italy’s top scorer at Juventus.",
+      "Portugal’s captain became the first man to score at five World Cups. His shirt number is 7.",
+    ],
     hint: 'His initials and shirt number form the nickname CR7.',
     note: 'Cristiano Ronaldo played against Manchester United in the opening match of Sporting’s new stadium. Less than a week later he joined United.',
     sources: [
@@ -647,7 +731,13 @@ export default [
     field: 'Track and field', headline: 'Eight-time Olympic champion and world record holder in the 100 and 200 meters', place: 'Kingston, Jamaica',
     caption: 'Sprint records on three Olympic stages', primary: 'Jamaica',
     about: 'A high school sprinter from Trelawny won a world junior title in front of a home crowd in Kingston. He specialized in the 200 meters before taking on the shorter sprint. In Berlin he broke both world records in the space of four days. He won the individual sprint double at three consecutive Olympics.',
-    notes: ['This student ran on dirt tracks in Jamaica’s Trelawny parish.', 'A teenage 200-meter champion made his Olympic debut in Athens.', 'He broke both individual sprint records at the Beijing Olympics.', 'After setting records of 9.58 and 19.19 seconds, he defended both Olympic sprint titles in London.'],
+    notes: [
+      "He ran 400 meters for his school in Jamaica before setting a world record over just 100.",
+      "At 15 he won a world junior sprint title in Kingston. Two years later he raced at the Olympics.",
+      "He broke world records in both the 100 and 200 meters at the Beijing Olympics.",
+      "He won both sprints again in London, then helped Jamaica set a world record in the relay.",
+      "Jamaica’s eight-time Olympic champion ran 100 meters in a world record 9.58 seconds in Berlin.",
+    ],
     hint: 'His victory pose involved pointing both arms diagonally toward the sky.',
     note: 'Usain Bolt set his 200-meter world record in Berlin the day before he turned 23.',
     sources: [

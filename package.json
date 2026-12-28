@@ -1,6 +1,6 @@
 {
   "name": "shortlist-daily",
-  "version": "10.0.0",
+  "version": "11.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,6 +11,7 @@
     "test": "node --test test/*.test.mjs",
     "test:browser": "node test/browser.mjs",
     "test:editions": "node test/editions-browser.mjs",
+    "test:access": "node test/accessible-round.mjs",
     "test:archive": "node test/archive.mjs",
     "test:http": "node test/http.mjs",
     "deck": "esbuild public/scene.mjs --bundle --format=esm --minify --outfile=public/deck.min.js",

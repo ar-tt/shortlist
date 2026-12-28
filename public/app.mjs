@@ -1,6 +1,6 @@
 import { board, dialogBody, markNotices } from './view.mjs'
 import { icon } from './icons.mjs'
-import { gameDay, gameLink, recordKey, nextReset, stats, shareText, STAGES } from './rules.mjs'
+import { gameDay, gameLink, recordKey, nextReset, stats, weekOfPlay, shareText, STAGES } from './rules.mjs'
 
 const $ = (selector) => document.querySelector(selector)
 const { initial, dates, today, practice } = JSON.parse($('#initial').textContent)
@@ -9,7 +9,10 @@ const slot = recordKey(day, mode)
 const main = $('#main')
 const modal = $('dialog')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-const key = mode === 'famous' ? 'shortlist:famous:v1' : 'shortlist:v2'
+const financeKey = 'shortlist:v2'
+const famousKey = 'shortlist:famous:v1'
+const key = mode === 'famous' ? famousKey : financeKey
+const otherKey = mode === 'famous' ? financeKey : famousKey
 const live = (message) => {
   $('#live').textContent = message
 }
@@ -20,9 +23,9 @@ round.guided = !practice && !!records[slot]?.guided
 let busy = false
 let saved = true
 
-function readRecords() {
+function readRecords(storageKey = key) {
   try {
-    const data = JSON.parse(localStorage.getItem(key) || '{}')
+    const data = JSON.parse(localStorage.getItem(storageKey) || '{}')
     return Object.fromEntries(
       Object.entries(data).filter(
         ([d, r]) =>
@@ -37,6 +40,10 @@ function readRecords() {
   } catch {
     return {}
   }
+}
+function currentPass() {
+  const other = readRecords(otherKey)
+  return mode === 'famous' ? weekOfPlay(other, records, today) : weekOfPlay(records, other, today)
 }
 function save() {
   const { moves, won, done, points, guided } = round
@@ -65,7 +72,7 @@ function updateTimer() {
 }
 
 function display() {
-  main.innerHTML = board(round, today, stats(records, today).streak, practice)
+  main.innerHTML = board(round, today, stats(records, today).streak, practice, true, round.done ? currentPass() : undefined)
   $('.mark-notices').innerHTML = markNotices(round)
   if(round.done && matchMedia('(max-width:660px)').matches) {
     const ticket = main.querySelector('.preview-ticket')
@@ -85,8 +92,7 @@ function updateShortcut(){
 addEventListener('scroll',updateShortcut,{passive:true})
 addEventListener('resize',updateShortcut)
 function clueText() {
-  const c = round.clues.at(-1)
-  return `Clue ${round.clues.length}. ${c.org}, ${c.title}, ${c.period || c.year}. ${c.detail || ''}`
+  return `Clue ${round.clues.length} of ${STAGES}. ${round.profile.notes.at(-1)}`
 }
 function playReveal() {
   if (!animate()) return
@@ -219,7 +225,8 @@ main.addEventListener('submit', (e) => {
 
 function showModal(kind) {
   modal.dataset.kind = kind
-  modal.innerHTML = dialogBody(kind, dates, records, stats(records, today), day, round)
+  const includePass = kind === 'stats' || (kind === 'fact' && !practice && day === today)
+  modal.innerHTML = dialogBody(kind, dates, records, stats(records, today), day, round, includePass ? currentPass() : undefined)
   if (!modal.open) modal.showModal()
   else modal.querySelector('[data-close]').focus()
   if (kind === 'ticket' || (kind === 'fact' && round.done)) fillTicket()
@@ -404,6 +411,9 @@ document.addEventListener('click', (e) => {
     main.querySelectorAll('[data-leaf]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
     leaves.forEach((el,i)=>el.hidden=i!==index)
     const unlocked = round.clues.length
+    const response = $('#name') || $('#guess fieldset')
+    response?.setAttribute('aria-describedby', 'clue-' + index + ($('#name') ? ' guess-hint error' : ''))
+    live('Clue ' + (index + 1) + '. ' + round.profile.notes[index])
     $('.path-head span').textContent=index+1===unlocked ? 'Clue '+(index+1)+' of '+STAGES : 'Review '+(index+1)+' of '+unlocked
     if ($('#guess-hint')) $('#guess-hint').textContent = index+1===unlocked
       ? 'Name hints are free. A miss or skip costs 20 points.'
@@ -423,10 +433,16 @@ document.addEventListener('click', (e) => {
 })
 
 window.addEventListener('storage', (e) => {
+  if (e.key === otherKey) {
+    if (!practice && round.done && day === today) display()
+    if (modal.open && ['stats','fact'].includes(modal.dataset.kind)) showModal(modal.dataset.kind)
+    return
+  }
   if (e.key !== key || practice) return
   records = readRecords()
   if (records[slot]?.guided) round.guided = true
   if (records[slot]?.moves.length > round.moves.length) submit(records[slot].moves, true)
+  if (modal.open && modal.dataset.kind === 'stats') showModal('stats')
 })
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) location.reload()
