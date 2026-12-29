@@ -3,7 +3,7 @@ import test from 'node:test'
 import { archive, play } from '../game.mjs'
 import { board, dialogBody } from '../public/view.mjs'
 import { gameLink, shareText, offset, recordKey, issue, stats } from '../public/rules.mjs'
-import { guide, primary } from '../content/guide.mjs'
+import { guide, primary, fieldGuide } from '../content/guide.mjs'
 import portraits from '../content/portraits.mjs'
 import finance from '../content/finance.mjs'
 import investors from '../content/investors.mjs'
@@ -147,7 +147,7 @@ for (const [mode, people] of Object.entries(editions)) {
         }
         assert.equal(state.profile.photo, photo.file)
         assert.ok(html.includes(src))
-        assert.match(html, /data-modal="credit"/)
+        assert.match(dialogBody('info', [], {}, {}, day, state), /data-modal="credit"/)
         const warning = dialogBody('credit', [], {}, {}, day, state)
         assert.ok(warning.includes(href))
         assert.ok(!warning.includes(person.name))
@@ -189,7 +189,7 @@ for (const [mode, people] of Object.entries(editions)) {
         for (const { name, hint } of candidates) {
           const candidate = profiles.get(name)
           assert.ok(hint?.trim())
-          assert.equal(hint, i ? (candidate.bio?.hint ?? guide[candidate.id]) : candidate.role)
+          assert.equal(hint, i ? (candidate.bio?.hint ?? guide[candidate.id]) : fieldGuide[candidate.id])
         }
         assert.deepEqual(
           candidates.map((item) => item.name),

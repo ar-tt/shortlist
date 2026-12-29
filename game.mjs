@@ -7,7 +7,7 @@ import finance from './content/finance.mjs'
 import investors from './content/investors.mjs'
 import moreFinance from './content/finance-next.mjs'
 import famous from './content/famous.mjs'
-import { guide, primary } from './content/guide.mjs'
+import { guide, primary, fieldGuide } from './content/guide.mjs'
 import { gameDay, offset, edition, STAGES, value } from './public/rules.mjs'
 
 const original = [...finance, ...investors].sort((a, b) => a.name.localeCompare(b.name))
@@ -217,9 +217,9 @@ export function play(day, guesses, today = gameDay(), mode = 'finance', help = f
       ? {
           candidates: finalists(context, [], seed, 5)
             .filter((candidate) => !moves.includes(candidate.name))
-            .map(({ id, name, bio, role }) => ({
+            .map(({ id, name, bio }) => ({
               name,
-              hint: moves.length ? (bio?.hint ?? guide[id]) : role,
+              hint: moves.length ? (bio?.hint ?? guide[id]) : fieldGuide[id],
             })),
         }
       : {}),

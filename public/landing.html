@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
   <title>Shortlist | The daily career puzzle</title>
   <meta name="description" content="Name an executive in five clues, or try the easier Famous puzzle with presidents, athletes and entertainers. Two daily career games with optional name hints.">
   <meta property="og:title" content="Shortlist | The daily career puzzle">
@@ -15,6 +16,7 @@
   <link rel="canonical" href="%ORIGIN%/">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/touch.png">
+  <link rel="preload" as="image" href="/assets/city.svg">
   <link rel="preload" as="image" media="(max-width: 600px)" href="/assets/deck-phone.webp" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" href="/assets/display.woff2" crossorigin>
   <link rel="stylesheet" href="/assets/font.css">
@@ -27,7 +29,17 @@
 <body>
 <a href="#play" class="skip">Skip to play</a>
 <header>
-  <div class="daily"><img src="/assets/mark.svg" width="32" height="32" alt="">The daily career puzzle</div>
+  <div class="daily">
+    <svg width="32" height="32" aria-hidden="true" viewBox="0 0 48 48" fill="none">
+      <rect x="2.4" y="6" width="28.5" height="33" rx="6.3" transform="rotate(-12 15 24)" fill="#8bbcff"/>
+      <rect x="9" y="4.1" width="29.5" height="35.5" rx="6.4" fill="#4382f6" stroke="white" stroke-width="1.6"/>
+      <g transform="rotate(10 30 25)">
+        <rect x="15" y="7.4" width="30.5" height="35.7" rx="6.5" fill="#1458e8" stroke="white" stroke-width="1.8"/>
+        <circle cx="30.3" cy="20.3" r="5.1" fill="white"/>
+        <path d="M21.8 33c0-8.3 17-8.3 17 0 0 .9-.6 1.4-1.4 1.4H23.2c-.8 0-1.4-.5-1.4-1.4Z" fill="white"/>
+      </g>
+    </svg>
+    The daily career puzzle</div>
   <time datetime="%DAY%">%DATE%</time>
   <nav aria-label="Game">
     <a href="/play#archive"><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9m-9 5h4"/></svg>Archive</a>
@@ -53,11 +65,16 @@
     </div>
   </div>
   <div class="editions">
-    <a id="play" class="play" href="/play"><span>Play today’s puzzle</span><svg width="25" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M3 12h19m-7-7 7 7-7 7"/></svg></a>
+    <a id="play" class="play" href="/play"><span>Play today’s finance puzzle</span><svg width="25" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M3 12h19m-7-7 7 7-7 7"/></svg></a>
     <a href="/famous" class="easy"><b>Easier</b><span>Play celebrities &amp; presidents</span><svg width="17" height="17" viewBox="0 0 26 24" aria-hidden="true"><path d="M3 12h19m-7-7 7 7-7 7"/></svg></a>
   </div>
 </main>
-<div class="harbor" aria-hidden="true"><img class="city" src="/assets/city.svg" alt="" width="1600" height="300"><img class="ferry" src="/assets/ferry.svg" alt="" width="160" height="56"></div>
+<div class="harbor" aria-hidden="true">
+  <div class="channel">
+    <img class="city" src="/assets/city.svg" alt="" width="1600" height="300" decoding="sync">
+    <img class="ferry" src="/assets/ferry.svg" alt="" width="160" height="56" hidden>
+  </div>
+</div>
 %FOOTER%
 <noscript>Enable JavaScript to play Shortlist.</noscript>
 </body>

@@ -18,10 +18,10 @@ function sync() {
     /* Browsing with storage disabled still supports a fresh round. */
   }
   document.querySelector('.play span').textContent = record?.done
-    ? 'View today’s result'
+    ? 'View Finance result'
     : record?.moves?.length
-      ? 'Resume puzzle'
-      : 'Play today’s puzzle'
+      ? 'Resume Finance'
+      : 'Play today’s finance puzzle'
   try {
     const famous = JSON.parse(localStorage.getItem('shortlist:famous:v1'))?.[date]
     document.querySelector('.easy span').textContent = famous?.done
@@ -32,6 +32,10 @@ sync()
 addEventListener('storage', sync)
 addEventListener('pageshow', sync)
 document.addEventListener('visibilitychange',sync)
+
+// Keep the ferry moored until its water is painted, even on slow or failed image loads.
+const city = document.querySelector('.city')
+city.decode().then(() => { document.querySelector('.ferry').hidden = false }).catch(() => {})
 
 // The still and the play link work independently of the optional 3D scene.
 const deck = document.querySelector('.deck')
@@ -49,7 +53,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!rules.hidden){toggleRules(f
 function warmGame() {
   const connection = navigator.connection
   if (connection?.saveData || /2g/.test(connection?.effectiveType) || document.hidden) return
-  for (const href of ['/play', '/famous', '/organization-art.mjs', '/style.css', '/paper.css', '/app.mjs', '/view.mjs', '/icons.mjs', '/marks.mjs']) {
+  const size = matchMedia('(max-width: 540px)').matches ? '-phone' : ''
+  for (const href of ['/play', '/famous', '/organization-art.mjs', '/style.css', '/paper.css', '/app.mjs', '/view.mjs', '/icons.mjs', '/marks.mjs','/notices.css','/assets/finance-harbor'+size+'.webp','/assets/famous-harbor'+size+'.webp']) {
     const hint = document.createElement('link')
     hint.rel = 'prefetch'
     hint.fetchPriority = 'low'
@@ -61,6 +66,15 @@ if (document.readyState === 'complete') warmGame()
 else addEventListener('load', warmGame, {once:true})
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
+let leaving = false
+document.addEventListener('click', event => {
+  if (event.target.closest('a[href]') && !event.ctrlKey && !event.metaKey && !event.shiftKey) leaving = true
+})
+addEventListener('pageshow', event => {
+  if (!event.persisted) return
+  leaving = false
+  queueDeck()
+})
 let destroy,
   loading = false
 async function enableMotion() {
@@ -69,7 +83,7 @@ async function enableMotion() {
     destroy = undefined
     return
   }
-  if (loading || destroy) return
+  if (loading || destroy || leaving) return
   loading = true
   try {
     const canvas = deck.querySelector('canvas')
@@ -91,7 +105,16 @@ async function enableMotion() {
     loading = false
   }
 }
-enableMotion()
+// Leave the first paint and navigation free of shader compilation.
+function queueDeck() {
+  // Don't contend for the GPU with the browser's snapshot on a quick Play tap.
+  setTimeout(() => {
+    if ('requestIdleCallback' in window) requestIdleCallback(enableMotion, {timeout: 1000})
+    else enableMotion()
+  }, 520)
+}
+if (document.readyState === 'complete') queueDeck()
+else addEventListener('load', queueDeck, {once: true})
 motion.addEventListener('change', enableMotion)
 addEventListener('pagehide', (e) => {
   if (!e.persisted) destroy?.()

@@ -63,3 +63,35 @@ Create a very wide full-bleed landscape illustration, about 4:1 panoramic aspect
 ## What to learn from pilot play
 
 Watch where players first recognize someone, which clues help them eliminate names, and whether a surprising move makes them want to read the full profile. Compare early solves with final guesses. If most rounds end as blind guesses, revise the middle clues before adding harder profiles. A separate experiment could ask for the next employer after the identity reveal, with no effect on the daily score.
+
+# V12 · Five stops
+
+## Brief and choice
+Keep the Node renderer, local GSAP, Three.js home deck and native controls. The game needs legible unanswered profiles on slow phones and saved plays must survive. We assume the player wants one fair guess in the first minute and the option to look back at clues. Local illustrations describe game state. Geographic details come only from the text of the profile.
+
+Scores below use originality, fit, feasibility and portability, each out of five. Low portability is better.
+
+* A typographer’s puzzle could print the answer one letter at a time under a magnifier. The moment the surname appears would make a striking, tense frame, but five clues rarely match the length of a name. 3 / 2 / 4 / 4.
+* A school transcript could fold into employment records. The reveal would unfold a single long paper trail. That rewards digging, but privileges graduates over performers. 4 / 3 / 3 / 3.
+* A passenger ticket connects five real career dates across an illustrated harbor. Moving through the stops changes the edition date in the sky. The shareable image is the ticket printed when the name is guessed. The old ferry scrubber, five fixed point values and the archive of individual dates make this particular to Shortlist. 5 / 5 / 4 / 1.
+
+## Concept card
+The visitor travels through five stops in a career and names the passenger. Each step on the ticket brings the ferry to a new year, including when looking back. The first frame should feel like picking up an illustrated travel print with an unsolved name on it. The ferry glides, and a sheet of paper settles. A brass token occupies the portrait frame. Flip it for a custom field engraving and first initial. Cross names off the candidate slips with a pencil and restore them with the same button. The image to save is the passenger’s ticket with a stamped score.
+
+## Art and movement
+The rail stays readable with still images and no motion. A morning harbor and an evening harbor identify the editions without implying a real location. The illustration makes the year of the active clue the biggest type on the page. Keep the same ink, printed paper, gold, muted ink and blue accents as V8. Locally served Fraunces has tight display spacing, Instrument Sans carries the résumé and system mono labels the issue. The 12-column desktop grid splits 8/4 with a 24px gutter and 12px sheet corners. At phone width use four columns and move the ticket ahead of long text. Aligned year, school and role fields anchor scanning. Preserve one short native document transition with the same settling ease. No loader or scroll interception. Use GSAP for interactive travel, rest on still water under reduced motion. Keep the static drawing deliberate when the player pauses to read.
+
+    edition mark and section             navigation
+    year, harbor and moving ferry        score and punch marks
+    identity and school records          clue sheet
+    full chronological records           form and free hints
+    ship's ticket, replay                next issue
+    clock and provenance                 legal links
+
+    phone   year and harbor
+            identity / years
+            clue and guess
+            records
+            clock and provenance
+
+A generic profile header could fit any networking service. The integrated year and changes of light, tiny ferry on the ticket and full crossing in the cover make changing a clue visible without disclosing a name.

@@ -1,4 +1,4 @@
-import { board, dialogBody, markNotices } from './view.mjs'
+import { board, guessHint, dialogBody, markNotices } from './view.mjs'
 import { icon } from './icons.mjs'
 import { gameDay, gameLink, recordKey, nextReset, stats, weekOfPlay, shareText, STAGES } from './rules.mjs'
 
@@ -21,7 +21,26 @@ let records = readRecords()
 let round = initial
 round.guided = !practice && !!records[slot]?.guided
 let busy = false
+let coinUp = false
+function coinHint() {
+  return (round.profile.fieldHint || round.profile.industry) + (round.profile.initial ? '. Name starts with ' + round.profile.initial : '')
+}
+function setCoin(show) {
+  const flip = $('#flip')
+  if (!flip) return
+  coinUp = show
+  flip.setAttribute('aria-pressed', String(show))
+  const field = $('.coin-label strong')
+  field.hidden = !show
+  $('.coin-label span').hidden = show
+  flip.setAttribute('aria-label', show ? coinHint() + '. Flip back' : 'Flip for a free hint about their field' + (round.profile.initial ? ' and first initial' : ''))
+}
+let hardwareInput = false
+document.addEventListener('keydown', () => { hardwareInput = true }, true)
+document.addEventListener('pointerdown', () => { hardwareInput = false }, true)
 let saved = true
+// A new puzzle or practice round loads a new page. Keep pencil marks on this page only.
+const crossed = new Set()
 
 function readRecords(storageKey = key) {
   try {
@@ -74,13 +93,19 @@ function updateTimer() {
 function display() {
   main.innerHTML = board(round, today, stats(records, today).streak, practice, true, round.done ? currentPass() : undefined)
   $('.mark-notices').innerHTML = markNotices(round)
-  if(round.done && matchMedia('(max-width:660px)').matches) {
+  if(round.done) {
     const ticket = main.querySelector('.preview-ticket')
     paintTicket(ticket, round).then(()=>{
       ticket.classList.add('printed')
     }).catch(()=>ticket.hidden=true)
   }
-  updateShortcut()
+  if (round.done) {
+    const first = $('.landings a')
+    for (const row of main.querySelectorAll('.history .newest')) row.classList.remove('newest')
+    if (first) document.getElementById(first.hash.slice(1))?.classList.add('newest')
+  }
+  if (coinUp) setCoin(true)
+  trackForm()
   updateTimer()
 }
 function updateShortcut(){
@@ -89,18 +114,59 @@ function updateShortcut(){
   const target=document.getElementById(link.hash.slice(1))
   link.classList.toggle('shown',!!target && target.getBoundingClientRect().bottom < $('header').offsetHeight)
 }
-addEventListener('scroll',updateShortcut,{passive:true})
+// No layout reads on scroll. The return link appears when the form leaves view.
+const returnObserver = new IntersectionObserver(() => updateShortcut(), {
+  rootMargin: '-' + $('header').offsetHeight + 'px 0px 0px',
+})
+// On a phone keep the record clear while reading forward. Bring the
+// shortcut back when the reader reverses direction, or tabs to it.
+let previousScroll = 0
+addEventListener('scroll', () => {
+  const delta = scrollY - previousScroll
+  if (Math.abs(delta) < 6) return
+  previousScroll = scrollY
+  main.querySelector('.return-puzzle')?.classList.toggle('reading', delta > 0)
+}, {passive:true})
+function trackForm() {
+  returnObserver.disconnect()
+  previousScroll = scrollY
+  const link = main.querySelector('.return-puzzle')
+  if (link) returnObserver.observe(document.getElementById(link.hash.slice(1)))
+  updateShortcut()
+}
 addEventListener('resize',updateShortcut)
 function clueText() {
   return `Clue ${round.clues.length} of ${STAGES}. ${round.profile.notes.at(-1)}`
 }
-function playReveal() {
+function sailTo(index, previous) {
+  const scene = $('.harbor')
+  const ship = scene.querySelector('.channel')
+  const dates = [...scene.querySelectorAll('.almanac span')]
+  const mark = dates[index]
+  if (!mark) return
+  const last = previous ?? Number(scene.dataset.stopIndex)
+  scene.dataset.stopIndex = index
+  dates.forEach((el,i) => { el.hidden = i !== index })
+  main.querySelectorAll('.logbook a').forEach((el,i) => { el.hidden = i !== index })
+  ship.style.setProperty('--stop',index)
+  if (last === index || !animate()) return
+  const boat = ship.querySelector('.crossing-boat')
+  const from = (last - index) * ship.clientWidth / STAGES
+  gsap.fromTo(boat, {x:from, rotation:Math.sign(from)*3}, {
+    x:0, rotation:0, duration:.52, ease:'power3.out', overwrite:true, clearProps:'transform',
+  })
+  gsap.fromTo(mark, {yPercent:last < index ? 60 : -60, opacity:.15}, {
+    yPercent:0, opacity:1, duration:.32, ease:'power3.out', overwrite:true, clearProps:'transform,opacity',
+  })
+}
+function playReveal(previous) {
   if (!animate()) return
   if(round.done) return
+  const punched = document.querySelector('.punches [data-leaf="' + (round.clues.length - 2) + '"]')
+  if (punched) gsap.from(punched, {scale:1.24, rotation:-12, duration:.26, ease:'power3.out', clearProps:'transform'})
+  sailTo(round.clues.length - 1, previous)
   gsap.from('.leaf:not([hidden])',{x:26,rotation:1.5,opacity:0,duration:.37,ease:'power3.out',clearProps:'transform,opacity'})
   gsap.from('.newest',{x:-8,opacity:.25,duration:.45,clearProps:'transform,opacity',ease:'power3.out'})
-  const boat=$('.clue-boat')
-  gsap.from(boat,{x:-boat.parentElement.clientWidth/5,rotation:-7,duration:.48,ease:'power2.out',clearProps:'transform'})
   gsap.from('.punches [aria-pressed=true]',{scale:.65,duration:.27,clearProps:'transform',ease:'back.out(1.5)'})
 }
 function warning(text) {
@@ -116,8 +182,8 @@ async function submit(moves, restoring = false, help = false) {
     return
   }
   busy = true
-  if (!help) import('./ticket.mjs').then(m => m.prepareTicket()).catch(() => {})
-  const keyboard = restoring ? false : document.activeElement?.matches(':focus-visible')
+  if (!help) import('./ticket.mjs').then(m => m.prepareTicket(mode)).catch(() => {})
+  const keyboard = !restoring && hardwareInput
   const buttons = main.querySelectorAll('#guess button:enabled, #guess input[type=radio]:enabled')
   buttons.forEach(button => button.disabled = true)
   main.setAttribute('aria-busy', 'true')
@@ -139,14 +205,19 @@ async function submit(moves, restoring = false, help = false) {
       round.candidates = next.candidates
       round.guided = true
       if (!practice && (readRecords()[slot]?.moves.length ?? 0) <= round.moves.length) save()
+      // Native dialogs restore focus to the opener. The request disabled it.
+      const opener = $('#hints')
+      opener.disabled = false
+      opener.focus({ preventScroll: true })
       showModal('hints')
       return
     }
+    const previous = Number($('.harbor').dataset.stopIndex)
     round = { ...next, guided: round.guided || (!practice && !!records[slot]?.guided) }
     if (!restoring && !practice) save()
     display()
     if (restoring) return
-    playReveal()
+    playReveal(previous)
     if (round.done) {
       $('h1').focus({ preventScroll: true })
       main.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'instant' : 'smooth' })
@@ -160,15 +231,20 @@ async function submit(moves, restoring = false, help = false) {
           : guess + ' is incorrect.'
         : 'Skipped.'
       live(feedback + ' ' + round.points + ' points left. ' + clueText())
-      if (keyboard && !matchMedia('(pointer:coarse)').matches)
+      if (keyboard)
         ($('#name') || $('.finalists input')).focus({ preventScroll: true })
-      const focus = round.clues.length === STAGES ? $('.profile') : matchMedia('(max-width:899px)').matches ? $('.game') : $('.newest')
-      const rect = focus.getBoundingClientRect()
-      if (rect.bottom > innerHeight || rect.top < $('header').offsetHeight || round.clues.length === STAGES)
-        focus.scrollIntoView({
-          block: round.clues.length === STAGES ? 'start' : 'nearest',
-          behavior: reduce.matches ? 'instant' : 'smooth',
-        })
+      // Line up the portrait and the confirmation button on the same
+      // screen. Native scrollIntoView also reserves the footer gap, which
+      // needlessly scrolls the face out from under the masthead.
+      if (round.clues.length === STAGES && matchMedia('(max-width:660px)').matches) {
+        const top = $('.profile').getBoundingClientRect().top - $('header').offsetHeight - 4
+        const bottom = $('#guess button[type=submit]').getBoundingClientRect().bottom - innerHeight + 9
+        scrollBy({top:Math.max(top,bottom),behavior:reduce.matches?'instant':'smooth'})
+        return
+      }
+      const ticket = $('.boarding')
+      if (Math.abs(ticket.getBoundingClientRect().top - $('header').offsetHeight) > 32)
+        ticket.scrollIntoView({block:'start',behavior:reduce.matches ? 'instant' : 'smooth'})
     }
   } catch {
     warning(
@@ -215,7 +291,7 @@ main.addEventListener('input', (e) => {
     confirm.disabled = false
     confirm.querySelector('.guess-text').textContent = 'Confirm ' + e.target.value
     if(matchMedia('(max-width:660px)').matches && confirm.getBoundingClientRect().bottom > innerHeight-10)
-      confirm.scrollIntoView({block:'nearest',behavior:reduce.matches?'instant':'smooth'})
+      scrollBy({top:confirm.getBoundingClientRect().bottom-innerHeight+10,behavior:reduce.matches?'instant':'smooth'})
   }
 })
 main.addEventListener('submit', (e) => {
@@ -223,10 +299,23 @@ main.addEventListener('submit', (e) => {
   if (!busy) guess()
 })
 
+function markCandidate(button, marked) {
+  const name = button.dataset.cross
+  if (marked) crossed.add(name)
+  else crossed.delete(name)
+  button.setAttribute('aria-pressed', String(marked))
+  button.title = (marked ? 'Restore ' : 'Cross out ') + name
+  button.setAttribute('aria-label', button.title)
+}
+
 function showModal(kind) {
   modal.dataset.kind = kind
   const includePass = kind === 'stats' || (kind === 'fact' && !practice && day === today)
   modal.innerHTML = dialogBody(kind, dates, records, stats(records, today), day, round, includePass ? currentPass() : undefined)
+  if (kind === 'hints') {
+    for (const button of modal.querySelectorAll('[data-cross]'))
+      markCandidate(button, crossed.has(button.dataset.cross))
+  }
   if (!modal.open) modal.showModal()
   else modal.querySelector('[data-close]').focus()
   if (kind === 'ticket' || (kind === 'fact' && round.done)) fillTicket()
@@ -322,7 +411,11 @@ function showStop(route, index) {
   const active = stops[index]
   if (!active || active.getAttribute('aria-pressed') === 'true') return
   stops.forEach((stop, i) => stop.setAttribute('aria-pressed', String(i === index)))
+  sailTo(index)
   const entries = route.nextElementSibling.children
+  const target = document.getElementById(entries[index].hash.slice(1))
+  for (const row of main.querySelectorAll('.history .newest')) row.classList.remove('newest')
+  target?.classList.add('newest')
   for (const entry of entries) entry.hidden = entry !== entries[index]
   const boat = route.querySelector('.route-boat')
   boat.style.left = (index + .5) * 100 / stops.length + '%'
@@ -334,11 +427,13 @@ function showStop(route, index) {
 
 // Scrub horizontally while leaving vertical page scrolling native.
 main.addEventListener('pointerdown', e => {
-  const route = e.target.closest('.route, .punches')
+  const route = e.target.closest('.route, .punches, .channel')
   if (!route || !e.isPrimary || e.button !== 0) return
   const {left, width} = route.getBoundingClientRect()
-  const clues = route.matches('.punches')
-  const buttons = route.querySelectorAll('button')
+  const rail = route.matches('.channel') ? ($('.punches') || $('.route')) : route
+  if (!rail) return
+  const clues = rail.matches('.punches')
+  const buttons = rail.querySelectorAll('button')
   const stops = buttons.length
   const move = event => {
     if (event.pointerId !== e.pointerId) return
@@ -346,7 +441,7 @@ main.addEventListener('pointerdown', e => {
     const i = Math.floor(fraction * stops)
     if (clues) {
       if (buttons[i].getAttribute('aria-pressed') !== 'true') buttons[i].click()
-    } else showStop(route,i)
+    } else showStop(rail,i)
   }
   route.setPointerCapture(e.pointerId)
   route.addEventListener('pointermove',move)
@@ -378,6 +473,27 @@ document.addEventListener('click', (e) => {
     return
   }
   if (target.closest('[data-close]')) return modal.close()
+  // Leave room for the section title when the full record fits below it.
+  // Native fragment navigation still handles focus, history and :target.
+  const recordLink = target.closest('a[href^="#"]')
+  const entry = recordLink && document.getElementById(recordLink.hash.slice(1))
+  const section = entry?.closest('.history .resume')
+  if (section) {
+    const row = entry.getBoundingClientRect()
+    const space = innerHeight - $('header').offsetHeight - row.height - 90
+    const context = [section, entry.closest('.position')].filter(Boolean)
+      .map(el => row.top - el.getBoundingClientRect().top)
+      .find(gap => gap >= 0 && gap <= space)
+    entry.style.scrollMarginTop = (context ?? 0) + 'px'
+  }
+  if (target.closest('.back-to-guess')) {
+    e.preventDefault()
+    const answer = $('#name') || $('.finalists input:checked') || $('.finalists input')
+    answer?.focus({preventScroll:true})
+    const top = $(innerWidth >= 900 ? '.boarding' : '.file').getBoundingClientRect().top - $('header').offsetHeight - 8
+    scrollBy({top,behavior:reduce.matches?'instant':'smooth'})
+    return
+  }
   if (busy) return
   if(target.closest('#credit-end')){
     modal.close()
@@ -385,11 +501,17 @@ document.addEventListener('click', (e) => {
   }
   const btn = target.closest('button')
   if (!btn) return
+  if (btn.id === 'flip') {
+    setCoin(!coinUp)
+    live(coinUp ? coinHint() : 'Career field hidden.')
+    return
+  }
   if (btn.id === 'hints') {
     warning('')
     if (round.candidates) return showModal('hints')
     return submit(round.moves, false, true)
   }
+  if (btn.dataset.cross) return markCandidate(btn, !crossed.has(btn.dataset.cross))
   if (btn.dataset.candidate) {
     modal.close()
     $('#name').value = btn.dataset.candidate
@@ -410,13 +532,16 @@ document.addEventListener('click', (e) => {
     if(index===old || !leaves[index])return
     main.querySelectorAll('[data-leaf]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
     leaves.forEach((el,i)=>el.hidden=i!==index)
+    sailTo(index)
+    for (const row of main.querySelectorAll('.history .newest')) row.classList.remove('newest')
+    document.getElementById('step-' + index)?.classList.add('newest')
     const unlocked = round.clues.length
     const response = $('#name') || $('#guess fieldset')
     response?.setAttribute('aria-describedby', 'clue-' + index + ($('#name') ? ' guess-hint error' : ''))
     live('Clue ' + (index + 1) + '. ' + round.profile.notes[index])
     $('.path-head span').textContent=index+1===unlocked ? 'Clue '+(index+1)+' of '+STAGES : 'Review '+(index+1)+' of '+unlocked
     if ($('#guess-hint')) $('#guess-hint').textContent = index+1===unlocked
-      ? 'Name hints are free. A miss or skip costs 20 points.'
+      ? guessHint(round)
       : 'You’re reviewing clue '+(index+1)+'. A miss or skip opens clue '+(unlocked+1)+'.'
     if(animate())gsap.from(leaves[index],{x:index>old?23:-23,opacity:0,duration:.25,clearProps:'transform,opacity',ease:'power3.out'})
     return

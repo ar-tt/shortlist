@@ -41,7 +41,7 @@ function printProfile(c, skyline) {
   c.fillText('Who am I?',50,484)
   rect(c,54,523,460,4,1,ink)
   c.font='bold 27px "Courier New",monospace'
-  c.fillText('SHORTLIST   /   FINANCE',55,575)
+  c.fillText('SHORTLIST   /   DAILY',55,575)
   c.save()
   c.translate(752,448)
   c.rotate(-.19)

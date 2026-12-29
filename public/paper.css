@@ -22,7 +22,6 @@ a:hover{text-underline-offset:3px}
 .affiliations a:hover,.profile-tools button:hover,.career-counts:hover,.leaf a:hover,.destination:hover{box-shadow:0 0 0 4px #ebf1fd;background:#ebf1fd;text-decoration:none;color:#103e98}
 .affiliations a:hover .org-mark{transform:rotate(-6deg) scale(1.05)}
 .profile-tools button{border-radius:4px;min-height:32px}
-.options{width:32px;letter-spacing:1px;color:var(--muted);font-weight:700}
 .resume>h2,.explainer h2,.verdict,.fact-person h3,.dialog-head h2,.fact-note h3{font:645 24px/1.14 var(--print);letter-spacing:-.027em}
 .resume>h2{display:flex;align-items:center;gap:18px}
 .resume>h2:after{content:'';background:var(--line);flex:1;height:1px}
@@ -46,7 +45,7 @@ li.grouped.newest:after{left:-10px;width:3px;top:2px;height:16px;background:var(
 .punches button:disabled{cursor:default;color:#687688;border:1px dashed #8b97a7;background:transparent}
 .punches button:enabled:hover{transform:translateY(-2px);background:var(--ink);color:white}
 .leaves{position:relative}
-.leaf{position:relative;padding:15px 17px 12px;border:1px solid #d8c693;background:linear-gradient(#fff2c8df,#fff2c8df),url(/assets/print.webp);border-radius:5px;box-shadow:0 3px 0 -1px #fff9e7,0 3px 0 #d8c693}
+.leaf{position:relative;padding:15px 17px 12px;border:1px solid #d8c693;background-color:#fff2ca;border-radius:5px;box-shadow:0 3px 0 -1px #fff9e7,0 3px 0 #d8c693}
 .leaf:before{position:absolute;content:'';right:19px;top:-9px;width:10px;height:27px;border:2px solid #996212;border-radius:8px;rotate:10deg;box-shadow:inset 1px 1px #ffe69b,1px 1px #86581947}
 .kicker{display:flex;align-items:center;gap:7px;color:#734713}
 .leaf p{font:520 clamp(19px,1.52vw,22px)/1.24 var(--print);letter-spacing:-.018em;margin:9px 0 7px;text-wrap:pretty}
@@ -179,7 +178,6 @@ main.missing{margin:0 auto;padding:0;min-height:0}
   .profile-tools{margin-left:111px;height:48px;flex-direction:row;align-items:center;justify-content:flex-end;gap:10px}
   .profile-tools:has(.photo-credit){height:60px;flex-wrap:wrap;gap:0 8px}
   .profile-tools .photo-credit{width:100%;justify-content:flex-end;order:4}
-  .profile-tools .options{min-height:28px}
   .geo,.career-counts,.headline{margin-top:2px}
   .profile .affiliations{margin-top:6px;gap:3px 12px}
   .profile .affiliations a{min-height:26px}
@@ -289,7 +287,7 @@ dialog[data-kind=ticket]{width:min(605px,94vw)}
 .route{position:relative;isolation:isolate;display:flex;align-items:stretch;margin-top:4px;background:linear-gradient(transparent 0 62%,#d8e8f4 62% 73%,#102b51 73%);height:clamp(128px,25vw,170px);touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none}
 .route:active{cursor:grabbing}
 .route:before,.route:after{content:'';position:absolute;pointer-events:none;z-index:-1}
-.route:before{inset:0 0 30%;background:url(/assets/city.svg) center bottom/cover no-repeat}
+.route:before{inset:0 0 30%;background:var(--harbor-image) center bottom/100% 100% no-repeat}
 .route:after{left:10%;right:10%;bottom:27%;height:2px;background:repeating-linear-gradient(to right,#ffcc61 0 4px,transparent 4px 8px)}
 .route button{position:relative;display:flex;align-items:flex-end;justify-content:center;width:20%;font:650 clamp(13px,3.9vw,16px)/1 var(--mono);color:white;letter-spacing:-.035em;padding:0 0 9px;cursor:inherit}
 .route button:before{content:'';position:absolute;bottom:27%;width:11px;height:11px;border-radius:50%;background:white;box-shadow:0 0 0 3px var(--ink);transform:translateY(50%)}
@@ -318,11 +316,6 @@ dialog[data-kind=ticket]{width:min(605px,94vw)}
 .punches{position:relative;gap:10px;isolation:isolate;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;padding-top:17px}
 .punches:before{content:'';position:absolute;left:7%;right:7%;bottom:16px;z-index:-1;border-bottom:1px dashed #6480a6}
 .punches button:disabled{background:#fffdf6}
-.clue-boat{position:absolute;top:0;left:8%;width:44px;height:auto;translate:-50% 0;pointer-events:none;transition:left .34s var(--settle)}
-.punches:has([data-leaf="1"][aria-pressed=true]) .clue-boat{left:29%}
-.punches:has([data-leaf="2"][aria-pressed=true]) .clue-boat{left:50%}
-.punches:has([data-leaf="3"][aria-pressed=true]) .clue-boat{left:71%}
-.punches:has([data-leaf="4"][aria-pressed=true]) .clue-boat{left:92%}
 .path-head{margin-top:8px}
 .path-head>span{white-space:nowrap;align-self:flex-end;margin-bottom:9px}
 .journey{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:6px;font-weight:640;font-size:14px;background:#ffefc5;color:var(--ink);margin:0 0 10px}
@@ -335,21 +328,13 @@ dialog[data-kind=ticket]{width:min(605px,94vw)}
   .punches button{width:29px;height:29px}
   .path-head>span{font-size:11px;letter-spacing:.018em;margin-bottom:7px}
   .punches:before{bottom:14px}
-  .clue-boat{width:39px}
 }
-@media(prefers-reduced-motion:reduce){.clue-boat,.journey img{transition:none}}
 @media(min-width:661px){
   .profile .more-links{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:640;margin:5px var(--pad) 0;color:var(--blue);min-height:36px}
   .more-links[aria-expanded=true] svg{transform:rotate(180deg)}
   .more-links[aria-expanded=false] ~ :is(.profile-actions,.lookup,#copy){display:none!important}
   .profile-tools button:hover,.profile .more-links:hover{transform:translateY(-2px);text-decoration:underline}
 }
-/* Only the picture moves. The first clue and form never wait or fade. */
-@media(prefers-reduced-motion:no-preference){
-  .profile .cover{animation:settle-cover .15s ease-out}
-  @keyframes settle-cover{from{transform:scale(1.015)}}
-}
-
 /* Two editions share the same score and clue controls. */
 .ways{display:flex;align-items:stretch;justify-content:center;gap:4px;margin-top:8px}
 .ways #pass,.ways #hints{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;flex:1 1 auto;border-radius:6px;color:var(--blue);font:650 14px/1.2 'Instrument Sans',system-ui,sans-serif;width:auto;margin:0}
@@ -367,8 +352,6 @@ dialog[data-kind=ticket]{width:min(605px,94vw)}
 .hint-list span{display:block;color:#42546f;font-size:14px;margin-top:2px}
 .hint-list strong{display:block;font-size:16px}
 .hint-list svg{position:absolute;right:12px;top:calc(50% - 9px);color:var(--blue)}
-.banner.personal:after{content:'';position:absolute;inset:0;background:linear-gradient(225deg,#082448e8 0%,#0824489c 27%,transparent 50%);pointer-events:none}
-.cover-caption{position:absolute;z-index:1;top:13%;right:4%;max-width:58%;text-align:right;text-wrap:balance;font:570 clamp(13px,3.5cqw,28px)/1.1 var(--print);color:white;text-shadow:0 1px 4px #102545}
 @media(max-width:660px){
  .ways{margin-top:6px}
  .ways #pass,.ways #hints{font-size:13px;min-height:44px}
@@ -509,3 +492,710 @@ dialog[data-kind=fact]{width:min(470px,calc(100% - 20px));max-height:calc(100dvh
 .mystery-stamp:after{inset:9%;border:1px dashed #784b16}
 .jobs:target,.jobs:focus-visible{outline:2px solid #2054ae;outline-offset:4px;border-radius:2px}
 @media(forced-colors:active){.mystery-stamp{color:CanvasText;text-shadow:none}}
+
+/* Let the browser carry the printed cover and masthead across a real navigation.
+   No waiting for a click tween, script or WebGL texture. */
+@media (prefers-reduced-motion:no-preference){
+  .brand img{view-transition-name:edition-mark}
+  .brand span{view-transition-name:edition-type}
+  .layout .profile{view-transition-name:edition-card}
+  ::view-transition-group(*){animation-duration:260ms;animation-timing-function:var(--settle)}
+  ::view-transition-old(root),::view-transition-old(edition-mark),::view-transition-new(edition-type){display:none}
+  ::view-transition-new(root){animation:deal-sheet 200ms var(--settle) both}
+  ::view-transition-new(edition-mark){animation:none}
+  ::view-transition-old(edition-type){animation:none}
+  ::view-transition-group(edition-card){z-index:2;overflow:clip;border-radius:12px}
+  ::view-transition-old(edition-card),::view-transition-new(edition-card){height:100%;object-fit:contain;mix-blend-mode:normal}
+  ::view-transition-old(edition-card){animation:deal-out 95ms ease-in both}
+  ::view-transition-new(edition-card){animation:deal-in 184ms 76ms var(--settle) both}
+  @keyframes deal-sheet{from{transform:translateY(6px);opacity:.85}}
+  @keyframes deal-out{to{transform:perspective(900px) rotateX(-90deg);opacity:0}}
+  @keyframes deal-in{from{transform:perspective(900px) rotateX(18deg) scale(.85);opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+
+/* The year in the harbor follows the paper clue. All five moorings use
+   the same grid as the holes on the ticket and the keyboard controls. */
+.profile{--sky:clamp(118px,20.83cqw,168px)}
+.profile .banner.harbor{height:var(--sky);width:100%;aspect-ratio:auto;background:#ffe5b1;isolation:isolate}
+.harbor .cover{object-fit:fill;pointer-events:none}
+.harbor,.channel{user-select:none;-webkit-user-select:none}
+.harbor .almanac{position:absolute;top:4%;left:13%;width:24%;text-align:center;overflow:hidden;padding:.06em 0 .15em;color:#102e50;letter-spacing:-.065em;font:740 7.6cqw/.99 var(--print);font-variant-numeric:lining-nums;text-shadow:-.025em .029em #fff5cf,-.043em .052em #ffb334}
+.almanac span{display:block;transform-origin:bottom center}
+.harbor .channel{position:absolute;inset:48% 7% 0 29%;display:grid;grid-template-columns:repeat(5,1fr);touch-action:pan-y pinch-zoom;align-items:end;padding-bottom:5%}
+.channel:not([data-stops="1"]){cursor:grab}
+.harbor .channel:active{cursor:grabbing}
+.channel i{width:1cqw;height:1cqw;border-radius:50%;background:#103568;border:.2cqw solid #fff3cf;justify-self:center;translate:0 2.45cqw}
+.channel .visited{background:#ffb929;box-shadow:0 0 0 1px #573925}
+.crossing-boat{position:absolute;width:23.5%;left:calc((var(--stop) + .5)*20%);translate:-50% 0;bottom:31%;pointer-events:none}
+.crossing-boat img{width:100%;height:auto}
+.crossing-boat:before{content:"";position:absolute;left:-21%;right:8%;bottom:3%;height:15%;background:#fffbdb;clip-path:polygon(100% 82%,35% 98%,14% 47%,32% 48%,0 10%,26% 26%,40% 6%)}
+.profile:has(.harbor) .avatar{border-color:#fffefa;top:calc(var(--sky) - 1.3cqw);width:clamp(112px,17.6cqw,137px)}
+.profile:has(.harbor) .profile-tools{height:clamp(58px,8.8cqw,70px)}
+.inscription{font:610 clamp(13px,2.12cqw,17px)/1.16 var(--print);letter-spacing:-.015em;margin:0 auto 0 19%;max-width:37%;text-wrap:balance}
+.profile-tools:has(.inscription){gap:9px}
+.profile-tools:has(.inscription)>:is(a,button){flex-shrink:0}
+.profile .enrollment{gap:5px}
+.enrollment a{align-items:center;gap:10px;position:relative}
+.profile .enrollment .org-mark{display:none}
+.enrollment a:before{content:attr(data-year);font:700 14px/1.15 var(--mono);letter-spacing:-.025em;color:var(--blue);border-right:1px solid #c6cbd2;padding-right:10px;flex-shrink:0}
+.enrollment a:hover:before{color:var(--ink)}
+.qualification{display:flex;gap:2px 9px;align-items:baseline;flex-wrap:wrap;margin:2px 0 0}
+.qualification abbr:hover{text-decoration:underline dotted;text-underline-offset:3px}
+.qualification .period{border-left:1px solid #b8bfca;padding-left:9px;line-height:1.15}
+.qualification abbr{cursor:help;text-decoration:none}
+.education .description{margin-top:6px}
+.education .art-label{order:4}
+.education .jobs{display:flex;flex-direction:column}
+.education .position{align-items:flex-start}
+.education img.org-mark{width:58px;height:58px}
+.education .art-label{margin-top:6px;line-height:1.32}
+.layout .profile h1{font-size:clamp(31px,5.2cqw,41px);letter-spacing:-.045em}
+.layout .profile .geo{font-size:15px}
+[data-edition=famous]{--ticket-ink:#2e2851;--harbor-image:url(/assets/famous-harbor.webp)}
+[data-edition=finance]{--harbor-image:url(/assets/finance-harbor.webp)}
+[data-edition=famous] .datebar,[data-edition=famous] .date{background:var(--ticket-ink)}
+[data-edition=famous] .mystery-stamp{color:#2e2851;background:#ffdda7}
+[data-edition=famous] .almanac{color:#302350}
+body:has(.layout) .skip:focus{top:calc(var(--header) + 10px);left:max(14px,calc(50% - 590px));border-radius:6px;color:white;background:var(--ink);padding:11px 15px;outline:3px solid var(--gold);box-shadow:0 4px 15px #102b5133}
+@media (min-width:900px){
+  .layout .history .jobs{font-size:16px;line-height:1.42}
+  .layout .jobs h3{font-size:18px;letter-spacing:-.022em}
+  .layout .education .position{gap:17px}
+  .layout .profile .enrollment{flex:0 1 36%;align-self:center}
+  .layout .enrollment a{font-size:15px}
+  .layout .position+.position{margin-top:19px;padding-top:19px}
+}
+@media(max-width:660px){
+  .layout .profile{--sky:clamp(74px,22cqw,119px)}
+  .layout .profile:has(.harbor) .avatar{width:clamp(76px,22cqw,98px);top:calc(var(--sky) - 1cqw)}
+  .layout .profile:has(.harbor) .profile-tools{height:44px;margin-left:105px;gap:6px}
+  .layout .profile:has(.harbor) .profile-tools:has(.photo-credit){height:57px;gap:0 8px}
+  .layout .profile h1{font-size:clamp(25px,7.5cqw,31px)}
+  .layout .profile .geo{font-size:14px}
+  .profile .affiliations.enrollment{gap:2px 15px}
+  .education img.org-mark{width:47px;height:47px}
+  .profile .enrollment a{gap:6px;min-height:27px}
+  .enrollment a:before{font-size:13px;padding-right:6px}
+  .layout .inscription{display:none}
+  .harbor .almanac{left:12%;width:28%;font-size:9cqw}
+  .channel i{width:1.4cqw;height:1.4cqw;translate:0 2.45cqw}
+}
+@media(max-width:365px){
+  .layout .profile:has(.harbor) .profile-tools{margin-left:87px}
+  .layout .profile .geo{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .crossing-boat img{animation:harbor-tide 4.6s ease-in-out infinite alternate}
+ @keyframes harbor-tide{0%,100%{transform:translateY(0) rotate(-.65deg)}47%{transform:translateY(-3%) rotate(1.2deg)}75%{transform:translateY(.5%) rotate(-.15deg)}}
+}
+
+/* The last clue is played against the portrait. Keep all three choices
+   next to it and put the rest of the record in Profile info on phones. */
+.file-brief{padding:12px 14px;margin:0 0 15px;border-left:3px solid var(--gold);background:#fff4d1;border-radius:4px}
+.file-brief p{margin:.25em 0}
+.file-brief h3{font:640 19px/1.15 var(--print)}
+.fact-details{display:flex;justify-content:space-between;align-items:center;gap:2px 10px;flex-wrap:wrap;margin-top:5px}
+.fact .fact-details :is(.lookup,.photo-credit){margin:0}
+.fact .fact-details :is(.photo-credit,.destination){font-size:13px;padding:0;min-height:28px}
+.fact .fact-details .photo-credit{margin-left:auto}
+.layout .landings{display:block}
+.layout .landings a[hidden]{display:none!important}
+.landings small{font-size:13px;color:#46546a}
+.landings a p{margin:5px 0 2px;color:var(--ink);font-size:15px;line-height:1.42}
+.landings a:hover b svg{transform:translateX(4px)}
+.layout .landings a{padding-block:15px 18px}
+.layout .landings a b{min-height:28px;gap:7px}
+.layout .landings strong{font-size:21px}
+.layout .landings span{font-weight:580}
+.route-boat{bottom:38%;width:18%}
+.layout .route:before{bottom:27%}
+.layout .route{background:var(--ink)}
+.profile-tools .inscription+button,.profile-tools .inscription+a{margin-left:auto}
+@container(max-width:650px){.profile-tools .inscription{display:none}}
+@media(max-width:899px){
+  .layout:has(.last) .profile{padding-bottom:12px}
+  .layout:has(.last) .profile .identity{display:block}
+  .layout:has(.last) .profile .intro :is(.geo,.career-counts){display:none}
+  .layout:has(.last) .profile .affiliations{display:none}
+  .layout:has(.last) .profile .profile-tools .photo-credit{display:none}
+  .layout:has(.last) .profile .profile-tools:has(.photo-credit){height:44px;align-items:center;flex-direction:row;flex-wrap:nowrap}
+  .layout:has(.last) .profile .inscription{display:none}
+  .layout:has(.last) .profile .intro #who{margin-top:0;font-size:24px;line-height:1.05;min-height:26px}
+  .layout:has(.last) .profile .headline{font-size:14px;line-height:1.28}
+  .layout:has(.last){gap:14px}
+  .layout:has(.last) .game .path-head{margin:5px 0}
+  .layout:has(.last) .game .last legend{margin-bottom:5px}
+  .layout:has(.last) .game .last .finalists{gap:5px;margin-bottom:8px}
+  .layout:has(.last) .game .last .finalists label{min-height:44px}
+}
+@media(min-width:661px) and (max-width:899px){
+  .layout:has(.last) .profile .identity{padding-top:18px}
+}
+@media(max-width:660px){
+  .layout .profile:has(.harbor):not(.final) .affiliations:not(.enrollment) a:last-child{display:none}
+  .layout:has(.last) .profile .intro{display:flex;align-items:center;gap:12px}
+  .layout:has(.last) .profile .intro #who{flex-shrink:0;font-size:22px}
+  .layout:has(.last) .profile .intro .headline{border-left:1px solid #b5bdc7;padding-left:10px}
+  .fact .fact-details :is(.photo-credit,.destination){font-size:12px}
+}
+@media(max-width:355px){
+  .layout:has(.last) .profile .intro #who{font-size:19px}
+  .layout:has(.last) .profile .intro{gap:8px}
+  .layout:has(.last) .profile .intro .headline{font-size:13px}
+  .fact .fact-details :is(.photo-credit,.destination){font-size:11px}
+}
+
+/* Fixed first four reading positions. Use natural growth for long names,
+   zoom, and translations rather than clipping a role or school. */
+.phone-stop,.phone-brief,.portrait-timing{display:none}
+.layout .profile:not(.final) .identity{align-items:center}
+.layout .profile:not(.final) h1{font-size:clamp(29px,5.1cqw,39px)}
+.layout .profile:not(.final) .intro{min-width:0}
+.layout .profile:not(.final) .affiliations{flex-basis:34%}
+@media(min-width:900px){
+  .layout .profile:not(.final) .intro{min-height:75px}
+  .layout .profile:not(.final) .identity{min-height:80px}
+  .layout .profile:not(.final) .profile-tools{margin-left:22%}
+  .layout .profile .enrollment{gap:9px}
+  .layout .experience .org-mark{width:54px;height:54px}
+  .layout .experience .position{gap:17px}
+  .layout .affiliations .org-mark{width:36px;height:36px}
+  .layout .jobs li.newest:not(.grouped){padding:10px 12px;border-radius:0 6px 6px 0;background:#fff5d9;box-shadow:inset 3px 0 #e29915}
+  .layout .jobs li.newest:not(.grouped):after{display:none}
+  .layout .jobs .description{max-width:62ch}
+}
+@media(max-width:899px){
+  .layout:has(#guess){gap:15px}
+  .layout:has(#guess) .profile{padding-bottom:12px}
+  .layout:has(#guess) .profile:not(.final) :is(.intro .geo,.intro .headline,.career-counts,.affiliations:not(.enrollment)){display:none}
+  .layout:has(#guess) .phone-brief{order:2;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:13px var(--pad);font-size:14px}
+  .phone-brief span{color:var(--muted);grid-column:1/-1}
+  .phone-brief a{grid-row:1;grid-column:2;display:flex;align-items:center;gap:2px;min-height:28px;font-weight:620}
+  .phone-brief a:hover{box-shadow:0 0 0 3px #e5edfe;background:#e5edfe}
+  .layout .phone-stop{display:flex;align-items:center;margin-top:4px;min-height:29px;padding-inline:var(--pad)}
+  .phone-stop a{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:610;min-height:29px;color:var(--ink)}
+  .phone-stop a:hover{background:#e5edfe}
+  .phone-stop time{font:700 13px/1.2 var(--mono);color:var(--blue);border-right:1px solid #b8c1cd;padding-right:7px}
+  .phone-stop svg{color:var(--blue)}
+  .layout:has(#guess) .profile .identity{display:block}
+  .layout .profile .affiliations.enrollment{margin-top:4px;min-height:29px}
+  .layout .game .leaf p{min-height:3lh;display:flex;align-items:center}
+}
+@media(max-width:660px){
+  .layout .profile:not(.final) h1{font-size:clamp(23px,7.3cqw,31px)}
+  .layout .profile:has(.harbor):not(.final) .profile-tools{margin-left:25%;gap:4px;justify-content:space-between}
+  .layout .profile:not(.final) .profile-tools .profile-info{font-size:12px;gap:3px}
+  .layout .profile:not(.final) .profile-tools .profile-info svg{display:none}
+  .layout:has(.last) .profile .intro{min-height:62px}
+  .layout:not(:has(.last)) .profile .enrollment{display:flex}
+  .mast nav span{font-size:12px;letter-spacing:-.022em}
+
+  .layout .ways #hints,.layout .ways #pass{font-size:14px}
+  .layout .phone-brief{line-height:1.4}
+  .layout .leaf .kicker{font-size:12px}
+  .layout .profile .identity .intro .headline{font-size:14px}
+}
+@media(max-width:374px){
+  .layout .profile:has(.harbor):not(.final) .profile-tools{padding-left:10px;gap:3px}
+  .layout .leaf .kicker{font-size:11px}
+  .layout .ways #hints,.layout .ways #pass{font-size:12px}
+  .mast nav span{font-size:11px}
+}
+/* The ticket and next edition are the two actions after a solve. */
+.game .result{margin:0;padding-top:16px;border:0}
+.game .result .result-actions{display:block;margin:10px 0 0}
+.game .result .result-actions .ticket-button{display:flex;flex-direction:column;align-items:center;gap:0;width:100%;background:var(--ink);color:#fff9eb;padding:0;border:0;overflow:hidden;border-radius:9px;box-shadow:0 2px 0 #092447}
+.game .ticket-button .preview-ticket.printed{display:block;width:100%;height:auto}
+.game .ticket-button span{min-height:42px}
+.game .ticket-button:hover{transform:translateY(-2px);box-shadow:0 4px 0 #092447}
+.result-links{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:7px 0 0}
+.result-links .journey,.result-links .reopen-fact{margin:0;padding:0 4px;min-height:34px;font-size:14px;font-weight:630;line-height:1.25;gap:5px;color:var(--blue);background:none}
+.result-links :is(.journey,.reopen-fact):hover{background:#e5edfe;transform:translateY(-1px)}
+.layout:has(#highlights:target) .journey{visibility:hidden}
+.game .after-play{margin-top:6px}
+.game:has(.result) .edition-switch.double-link{min-height:44px;margin-top:0}
+.round-details{border-top:1px solid var(--line);margin-top:14px;padding-top:5px}
+.round-details summary{display:flex;cursor:pointer;align-items:center;justify-content:space-between;min-height:38px;list-style:none;color:var(--blue);font-size:14px;font-weight:610}
+.round-details summary:hover,.again>*:hover{text-decoration:underline;text-underline-offset:4px}
+.round-details[open] summary svg{rotate:180deg}
+.round-details p,.again{font-size:14px}
+.again{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:11px}
+.again>*{min-height:34px;display:inline-flex;align-items:center;font-weight:640}
+@media(max-width:375px){.result-links .journey,.result-links .reopen-fact{font-size:13px}}
+
+/* A clue leaves the same punch on the working slip and the scorecard.
+   The ferry keeps its place above the active punch when reading back. */
+.boarding .punches button{border-radius:7px;line-height:1}
+.boarding .punches [data-state=missed]{background:#b93721;color:#fff;border-color:#942410}
+.boarding .punches [data-state=skipped]{background:#164ebc;color:#fff}
+.boarding .punches [data-state=latest]{border:2px solid var(--ink);color:var(--ink);background:#ffcc5a;box-shadow:0 2px 0 var(--ink);font:720 18px/1 var(--print)}
+.boarding .punches [data-state=latest]:not([aria-pressed=true]){background:#fff9e8}
+.boarding .punches [aria-pressed=true]:not([data-state=latest]){box-shadow:0 0 0 2px white,0 0 0 4px var(--ink)}
+.boarding .punches button:enabled:hover{background:#102b51;color:#fff;transform:translateY(-2px) rotate(-3deg)}
+.boarding .punches button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.layout #guess-hint{font-size:14px;margin:6px auto 0;color:#405574}
+.layout .ways{gap:10px}
+.layout #guess .ways #pass{color:#173e7c}
+.layout .ways #hints:hover,.layout #guess .ways #pass:hover{background:#dbe8ff;box-shadow:inset 0 -2px 0 #bdcfea;transform:translateY(-1px)}
+.game .date:has(.streak) .streak{padding-top:3px}
+.layout .crossing .landings a{position:relative;background:#fffcf1;border:0;padding-left:calc(var(--pad) + 10px)}
+.crossing .landings a:before{content:"";position:absolute;left:var(--pad);width:3px;top:18px;bottom:18px;border-radius:2px;background:var(--gold)}
+.crossing .landings a b svg{transition:transform .18s var(--settle)}
+.layout .crossing .landings a:hover{background:#fff2cb}
+.layout .crossing .landings a:focus-visible{outline-offset:-4px}
+.layout .crossing .landings small{color:var(--muted);font-size:14px;line-height:1.33}
+.layout .crossing .landings a p{font-weight:450;font-size:16px;max-width:58ch}
+.layout .crossing .landings a strong{font-size:clamp(21px,2vw,27px)}
+.layout .jobs .newest:is(.grouped){background:#fff5d9}
+.layout .experience img[src$="brookings-institution.png"]{width:72px;height:44px;object-position:left center}
+.layout .experience .position:has(img[src$="brookings-institution.png"]){gap:9px}
+@media(max-width:660px){
+ .mast nav span{font-size:12px;letter-spacing:-.01em}
+ .layout #guess-hint{font-size:13px;margin-top:7px}
+ .layout .ways{gap:6px}
+ .layout .ways #hints,.layout #guess .ways #pass{font-size:14px}
+ .layout .experience img[src$="brookings-institution.png"]{width:62px}
+ .layout .jobs li.newest:not(.grouped){background:#fff5d9;border-radius:4px;padding:8px 10px}
+ .layout .jobs li.newest:not(.grouped):after{height:100%;top:0;left:0}
+ .layout .crossing .landings a p{font-size:15px}
+ .fact .fact-score,.fact .ticket-tools .save-ticket{font-size:14px}
+ .layout .punches button{min-height:32px;min-width:32px}
+}
+@media(max-width:367px){
+ .layout .ways #hints,.layout #guess .ways #pass{font-size:12px}
+ .mast nav span{font-size:11px}
+ .layout .punches button{min-width:28px;min-height:29px}
+ .layout #guess-hint{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  /* Deal the ticket with the cover. The live controls never wait for a timer. */
+  .layout .game{view-transition-name:edition-slip}
+  ::view-transition-group(edition-slip){z-index:3}
+  ::view-transition-new(edition-slip){animation:arrive-slip 212ms var(--settle) both}
+  @keyframes arrive-slip{from{transform:translateY(20px);opacity:1}}
+  ::view-transition-old(edition-card){animation:clear-deck 76ms ease-out both}
+  @keyframes clear-deck{to{transform:perspective(900px) translateY(-18%) rotateX(-86deg) scale(.65);opacity:0}}
+}
+/* The docket, ink date and highlighted job follow the chosen punch. */
+.logbook{margin-right:auto;min-width:0;max-width:75%}
+.profile.final .profile-tools:has(.logbook){margin-left:22%}
+.logbook a{display:flex;gap:8px;min-height:34px;align-items:center;color:var(--ink);font-weight:630;line-height:1.2;font-size:14px;letter-spacing:-.015em}
+.logbook a time,.leaf .kicker time{font:700 14px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:0}
+.logbook a time{padding:5px 7px;rotate:-3deg;color:#953720;border:1.5px solid;border-radius:4px;box-shadow:inset 0 0 0 2px #fffdf7,inset 0 0 0 3px #95372055;flex:none}
+.logbook a svg{color:var(--blue);flex:none}
+.logbook a:hover time{rotate:1deg;background:#fff0c9}
+.logbook a:hover svg{transform:translateX(3px)}
+.logbook a:hover{text-decoration:none;color:var(--blue)}
+.logbook+.portrait-timing+.profile-info,.logbook+.profile-info{flex-shrink:0}
+.leaf .kicker time{padding-left:10px;margin-left:3px;border-left:1px solid #ac8a54;color:#87321c}
+.layout .path-head>span{font-size:13px;letter-spacing:.035em}
+.layout .profile-info{font-size:15px}
+.layout .education .position:has(.newest) .jobs{padding-left:15px}
+.layout .education .position .newest:after{height:100%;top:0;left:0}
+.layout .profile .enrollment a:hover:before{color:var(--blue)}
+.layout .game #guess .ts-button:enabled{box-shadow:0 3px 0 #092e59,0 4px 0 #f0e8da;transition:transform .15s,background-color .15s,box-shadow .15s}
+@media(hover:hover){
+  .layout .game #guess .ts-button:enabled:hover{transform:translateY(-3px);background:#0e3892;box-shadow:0 3px 0 #f8b638,0 6px 0 #092e59}
+}
+.layout .game #guess .ts-button:enabled:active{transform:translateY(2px);box-shadow:0 1px 0 #0a2b5e}
+.hint-list button{padding-left:60px;background:#fffdf6;overflow:hidden;border-color:#b8bdc3;transition:transform .2s var(--settle)}
+.hint-list button b{position:absolute;inset:0 auto 0 0;display:grid;place-items:center;width:44px;border-right:1px dashed #afa991;font:700 15px var(--mono);background:#f4eedf;color:#435876}
+.hint-list button:is(:hover,:focus-visible) b{background:#ffce67;color:var(--ink)}
+.hint-list button:is(:hover,:focus-visible){transform:translateX(2px)}
+.hint-list button strong{font:630 18px/1.18 var(--print);letter-spacing:-.015em}
+@media(max-width:899px){
+  .return-puzzle.reading:not(:focus){position:static}
+  .layout .profile-tools .logbook{display:none}
+  .layout .profile:not(.final) .profile-tools .profile-info{font-size:14px}
+  .layout .profile:has(.harbor):not(.final) .profile-tools{margin-left:max(24%,87px);padding-left:5px}
+  .layout .leaf .kicker{font-size:13px;letter-spacing:.01em;gap:5px}
+  .leaf .kicker time{font-size:13px;margin-left:1px;padding-left:7px}
+}
+@media(max-width:420px){
+  .hint-list button{padding-left:45px}
+  .hint-list button b{width:34px}
+  .layout .ways #hints,.layout #guess .ways #pass{font-size:14px;white-space:nowrap;padding-left:4px;padding-right:4px}
+  .layout .profile:not(.final) .profile-tools .profile-info{font-size:13px}
+}
+@media(max-width:367px){
+  .layout .path-head>span{letter-spacing:0;font-size:12px}
+  .layout .ways #hints,.layout #guess .ways #pass{font-size:13px}
+  .mast nav span{font-size:12px}
+  .mast nav{gap:0}
+  .layout .profile:has(.harbor):not(.final) .profile-tools{padding-right:11px}
+  .layout .game .leaf a{font-size:13px}
+  .layout .leaf .kicker{font-size:12px}
+  .layout .leaf .kicker svg{display:none}
+  .layout #guess #hints svg{display:none}
+}
+/* Fit the portrait, every choice and its confirmation as a single decision.
+   The headline remains in Profile info on short screens. */
+@media(max-width:660px) and (max-height:750px){
+  .layout:has(.last) .profile{--sky:64px;padding:0}
+  .layout:has(.last) .profile:has(.harbor) .avatar{width:70px;top:calc(var(--sky) - 1px)}
+  .layout:has(.last) .profile .harbor .almanac{top:1%;font-size:min(27px,8.1cqw)}
+  .layout:has(.last) .game{display:flex;flex-direction:column}
+  .layout:has(.last) .game .date:has(a){order:4;margin-inline:calc(-1 * var(--pad));padding-block:6px}
+  .layout:has(.last) .game .datebar{margin-inline:calc(-1 * var(--pad))}
+  .layout:has(.last) .profile .profile-tools .profile-info{font-size:13px}
+  .layout:has(.last) .profile .intro{min-height:auto}
+  .layout:has(.last) .profile .intro .headline{display:none}
+  .layout:has(.last) .profile .identity{position:absolute;top:var(--sky);left:88px;height:44px;display:flex;align-items:center;margin:0;padding:0}
+  .layout:has(.last) .profile .profile-tools{height:44px;padding-bottom:0}
+  .layout:has(.last){gap:9px}
+  .layout:has(.last) .game .datebar{padding-block:6px}
+  .layout:has(.last) .game .path-head{margin:3px 0 6px}
+  .layout:has(.last) .game .leaf{padding-block:7px}
+  .layout:has(.last) .game .leaf a{top:2px}
+  .layout:has(.last) .game .leaf p{min-height:auto;font-size:17px;line-height:1.17}
+  .layout:has(.last) #guess{margin-top:11px;padding-top:7px}
+  .layout:has(.last) .game .last .finalists{gap:4px}
+}
+
+/* Pencil marks on the name slips */
+.hint-list .hint-row{display:grid;grid-template-columns:minmax(0,1fr) 48px;--pencil:#b23323}
+.hint-list .hint-row button{transform:none}
+.hint-list [data-candidate]{border-radius:7px 0 0 7px;border-right:1px dashed #afa991;overflow-wrap:anywhere}
+.hint-list [data-candidate] strong{position:relative;width:fit-content}
+.hint-list [data-cross]{display:grid;place-items:center;padding:0;border-radius:0 7px 7px 0;border-left:none;color:var(--pencil);background:#faf3e6}
+.hint-list [data-cross] svg{position:static;color:inherit}
+.hint-list [data-cross]:is(:hover,:focus-visible,[aria-pressed=true]){background:#ffe1d6;border-color:var(--pencil)}
+.hint-list [data-cross][aria-pressed=false] path:last-child,
+.hint-list [data-cross][aria-pressed=true] path:first-child{display:none}
+.hint-list .pencil-stroke{position:absolute;top:50%;left:-5px;width:calc(100% + 10px);height:16px;transform:translateY(-50%);stroke:var(--pencil);stroke-width:1.65;stroke-linecap:round;fill:none;clip-path:inset(0 100% 0 0);pointer-events:none}
+.hint-list .hint-row:has([aria-pressed=true]) .pencil-stroke{clip-path:inset(0)}
+.hint-list .hint-row:nth-child(even) .pencil-stroke{transform:translateY(-50%) rotate(3deg)}
+.hint-list .hint-row:has([aria-pressed=true]) [data-candidate]{color:#52647b}
+@media(prefers-reduced-motion:no-preference){
+  .hint-list .pencil-stroke{transition:clip-path .19s var(--settle)}
+}
+@media(max-height:750px),(max-width:380px){
+  dialog[data-kind=hints]{width:440px;max-width:calc(100% - 16px);max-height:calc(100dvh - 16px)}
+  [data-kind=hints] .dialog-body{padding:10px 11px 12px}
+  [data-kind=hints] .dialog-body p{line-height:1.3;font-size:14px}
+  [data-kind=hints] .hint-recap{margin:8px 0;padding:8px 10px;font-size:16px}
+  .hint-list{margin:8px 0;gap:5px}
+  .hint-list .hint-row{grid-template-columns:minmax(0,1fr) 44px}
+  .hint-list [data-candidate]{padding:5px 22px 5px 34px}
+  .hint-list [data-candidate]>svg{right:3px}
+  .hint-list [data-candidate] b{width:26px;font-size:13px}
+  .hint-list [data-candidate] strong{font-size:16px}
+  .hint-list [data-candidate] span{line-height:1.22}
+  .hint-list + p.fine{margin-top:8px;font-size:13px}
+}
+
+/* The question mark is a brass ferry token. The reverse reveals the field,
+   never the answer. A native label extends its target across the instruction. */
+.layout .profile .avatar:has(#flip){overflow:visible;background:transparent;box-shadow:0 2px 1px #27180842,0 5px 10px #4928101a;perspective:450px}
+#flip{border-radius:50%;display:block;position:relative;width:100%;height:100%;padding:0;outline-offset:6px}
+#flip:focus-visible{outline:3px solid #174fba;box-shadow:0 0 0 10px #fff}
+#flip .coin-face{position:absolute;inset:0;display:block;transform-style:preserve-3d}
+#flip .mystery-stamp{position:absolute;inset:0;backface-visibility:hidden;border-radius:50%;box-shadow:inset 0 -3cqw #bd751c, inset 0 3cqw #fff9cf}
+#flip .reverse{transform:rotateY(180deg);background:#ffd471;color:#102b51}
+#flip .reverse svg{width:68%;height:68%}
+#flip[aria-pressed=true] .coin-face{transform:rotateY(180deg)}
+@media(prefers-reduced-motion:no-preference){
+  #flip .coin-face{transition:transform .48s cubic-bezier(.21,.73,.21,1.18)}
+  .profile:has(.coin-label:hover) #flip,#flip:hover{transform:rotate(-8deg) translateY(-3px)}
+  #flip:active{transform:scale(.94)}
+  #flip[aria-pressed=true] .reverse:after{animation:token-glint .48s ease-out}
+  @keyframes token-glint{50%{box-shadow:inset 18cqw -8cqw 6cqw #fff9da9e}}
+}
+.profile-tools .coin-label{display:flex;align-items:center;gap:8px;min-height:38px;margin-right:auto;cursor:pointer;color:#803c14;font:610 italic 18px/1.15 var(--print);letter-spacing:-.015em;rotate:-3deg}
+.coin-label strong{font-style:normal;font-weight:650}
+.coin-label svg{flex:none}
+.coin-label:hover span,.coin-label:hover strong{text-decoration:underline;text-underline-offset:4px}
+.profile-tools:has(.coin-label) .profile-info{flex-shrink:0}
+.layout .game .leaf a{font-weight:680;text-decoration:underline;text-underline-offset:3px}
+.layout .game .leaf a:hover{text-decoration-thickness:2px}
+.mast nav span.abridged{display:none}
+@media(min-width:900px){
+  .layout .profile:not(.final) .affiliations.enrollment{display:none}
+  .layout .profile:has(.enrollment) .intro{flex-basis:100%}
+  .layout .profile:has(.enrollment) h1{font-size:clamp(32px,6.4cqw,50px);margin-top:0;line-height:1.12}
+  .layout .profile:has(.enrollment) .geo{font-size:17px}
+  .layout .profile:has(.enrollment) .identity{padding-top:3px}
+  .profile-tools .coin-label{margin-left:-2%}
+}
+@media(max-width:899px){
+  .layout .profile:not(.final) .profile-tools .coin-label{font-size:16px;gap:6px}
+  .layout .profile .enrollment a{color:var(--blue);gap:5px}
+  .layout .profile .enrollment a:after{content:"↗";font-size:14px}
+  .layout .phone-brief strong{font:620 17px/1.22 var(--print)}
+  .layout .profile .profile-tools:has(.coin-label){margin-left:max(24%,88px);padding-bottom:1px}
+}
+@media(max-width:475px){
+  .layout .profile:not(.final) .profile-tools .coin-label{font-size:15px}
+  .coin-label svg{width:24px}
+  .layout #guess-hint{max-width:33ch;text-wrap:balance}
+  .layout .profile-tools .coin-label strong{font-size:14px}
+}
+@media(max-width:399px){
+  .mast nav span.my{display:none}
+  .mast nav span.abridged{display:inline}
+  .mast nav{gap:3px}
+  .mast nav button[data-modal=archive]{width:56px}
+  .layout .coin-label svg{width:21px}
+  .layout .phone-brief a{font-size:13px}
+}
+@media(max-width:359px){
+  .layout .coin-label svg{display:none}
+  .layout .profile:not(.final) .profile-tools .coin-label{font-size:14px}
+}
+
+/* A clue has one matching entry and a direct way back to the input. */
+.back-to-guess{display:none}
+.layout .profile:has(#flip[aria-pressed=true]) .headline{display:none}
+.layout .profile .intro .geo{line-height:1.35}
+.layout .profile .enrollment:empty{display:none}
+.coin-label strong{display:flex;align-items:center;gap:12px}
+.coin-label small{font:690 14px/1.15 var(--mono);color:#123467;border-left:1px solid #c3bdb4;padding-left:12px}
+.layout .game #guess-hint[data-last]:not([data-last=""]){display:table;margin:9px auto 2px;font-weight:670;background:#ecf1f8;padding:5px 10px;border-radius:5px;color:#274770}
+.layout .game #guess-hint[data-last=miss]{color:#99250f;background:#ffebe1}
+.postmark{float:right;width:105px;height:52px;color:#9c3e24;margin:-11px -3px 0 14px;rotate:-7deg;opacity:.88;pointer-events:none}
+.experience .postmark{color:#315984}
+.layout .history .position>.org-mark{width:54px;height:54px;border-radius:8px;box-shadow:0 0 0 1px #152c521a,0 2px 1px #16345c13}
+.layout .history .position>img.org-mark{background:#fff;padding:5px;object-position:center}
+.layout .history .position>.org-mark[data-short]:before{font-size:30cqw}
+.layout .history .position>.org-mark[data-letters="4"]:before{font-size:24cqw}
+.layout .history .position>.org-mark[data-letters="3"]:before{font-size:28cqw}
+.layout .history .position>img[src$="brookings-institution.png"]{width:72px}
+.layout .history .position>.jobs.milestone.newest{padding-left:14px}
+.layout .history .jobs .job:target,.layout .history .jobs:target{outline:none}
+.layout .history .job:focus-visible,.layout .history .jobs:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+.layout .history .job:target{box-shadow:0 0 0 2px #e3b44e;border-radius:6px;background:#fff5d9}
+@media(max-width:899px){
+  .layout:has(#guess) .profile:has(.enrollment) .intro .geo{display:block;font-size:clamp(13px,3.75vw,16px);line-height:1.25;margin-top:7px;color:#334e72}
+  .layout:has(#guess) .profile:has(.enrollment){padding-bottom:16px}
+  .layout .profile .coin-label strong{display:block;font-size:15px}
+  .layout .profile .coin-label small{display:block;font-size:12px;border:0;padding:2px 0 0}
+  .layout .profile .coin-label:has(strong:not([hidden])){rotate:0deg}
+  .layout .profile .coin-label:has(strong:not([hidden])) svg{display:none}
+  .layout .profile:not(.final) .profile-tools:has(strong:not([hidden])){min-height:44px;height:auto;padding-block:5px}
+  .layout .history .back-to-guess{min-height:38px;align-items:center;gap:6px;font-weight:680;font-size:14px;color:var(--blue);margin-top:6px}
+  .layout .history :is(:target,.newest)>.back-to-guess{display:inline-flex}
+  .back-to-guess svg{rotate:-90deg}
+  .back-to-guess:focus-visible{outline:2px solid var(--blue)}
+  .back-to-guess:hover svg{transform:translateX(3px)}
+  .layout .history .position>.org-mark{width:45px;height:45px}
+  .layout .history .position>img.org-mark{padding:3px}
+  .layout .history .position>img[src$="brookings-institution.png"]{width:60px}
+  .layout .phone-brief span:last-of-type{margin-top:6px;padding-top:8px;border-top:1px dashed #c9cdd5}
+  .layout .boarding .punches{padding-top:20px}
+  .layout .game:has(.last) .punches{padding-top:17px}
+  .postmark{width:78px;height:40px;margin:-8px -2px 0 7px}
+}
+@media(max-width:374px){
+  .postmark{width:61px}
+  .layout .boarding .punches{padding-top:17px}
+  .layout .profile:not(.final) .profile-tools:has(strong:not([hidden])){gap:5px}
+  .layout .profile .coin-label strong{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .sun-path{position:absolute;inset:60% 36% 4% 56%;pointer-events:none}
+  [data-edition=famous] .sun-path{translate:-37%}
+  .sun-path i{position:absolute;top:6%;left:32%;width:26%;height:4%;background:#fffbd4;animation:glimmer 3s ease-in-out infinite both}
+  .sun-path i:nth-child(2){top:27%;left:53%;width:37%;animation-delay:-2s}
+  .sun-path i:nth-child(3){top:46%;left:8%;width:41%;animation-delay:-.8s}
+  .sun-path i:nth-child(4){top:71%;left:25%;width:60%;animation-delay:-1.4s}
+  .sun-path i:nth-child(5){top:93%;left:0;width:29%;animation-delay:-.3s}
+  @keyframes glimmer{0%,100%{transform:translateX(-45%) scaleX(.5);opacity:0}50%{transform:translateX(28%);opacity:.92}}
+  #guess-hint[data-last=miss]{animation:stamp .28s backwards}
+}
+
+/* Reserve a second line only for timelines with shared years. */
+.route:has(small){height:clamp(154px,29vw,190px)}
+.layout .route:has(small):before,.route:has(small):after,.route:has(small) button:before{bottom:57px}
+.route:has(small) .route-boat{bottom:73px}
+.route:has(small) button{padding-bottom:26px}
+.route button small{position:absolute;bottom:8px;font:600 clamp(11px,3.4vw,13px)/1.15 system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+
+/* Play the same ticket the player will take away. The ferry sits over the
+   live punch rather than travelling on a second miniature track. */
+.layout.live-round{display:flex;flex-direction:column;align-items:stretch;gap:20px}
+.live-round .boarding{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.85fr) minmax(350px,1fr);background:#fffdf6;border-radius:16px;box-shadow:0 1px 1px #152e5115,0 0 0 1px #152e5128,0 10px 18px -9px #152e5126}
+.boarding .profile,.boarding .game{box-shadow:none;background:none;border-radius:0}
+.boarding .profile{border-radius:16px 0 0 16px;overflow:hidden;padding-bottom:22px;--pad:26px;display:flex;flex-direction:column}
+.boarding .profile .banner{border-radius:0;flex:none}
+.boarding .profile .channel i{visibility:hidden}
+.boarding .harbor .channel,.boarding .profile .punches{left:26%;width:70%;right:auto}
+.boarding .profile .punches{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;padding:0;gap:0;position:absolute;top:var(--sky);translate:0 -39%;z-index:2}
+.boarding .profile .punches:before{height:0;bottom:36%;border-bottom:2px dashed #8c8d85;left:8%;right:8%}
+.boarding .profile .punches button{border-radius:50%;width:38px;height:38px;background-clip:padding-box;outline:3px solid #fffdf6;outline-offset:-1px}
+.boarding .profile .punches button:disabled{border-color:#657791;color:#405570;background-color:#fffdf6}
+.boarding .profile .punches button:focus-visible{outline:3px solid #114ed1;outline-offset:3px}
+.boarding .profile .crossing-boat{bottom:41%;width:24%}
+.boarding .profile .profile-tools{padding-top:25px;padding-bottom:0}
+.boarding .profile .identity{padding-bottom:0}
+.boarding .profile .file{margin:auto var(--pad) 0;padding-top:10px}
+.boarding .file .path-head{height:18px;margin:0 0 -18px}
+.boarding .file .path-head>span{position:relative;z-index:1;align-self:flex-start;margin:0;left:19px;top:18px;font-size:14px;line-height:18px;color:#724207}
+.boarding .leaf{padding:17px 19px 16px;border-radius:7px;background-color:#fff0c4;background-image:linear-gradient(108deg,#fff4d2,#fff0c4)}
+.boarding .leaf .kicker{padding-left:109px;line-height:18px;font-size:14px;gap:8px}
+.boarding .leaf .kicker b{border-left:1px solid #ad782e;padding-left:12px}
+.boarding .leaf .kicker time{padding:0;margin:0;border:0;font-size:14px}
+.boarding .leaf a{position:absolute;right:47px;top:12px;color:#0c408e;font-weight:670;text-decoration:underline;text-underline-offset:3px}
+.boarding .leaf p{font:540 clamp(21px,3.4cqw,27px)/1.18 var(--print);letter-spacing:-.024em;margin:10px 0 0;text-wrap:pretty}
+.boarding aside{position:relative;top:auto;display:grid;align-content:stretch;align-items:stretch;border-left:2px dashed #8c92a1}
+.boarding aside:before,.boarding aside:after{content:'';position:absolute;left:-13px;top:-1px;width:24px;height:12px;z-index:4;background:var(--ground);border-radius:0 0 20px 20px;box-shadow:inset 0 -1px 1px #15376536}
+.boarding aside:after{top:auto;bottom:-1px;rotate:180deg}
+.boarding .game{display:flex;flex-direction:column;padding-bottom:16px;border-radius:0 16px 16px 0}
+.boarding .game .datebar{border-radius:0 16px 0 0}
+.boarding .game .edition-switch{margin-top:auto}
+.boarding .game #guess:before,.boarding .game #guess:after{display:none}
+@media(min-width:900px){
+  .layout.live-round .boarding .profile .identity{padding-top:9px}
+  .boarding .game .datebar{padding-top:22px}
+  .boarding .datebar h2{font-size:clamp(21px,2vw,28px)}
+  .boarding .datebar .points{font:630 clamp(30px,3vw,43px)/1 var(--print);letter-spacing:-.04em}
+  .boarding .date{padding-top:8px;padding-bottom:19px}
+  .boarding .game #guess{margin:0;padding-top:21px;border:0}
+  .boarding .game #guess .field{height:50px}
+  .boarding .game #guess .ts-button{min-height:48px}
+  .boarding .game .attempts{display:flex;gap:5px 12px;flex-wrap:wrap}
+  .boarding .game #guess-hint{margin-block:13px 9px}
+  .live-round .history .position .jobs{max-width:80ch}
+  .live-round .history .education:only-child>ul:has(li:nth-child(2)){display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .live-round .history .education:only-child .position+.position{margin:0;border-top:0;border-left:1px solid var(--line);padding:0 0 0 22px}
+  .live-round .history .education:only-child .position:nth-child(odd){border-left:0;padding-left:0}
+  .boarding .profile .intro:has(#who) .geo{font-size:16px}
+  .live-round .boarding .profile:not(.final) .intro{min-height:0}
+  .live-round .boarding .profile:not(.final) .identity{min-height:0}
+  .live-round .boarding .profile:has(.enrollment) #who{font-size:clamp(34px,6.25cqw,51px)}
+  .live-round .boarding .profile .profile-tools{height:clamp(64px,9.2cqw,79px)}
+}
+@media(max-width:899px){
+  .layout.live-round .boarding{grid-template-columns:minmax(0,1fr);border-radius:13px}
+  .layout.live-round .boarding .profile{--pad:15px;border-radius:13px 13px 0 0;padding-bottom:17px}
+  .layout.live-round .boarding .profile .profile-tools{margin-top:18px;min-height:34px;height:auto;padding-block:3px}
+  .layout.live-round .boarding .profile .identity{margin-top:2px;padding-top:0}
+  .layout.live-round .boarding .profile .intro{min-height:auto}
+  .layout.live-round .boarding .profile .punches{width:73%;left:26%;padding-top:0}
+  .layout.live-round .boarding .profile .punches button{height:32px;width:32px;min-height:32px;min-width:32px}
+  .layout.live-round .boarding .profile .file{margin:0 var(--pad);padding-top:12px}
+  .layout.live-round .boarding .leaf{padding:10px 12px 12px}
+  .layout.live-round .boarding .leaf .kicker{padding-left:96px;gap:0}
+  .layout.live-round .boarding .leaf .kicker b{display:none}
+  .layout.live-round .boarding .leaf .kicker time{font-size:13px;padding-left:8px;border-left:1px solid #ad782e}
+  .layout.live-round .boarding .leaf a{top:5px;right:9px}
+  .layout.live-round .boarding .leaf a svg{width:14px}
+  .layout.live-round .boarding .leaf p{font-size:clamp(18px,4.8vw,22px);min-height:3lh;line-height:1.22;margin-top:6px}
+  .layout.live-round .boarding .file .path-head>span{font-size:13px;top:11px;left:13px}
+  .layout.live-round .boarding aside{border:0}
+  .layout.live-round .boarding aside:before,.layout.live-round .boarding aside:after{left:-7px;top:-1px;rotate:-90deg}
+  .layout.live-round .boarding aside:after{left:auto;right:-7px;rotate:90deg;bottom:auto}
+  .layout.live-round .boarding .game{border-radius:0 0 13px 13px;padding-bottom:10px;--pad:17px}
+  .layout.live-round .boarding .game .datebar{border-radius:0;padding:7px var(--pad);border-top:2px dashed #fff9eb99}
+  .layout.live-round .boarding #guess{margin-top:0;border:0;padding-top:13px}
+  .layout.live-round .boarding .game .edition-switch{margin-top:8px}
+  .layout.live-round .feed{display:flex;flex-direction:column}
+  .layout.live-round .feed .phone-brief{order:0}
+  .layout.live-round .boarding .profile .phone-stop{display:none}
+  .layout.live-round:has(.last) .boarding .profile .intro .headline{display:none}
+  .layout.live-round:has(.last) .boarding .profile .identity{position:absolute;height:34px;top:calc(var(--sky) + 19px);left:27%;display:flex;align-items:center;padding:0;margin:0}
+  .layout.live-round:has(.last) .boarding .profile .intro #who{font-size:21px;min-height:auto}
+  .layout.live-round:has(.last) .boarding .profile .file{padding-top:6px}
+  .layout.live-round:has(.last) .boarding .profile{padding-bottom:12px}
+  .layout.live-round:has(.last) .boarding .leaf p{min-height:0;font-size:17px;line-height:1.18}
+}
+@media(max-width:370px){
+  .layout.live-round .boarding .profile,.layout.live-round .boarding .game{--pad:12px}
+  .layout.live-round .boarding .leaf{padding-inline:8px}
+  .layout.live-round .boarding .file .path-head>span{font-size:12px;left:9px;letter-spacing:0}
+  .layout.live-round .boarding .leaf .kicker{padding-left:81px}
+  .layout.live-round .boarding .leaf a{right:6px;font-size:12px;gap:0}
+  .layout.live-round .boarding .file .leaf .kicker time{font-size:12px}
+  .layout.live-round .boarding .profile .punches button{width:29px;height:29px;min-height:29px;min-width:29px}
+  .layout.live-round:has(.last) .boarding .profile .intro #who{font-size:18px}
+  .layout.live-round:has(.last) .boarding .profile .identity{left:88px}
+}
+@media(max-width:660px) and (max-height:750px){
+ .layout.live-round:has(.last) .boarding .leaf{padding-block:6px}
+ .layout.live-round:has(.last) .boarding .leaf a{top:1px}
+ .layout.live-round:has(.last) .boarding .path-head>span{top:7px}
+ .layout.live-round:has(.last) .boarding .profile .file{padding-top:1px}
+ .layout.live-round:has(.last) .boarding #guess{padding-top:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .layout .boarding{view-transition-name:edition-card}
+  .layout .boarding :is(.profile,.game){view-transition-name:none}
+}
+
+/* Keep the selected record and its return action together at any zoom. */
+.layout.live-round .history :is(:target,.newest)>.back-to-guess{display:inline-flex;min-height:36px;align-items:center;gap:5px;font-size:14px;color:#174690;font-weight:670;margin-top:6px;align-self:flex-start}
+.layout.live-round .history .back-to-guess svg{rotate:-90deg}
+.layout.live-round .history .position>img:is([src$="work-citadel-securities.png"],[src$="work-citadel.png"]){width:96px;height:50px;padding:5px}
+.layout.live-round .profile .affiliations img:is([src$="work-citadel-securities.png"],[src$="work-citadel.png"]){width:68px;height:40px}
+.layout.live-round .boarding .leaf{box-shadow:0 2px 0 #e2cb91}
+.layout.live-round .boarding .leaf a{min-height:30px}
+.layout.live-round .boarding .game .datebar h2{letter-spacing:-.02em}
+.layout.live-round .boarding .punches button:focus-visible{outline:3px solid #174ac1}
+@media(min-width:900px){
+ .layout.live-round .history .position .jobs{flex:1}
+ .layout.live-round .history .education:only-child .position{max-width:100%}
+ .layout.live-round .profile .file{padding-top:17px}
+ .layout.live-round .boarding .game .attempts{margin-bottom:12px}
+ .layout.live-round .boarding .game .datebar .points{white-space:nowrap}
+ .layout.live-round .boarding .game .datebar:has(+.date a) h2{font-size:21px}
+}
+@media(max-width:899px){
+ .layout.live-round .history .position>img:is([src$="work-citadel-securities.png"],[src$="work-citadel.png"]){width:76px;padding:3px}
+ .layout.live-round .boarding .profile:not(.final) .intro:has(.geo){min-height:59px}
+ .layout.live-round .boarding .profile:not(.final) .intro .geo{display:block;color:#334e72;font-size:clamp(13px,3.75vw,16px);margin-top:7px}
+ .layout.live-round .boarding .profile .file{padding-top:8px}
+ .layout.live-round .boarding .file .leaf a{white-space:nowrap}
+ .layout.live-round .boarding .game .datebar{padding-inline:21px}
+ .layout.live-round .boarding .game .datebar h2{font-size:19px}
+ .layout.live-round .boarding .game .datebar .points{white-space:nowrap}
+ .layout.live-round .boarding .profile .profile-tools:has(.coin-label){margin-left:max(23%,84px)}
+ .layout.live-round .boarding .profile .profile-tools .coin-label:has(strong:not([hidden])){padding-left:5px}
+}
+@media(max-width:380px){
+ .layout.live-round .boarding .profile:not(.final) .intro:has(.geo){min-height:50px}
+ .layout.live-round .boarding .profile .file .leaf a{min-height:26px}
+}
+@media(max-width:660px) and (max-height:750px){
+  .layout.live-round:has(.last) .boarding .profile .profile-tools{margin-top:21px}
+  .layout.live-round:has(.last) .boarding .profile .identity{top:calc(var(--sky) + 22px)}
+}
+.layout.live-round .history .back-to-guess:hover{transform:translateY(-2px);background:#e7efff;border-radius:5px;box-shadow:0 0 0 4px #e7efff}
+.layout.live-round .history .back-to-guess:hover svg{transform:translateX(3px)}
+
+/* Align a whole section to its widest mark, including initial tiles. */
+.layout .history .resume{--mark-size:54px;--wordmark-size:96px}
+.layout .history .resume:has(img[src$="brookings-institution.png"]){--mark-size:72px}
+.layout.live-round .history .resume:has(img:is([src$="work-citadel.png"],[src$="work-citadel-securities.png"])){--mark-size:var(--wordmark-size)}
+.layout .history .resume .position{display:grid;grid-template-columns:var(--mark-size) minmax(0,1fr);column-gap:17px}
+.layout .history .resume .position>.org-mark{justify-self:center;max-width:100%}
+.layout .history .resume .position>.jobs{width:100%}
+.layout .history .jobs .job:is(:target,.newest){border-radius:6px;padding:10px 12px}
+.layout .history .jobs .job.grouped:is(:target,.newest):before{top:17px}
+.layout .history .jobs .job.grouped.newest:after{top:10px;left:0;height:20px}
+.layout .history .jobs .job:target:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+@media(max-width:899px){
+  .layout .history .resume{--mark-size:45px;--wordmark-size:clamp(54px,17vw,68px)}
+  .layout .history .resume:has(img[src$="brookings-institution.png"]){--mark-size:60px}
+  .layout .history .resume .position{column-gap:12px}
+  .layout .history .jobs .job:is(:target,.newest){padding:9px 10px}
+}
+
+/* Show the gesture when there is a previous stop to visit. */
+.harbor picture{display:block;width:100%;height:100%}
+.revisit{margin:8px 0 0;color:#395473;font-size:15px;line-height:1.3}
+@media(min-width:900px){
+  .layout.live-round .boarding .profile.final .identity{margin-block:auto}
+  .layout.live-round .boarding .profile.final .file{margin-top:0}
+  .layout.live-round .boarding .profile .revisit{order:5;display:flex;align-items:center;gap:8px}
+  .layout.live-round .boarding .profile .revisit:before{content:"";width:33px;height:13px;background:url(/assets/ferry.svg) center/contain no-repeat}
+}
+@media(max-width:899px){
+  .layout.live-round .boarding .profile.final .revisit{display:none}
+  .layout.live-round .boarding .revisit{font-size:clamp(12.5px,3.5vw,16px);margin-top:6px}
+  .layout.live-round .boarding .profile .intro:has(.revisit) .geo{display:none}
+}
+@media(max-width:364px){
+ .layout.live-round:has(.last) .boarding .profile .identity{left:94px}
+}

@@ -48,6 +48,10 @@ const art = [
   'deck.webp',
   'mystery.svg',
   'skyline-880.webp',
+  'famous-harbor.webp',
+  'finance-harbor.webp',
+  'finance-harbor-phone.webp',
+  'famous-harbor-phone.webp',
   'skyline-1540.webp',
   'share.png',
   'font.css',
@@ -199,6 +203,7 @@ export async function handleRequest(req, res) {
             .replaceAll('%CANONICAL%', canonical)
             .replaceAll('%TITLE%', title)
             .replaceAll('%DESCRIPTION%', description)
+            .replaceAll('%HARBOR%', mode === 'famous' ? 'famous' : 'finance')
             .replace('%HEADER%', header(!dated || day === today, mode))
             .replace('%FOOTER%', () => footer({ playing: true, marks: markNotices(initial) }))
             .replace('%BOARD%', () => board(initial, today, 0, practice, false))

@@ -43,7 +43,7 @@ export default [
     name: 'Ray Dalio',
     aliases: ['Raymond Dalio', 'Raymond T. Dalio', 'Dalio'],
     role: 'Founder, Bridgewater Associates',
-    note: 'At 12, Dalio used his earnings as a golf caddie to buy shares in Northeast Airlines.',
+    note: 'Dalio put $300 into Northeast Airlines at age 12. A merger announcement tripled his money.',
     sources: [
       { label: 'Bridgewater Associates', url: 'https://www.bridgewater.com/our-founder' },
       { label: 'Academy of Achievement', url: 'https://achievement.org/achiever/ray-dalio/' },

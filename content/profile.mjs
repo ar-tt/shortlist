@@ -89,7 +89,8 @@ export function profileFor(person, clues, experience = []) {
     ? [bio.field, bio.headline, bio.caption, bio.about] : profiles[id]
   const final = n === 1 + person.experience.length
   const profile = {
-    ...(n>=3 ? { industry } : {}),
+    ...(n>=3 ? { industry } : { fieldHint: industry }),
+    ...(n===4 ? { initial: Array.from(person.name)[0] } : {}),
     notes: (bio?.notes || dispatches[id]).slice(0, n),
     experience,
     earlierEducation: person.education.slice(1),

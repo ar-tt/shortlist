@@ -37,10 +37,13 @@ try {
   await page.locator('.hint-recap').waitFor()
   assert.equal(await page.locator('.hint-recap').textContent(), answer.profile.notes[0])
   await page.keyboard.press('Escape')
+  assert.ok(await page.locator('#hints:focus').count())
   for (let i = 1; i < 5; i++) {
     await tabTo('#pass')
     await page.keyboard.press('Enter')
     await page.locator('#clue-' + i).waitFor()
+    assert.equal(await page.locator('.harbor').getAttribute('data-stop-index'), String(i))
+    assert.ok(await page.locator(i === 4 ? '.finalists input:focus' : '#name:focus').count())
     assert.ok((await page.locator('#live').textContent()).includes(answer.profile.notes[i]))
   }
   const fieldset = page.locator('#guess fieldset')

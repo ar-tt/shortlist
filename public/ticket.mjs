@@ -36,9 +36,9 @@ function punch(ctx, x, state) {
 }
 
 let materials
-export function prepareTicket() {
+export function prepareTicket(mode) {
   return materials ??= Promise.all([
-    artwork('city.svg'), artwork('ferry.svg'), artwork('print.webp'),
+    artwork((mode === 'famous' ? 'famous' : 'finance')+'-harbor.webp'), artwork('ferry.svg'), artwork('print.webp'),
     document.fonts.load('680 150px Fraunces'),
     document.fonts.load('700 42px "Instrument Sans"'),
   ]).catch(error => {
@@ -49,7 +49,7 @@ export function prepareTicket() {
 
 // No names appear on the shareable ticket.
 export async function drawTicket(canvas, round) {
-  const [city, ferry, paper] = await prepareTicket()
+  const [harbor, ferry, paper] = await prepareTicket(round.mode)
   canvas.width = 1200
   canvas.height = 780
   const ctx = canvas.getContext('2d')
@@ -89,8 +89,16 @@ export async function drawTicket(canvas, round) {
   rule(860, 24, 316, 732, gold)
 
   // Engraved harbor panorama and ferry in the foreground.
-  ctx.drawImage(city, 48, 543, 788, 186)
-  ctx.drawImage(ferry, 358, 640, 219, 77)
+  // The boat docks at the final punch. The printed image never contains
+  // an answer, personal photograph or the years shown on the game board.
+  ctx.drawImage(harbor, 48, 543, 788, 186)
+  const berth = round.moves.length - 1
+  for (let i=0; i<STAGES; ++i) {
+    const x = 166 + i * 138
+    if (i === berth) ctx.drawImage(ferry, x-73, 652, 146, 51)
+    disk(x,714,6,i<=berth?gold:cream)
+    disk(x,714,6,ink,2)
+  }
   ctx.strokeStyle = ink
   ctx.lineWidth = 5
   ctx.strokeRect(48, 48, 788, 683)
@@ -99,16 +107,18 @@ export async function drawTicket(canvas, round) {
   rule(48, 146, 788)
   rule(48, 154, 788, 1)
   rule(425, 48, 2, 98)
-  label((round.mode === 'famous' ? 'FAMOUS #' : 'PUZZLE #') + issue(round.day, round.mode), 237, 113, 41, 327, sans, blue, 1)
+  label((round.mode === 'famous' ? 'FAMOUS #' : 'FINANCE #') + issue(round.day, round.mode), 237, 113, 41, 327, sans, blue, 1)
   label(date.toUpperCase(), 630, 113, 41, 364, sans, ink, 1)
   label('Shortlist', 442, 302, 160, 715, display, ink, -7)
   ctx.fillStyle = gold
   ctx.fill(new Path2D('M438 323Q590 305 739 311L758 320L723 319L729 325Q574 322 450 334L458 330Z'))
   const count = round.moves.length
   const verdict = round.won ? 'Solved in ' + count + (count === 1 ? ' clue' : ' clues') : 'Unsolved'
-  label(verdict + (round.guided ? ' · Name hints' : ''), 442, 380, 46, 510)
-  rule(113, 363, 107, 3, blue)
-  rule(664, 363, 107, 3, blue)
+  label(verdict + (round.guided ? ' · Hints' : ''), 442, 380, 47, 638)
+  if (!round.guided) {
+    rule(83, 364, 91, 3, blue)
+    rule(710, 364, 91, 3, blue)
+  }
   for (let i = 0; i < STAGES; i++) {
     const state = i >= count ? 'empty' : !round.moves[i] ? 'pass' :
       round.won && i === count - 1 ? 'hit' : 'miss'
@@ -129,7 +139,7 @@ export async function drawTicket(canvas, round) {
   disk(0, 0, 112, red, 6)
   disk(0, 0, 102, red, 2)
   disk(0, 0, 69, red, 3)
-  for (const [word, direction] of [['NEW YORK', 1], ['HARBOR', -1]]) {
+  for (const [word, direction] of [[round.mode === 'famous' ? 'FAMOUS' : 'FINANCE', 1], ['EDITION', -1]]) {
     for (let i = 0; i < word.length; i++) {
       ctx.save()
       ctx.rotate(direction * (i - (word.length - 1) / 2) * 0.286)

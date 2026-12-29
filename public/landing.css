@@ -6,8 +6,9 @@ body{position:relative;min-height:100vh;min-height:100svh;height:100svh;display:
 body:after{content:'';position:absolute;inset:0;pointer-events:none;background:url(/assets/print.webp) repeat;opacity:.115;mix-blend-mode:multiply;z-index:3}
 a,button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid #1956cb;outline-offset:5px}
-.skip{position:fixed;z-index:5;top:8px;left:8px;padding:12px;background:white}
+.skip{position:fixed;z-index:5;top:8px;left:50%;translate:-50% 0;padding:12px 16px;background:var(--ink);color:white;border-radius:8px}
 .skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.daily svg{stroke:none}
 header,nav,.daily,nav a,.issue,.play,.turn-label{display:flex;align-items:center}
 svg{stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 header{width:var(--rail);margin:0 auto;justify-content:space-between;position:relative;padding:clamp(13px,2.5vh,32px) 0 14px;border-bottom:1.5px solid var(--ink)}
@@ -33,8 +34,15 @@ h1:after{content:'';position:absolute;bottom:.007em;right:.02em;width:48%;height
 .art{position:relative;grid-column:2;grid-row:1/3;align-self:center;display:grid;align-items:center}
 .turn{display:grid;place-items:center;width:100%;border-radius:14px;position:relative}
 .deck{width:100%;aspect-ratio:5/3;position:relative;pointer-events:none;user-select:none}
-.deck canvas,.deck img{position:absolute;inset:0;width:100%;height:100%}
-.deck canvas,.ready img{visibility:hidden}
+.deck canvas,.deck picture,.deck img{position:absolute;inset:0;width:100%;height:100%}
+.deck canvas,.ready picture{visibility:hidden}
+/* Both editions share this card. Keep the same imprint on the still and 3D print. */
+.deck picture{container-type:inline-size}
+.deck picture:after{
+  content:"DAILY";position:absolute;left:40%;top:70.25%;width:7.6%;height:3.8%;
+  display:flex;align-items:center;padding-left:.72%;background:#fffdfb;color:#102d56;
+  font:700 1.36cqw/1 "Courier New",monospace;letter-spacing:.02em;rotate:5deg
+}
 .deck.ready canvas{visibility:visible}
 .turn-label{font-weight:625;gap:7px;position:relative;min-height:36px;font-size:15px;letter-spacing:-.01em}
 .turn:hover .turn-label svg{rotate:-25deg}
@@ -47,21 +55,23 @@ h1:after{content:'';position:absolute;bottom:.007em;right:.02em;width:48%;height
 .play:hover{translate:0 -3px;background:#103e98;box-shadow:0 7px 0 #0b326e,0 13px 16px #102b5126}
 .play:hover svg {translate:5px}
 .play:active{translate:0 3px;box-shadow:0 1px 0 #0b326e}
-.harbor{overflow:hidden;position:relative;z-index:-1;width:100%;height:clamp(170px,min(19vw,31svh),430px);margin-top:-2svh;pointer-events:none}
-.city,.ferry{position:absolute;bottom:0;width:100%;height:100%;object-fit:fill}
-.ferry{width:10%;height:auto;left:37%;bottom:4.5%}
+.harbor{display:flex;justify-content:center;overflow:hidden;position:relative;z-index:-1;width:100%;height:clamp(170px,min(19vw,31svh),430px);margin-top:-2svh;pointer-events:none}
+/* The city defines the navigable water. Clip the hull at the banks even on ultrawide screens. */
+.channel{position:relative;flex:none;height:100%;aspect-ratio:16/3;container-type:inline-size;overflow:hidden}
+.city{position:absolute;inset:0;width:100%;height:100%}
+.ferry{position:absolute;width:clamp(76px,10%,190px);height:auto;left:37%;bottom:4%}
 @media(prefers-reduced-motion:no-preference){
- .ferry{animation:cross 78s linear infinite;animation-delay:-32s}
- @keyframes cross{from{left:0;translate:-110%}to{left:100%;translate:10%}}
+ .ferry{left:0;animation:cross 78s -32s linear infinite}
+ @keyframes cross{from{transform:translate3d(-110%,0,0)}to{transform:translate3d(calc(100cqw + 10%),0,0)}}
  h1:after{animation:pencil .54s .32s var(--ease) backwards;transform-origin:left}
  @keyframes pencil{from{scale:0 1}}
- .turn:not(:has(.ready)):hover .deck img{rotate:-2deg;scale:1.03}
- .deck img{transition:rotate .42s var(--ease),scale .42s var(--ease)}
+ .turn:not(:has(.ready)):hover .deck picture{rotate:-2deg;scale:1.03}
+ .deck picture{transition:rotate .42s var(--ease),scale .42s var(--ease)}
 }
 @media(max-width:820px) and (min-height:521px),(max-width:600px){
  header{padding:12px 0 8px}
  .daily{font-size:14px;gap:6px}
- .daily img{width:25px;height:25px}
+ .daily svg{width:25px;height:25px}
  time{display:none}
  nav{gap:8px}
  nav a{justify-content:center;flex-direction:column;gap:1px;min-width:48px;min-height:44px;font-size:11px}
@@ -76,15 +86,14 @@ h1:after{content:'';position:absolute;bottom:.007em;right:.02em;width:48%;height
  .art{grid-area:2/1; width:min(100%,55svh,520px);margin:8px 0}
  .turn-label{margin-top:-6px;font-size:14px}
  .play{grid-area:3/1;margin-top:8px;padding:14px 24px;font-size:17px}
- .harbor{height:clamp(110px,19svh,204px);margin-top:-2px}
- .city{height:100%;width:auto;right:0}
+ .harbor{height:clamp(110px,19svh,204px);margin-top:-2px;justify-content:flex-end}
  .ferry{width:84px;bottom:3%}
  #rules{inset:0 5% 13%;padding:14px;transform:rotate(-1deg)}
  #rules ol{font-size:clamp(13px,3.6vw,16px);margin-top:9px}
  #rules li+li{margin-top:.35em}
 }
 @media(max-height:740px) and (max-width:600px){
- .daily{font-size:12px;gap:4px}time{font-size:11px}.daily img{width:22px}
+ .daily{font-size:12px;gap:4px}time{font-size:11px}.daily svg{width:22px}
  main{padding-top:20px;padding-bottom:10px}
  .art{width:min(100%,49svh);min-width:300px}
  .story p{font-size:17px}
@@ -100,7 +109,7 @@ h1:after{content:'';position:absolute;bottom:.007em;right:.02em;width:48%;height
  h1{font-size:min(10vw,16svh);margin:0 0 10px}
  .play{font-size:16px;margin-top:14px;padding:10px 18px}
  .art{max-width:78svh;justify-self:center;width:100%}
- .harbor{height:25vh}.city{width:100%;height:auto;bottom:-2vw}.ferry{bottom:0}
+ .harbor{height:25vh}
  #rules{inset:-3% 0 13%;padding:12px}
  #rules ol{font-size:13px;margin-top:7px}
 }
@@ -142,7 +151,12 @@ header,main,footer.notices{flex-shrink:0}
 .editions .play{align-self:center}
 .easy{display:inline-flex;gap:7px;align-items:center;justify-content:center;color:var(--ink);font-size:15px;font-weight:625;min-height:44px}
 .easy b{font:700 11px/1.3 ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase;background:#ffe096;transform:rotate(-3deg);padding:3px 6px}
-.easy:hover span{text-decoration:underline;text-underline-offset:3px}
+.easy:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:3px}
+.easy b,.easy svg{transition:translate .22s var(--ease),rotate .22s var(--ease)}
+.easy:is(:hover,:focus-visible) b{translate:0 -2px;rotate:-4deg}
+.easy:is(:hover,:focus-visible) svg{translate:4px}
+.easy:active b,.easy:active svg{translate:0 1px}
+.turn:active .turn-label svg,nav a:active svg{translate:0 2px}
 @media(max-width:820px) and (min-height:521px),(max-width:600px){
   .editions{grid-area:3/1;gap:6px}
   .easy{font-size:14px}
@@ -154,4 +168,28 @@ header,main,footer.notices{flex-shrink:0}
 @media(max-height:560px) and (min-width:601px){
   .easy{font-size:13px}
   .editions{gap:4px}
+}
+
+/* Let the browser carry the printed cover and masthead across a real navigation.
+   No waiting for a click tween, script or WebGL texture. */
+@media (prefers-reduced-motion:no-preference){
+  .daily svg{view-transition-name:edition-mark}
+  h1{view-transition-name:edition-type}
+  .turn[aria-expanded=false] .deck{view-transition-name:edition-card}
+  ::view-transition-group(*){animation-duration:260ms;animation-timing-function:var(--ease)}
+  ::view-transition-old(root),::view-transition-old(edition-mark),::view-transition-old(edition-type){display:none}
+  ::view-transition-new(root){animation:deal-sheet 200ms var(--ease) both}
+  ::view-transition-new(edition-mark){animation:none}
+  ::view-transition-new(edition-type){animation:print-title 130ms 80ms var(--ease) both}
+  @keyframes print-title{from{opacity:0}}
+  ::view-transition-group(edition-card){z-index:2;overflow:clip;border-radius:12px}
+  ::view-transition-old(edition-card),::view-transition-new(edition-card){height:100%;object-fit:contain;mix-blend-mode:normal}
+  ::view-transition-old(edition-card){animation:deal-out 95ms ease-in both}
+  ::view-transition-new(edition-card){animation:deal-in 165ms 95ms var(--ease) both}
+  @keyframes deal-sheet{from{transform:translateY(6px);opacity:.85}}
+  @keyframes deal-out{to{transform:perspective(900px) rotateX(-90deg);opacity:0}}
+  @keyframes deal-in{from{transform:perspective(900px) rotateX(90deg);opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }

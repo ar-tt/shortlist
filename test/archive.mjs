@@ -52,7 +52,8 @@ async function checkCredit(page, file) {
 
 async function checkActions(container) {
   const destination = container.locator('.destination')
-  if (mode === 'finance') {
+  const inProfile = await container.evaluate(node => node.matches('.profile'))
+  if (mode === 'finance' && inProfile) {
     assert.equal(await destination.getAttribute('href'), 'https://www.linkedin.com/')
     assert.equal(await destination.getAttribute('target'), '_blank')
     assert.match(await destination.getAttribute('rel'), /\bnoreferrer\b/)
@@ -126,8 +127,13 @@ try {
       )
       assert.equal(await page.locator('.org-mark text').count(), 0)
       await checkMarks(page)
-      if (i >= 1)
-        assert.ok((await page.locator('.profile').innerText()).includes(state.profile.earlyCareerPlace))
+      // The compact final cover moves the detail into the Profile info dialog.
+      if (i >= 1 && i < 4) {
+        const brief = page.locator('.phone-brief')
+        assert.ok(await brief.isVisible())
+        assert.ok((await brief.innerText()).includes(state.profile.earlyCareerPlace))
+        if (i >= 2) assert.ok((await brief.innerText()).includes(String(state.profile.roleCount)))
+      }
       const counts = page.locator('.career-counts')
       if (i >= 2) {
         assert.equal(await counts.getAttribute('href'), '#experience')
@@ -151,22 +157,20 @@ try {
         actualWork,
         state.profile.experience.map(({ org, duration, roles }) => ({
           org,
-          total: duration || (roles.length > 1 ? roles.length + (mode === 'famous' ? ' milestones' : ' positions') : null),
+          total: duration || (roles.length > 1 ? roles.length + (mode === 'famous' ? ' milestones' : ' entries') : null),
           rows: roles.map(({ title, period }) => [title, period]),
         })),
       )
       if (i === 0) {
-        assert.deepEqual(
-          (await page.locator('.affiliations a').allTextContents()).map((s) => s.trim()),
-          education.map(([org]) => org),
-        )
-        for (const link of await page.locator('.affiliations a').all()) {
-          const target = (await link.getAttribute('href')).slice(1)
-          await link.tap()
-          assert.equal(await page.evaluate(() => document.activeElement.id), target)
-        }
+        assert.ok(await page.locator('.geo').isVisible())
+        assert.equal(await page.locator('.affiliations a').count(),0)
+        await page.locator('.leaf:not([hidden]) a').tap()
+        assert.equal(await page.evaluate(() => document.activeElement.id),'step-0')
+        await page.locator('#step-0 .back-to-guess').tap()
+        assert.equal(await page.evaluate(() => document.activeElement.id),'name')
       } else {
-        assert.equal((await page.locator('.affiliations a:last-child').textContent()).trim(), clues[0].org)
+        const orgs = [...new Set([state.clues[i].org, ...state.clues.slice(0,i).map(c=>c.org)])].slice(0,2)
+        assert.deepEqual((await page.locator('.affiliations a').allTextContents()).map(s=>s.trim()),orgs)
       }
       for (let j = 0; j <= i; j++) {
         const row = await page.locator('#step-' + j).evaluate((el) => el.closest('.position').textContent)
@@ -178,17 +182,30 @@ try {
       }
       assert.equal(await page.locator('.avatar img[src*="portraits/"]').count(), i === 4 ? 1 : 0)
       assert.equal(await page.locator('.hidden-name').count(), i === 4 ? 1 : 0)
-      assert.equal(await page.locator('.profile .photo-credit').count(), i === 4 ? 1 : 0)
+      assert.equal(await page.locator('.profile .photo-credit').count(), 0)
+      if (i < 4) {
+        await page.locator('#flip').tap()
+        assert.equal(await page.locator('.coin-label strong:visible').textContent(), (state.profile.fieldHint || state.profile.industry) + (i===3 ? 'Starts with ' + Array.from(answer.name)[0] : ''))
+        await page.locator('#flip').tap()
+        assert.equal(await page.locator('.coin-label strong:visible').count(), 0)
+      } else assert.equal(await page.locator('.logbook a:not([hidden])').getAttribute('href'), '#step-' + i)
       assert.ok(!(await page.locator('.feed').innerText()).includes(answer.name))
       if (i === 4) {
         assert.equal(
           await page.locator('.avatar img').getAttribute('src'),
           '/assets/portraits/' + profile.photo,
         )
-        const credit = page.locator('.profile .photo-credit')
-        assert.match(await credit.innerText(), /Portrait credit/i)
         assert.equal(await page.locator('a[href^="/credits/"]').count(),0)
         await page.locator('.profile-info').tap()
+        const credit = page.locator('dialog[open] .photo-credit')
+        assert.match(await credit.innerText(), /Portrait credit/i)
+        const detail = page.locator('dialog[open] .file-brief')
+        assert.ok(await detail.isVisible())
+        const brief = await detail.innerText()
+        assert.ok(brief.includes(state.profile.earlyCareerPlace))
+        assert.ok(brief.includes(state.profile.caption))
+        assert.ok(brief.includes(state.profile.roleCount + (mode === 'famous' ? ' career milestones' : ' entries')))
+        assert.ok(!(await page.locator('dialog').innerText()).includes(answer.name))
         await page.locator('dialog [data-modal="credit"]').tap()
         await checkCredit(page, profile.photo)
         assert.ok(!(await page.locator('dialog').innerText()).includes(answer.name))
@@ -254,12 +271,17 @@ try {
     for (const stop of await stops.all()) {
       await stop.tap()
       assert.equal(await stop.getAttribute('aria-pressed'), 'true')
-      const year = Number((await stop.textContent()).replace('≈', ''))
+      const year = Number(await stop.locator('time').getAttribute('datetime'))
+      assert.ok(await stop.evaluate(button => [...button.children].every(label =>
+        label.getBoundingClientRect().width <= button.getBoundingClientRect().width)), day + ' career labels fit')
       assert.ok(year >= previous, day + ' career highlights are chronological')
       previous = year
       const link = page.locator('.landings a:not([hidden])')
       const target = page.locator(await link.getAttribute('href'))
       assert.ok(await target.isVisible())
+      assert.equal(await page.locator('.history .newest').count(), 1)
+      assert.ok(await target.evaluate(row => row.classList.contains('newest')))
+      assert.equal((await page.locator('.almanac span:not([hidden])').textContent()).replace('≈',''), String(year))
       assert.ok((await target.innerText()).includes(await link.locator('span').textContent()))
       assert.ok((await target.innerText()).includes(String(year)))
     }

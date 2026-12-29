@@ -337,15 +337,7 @@ aside {
   min-height: 24px;
   color: var(--blue);
 }
-.hidden-name {
-  display: inline-block;
-  vertical-align: middle;
-  width: 176px;
-  height: 21px;
-  position: relative;
-  background: linear-gradient(90deg, var(--ink) 42%, transparent 42% 46%, var(--ink) 46%);
-  border-radius: 3px;
-}
+.hidden-name { display: inline-block; }
 .affiliations {
   flex: 0 0 35%;
   display: grid;
